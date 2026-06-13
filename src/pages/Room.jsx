@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
+import "../styles/Room.css";
 
 export default function Room() {
   const { id } = useParams();
@@ -15,6 +16,8 @@ export default function Room() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const bottomRef = useRef(null);
+
+
 
   useEffect(() => {
     if (!user) { navigate("/"); return; }
@@ -30,7 +33,7 @@ export default function Room() {
     const onMessage = (msg) => setMessages((prev) => [...prev, msg]);
     const onLobbiesUpdated = (list) => {
       // If our room disappeared (everyone left), go back
-      if (!list.find((l) => l.id === id)) navigate("/lobbies");
+      if (!list.find((lob) => lob.lobby_id === id)) navigate("/lobbies");
     };
   
   const onSwitchPage = ({lobby_id}) => {
@@ -56,10 +59,9 @@ export default function Room() {
   }, [messages]);
   
   if (!room) return <div className="page"><div className="empty">Loading room...</div></div>;
-  
+    
   const isPlayerRoomAdmin = () => {
-    if (room.members[0].id === user?.id && room.members[0].is_creator) return true
-    return false
+    if (room.creator_id === user?.id) return true
   };
 
   const sendMessage = (e) => {

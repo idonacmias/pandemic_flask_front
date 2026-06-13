@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
+import "../styles/Lobbies.css";
 
 export default function Lobbies() {
   const socket = useSocket();
@@ -9,6 +10,9 @@ export default function Lobbies() {
   const navigate = useNavigate();
   const [lobbies, setLobbies] = useState([]);
   const [newName, setNewName] = useState("");
+  const [newDifficulty, setDifficulty] = useState("");
+  const [maxPlayer, setMaxPlayer] = useState("");
+  const [multyRole, setMultyRole] = useState(false);
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
@@ -38,14 +42,26 @@ export default function Lobbies() {
 
   const createLobby = (e) => {
     e.preventDefault();
+    const diff = parseInt(newDifficulty); 
+    const max = parseInt(maxPlayer);
     if (!newName.trim()) return;
+    if (![4,5,6].includes(diff)) return;
+    if (![2,3,4].includes(max)) return;
+
     setCreating(true);
-    socket.emit("create_lobby", { name: newName.trim() });
+
+    socket.emit("create_lobby", 
+      { name: newName.trim(), 
+        difficulty: diff, 
+        max_player: max,
+        multy_role: multyRole
+      });
   };
 
-  const joinLobby = (id) => {
-    socket.emit("join_lobby", { lobby_id: id });
-    navigate(`/room/${id}`);
+  const joinLobby = (lob) => {
+    if (lob.members.length >= lob.max_num_players) return;
+    socket.emit("join_lobby", { lobby_id: lob.lobby_id });
+    navigate(`/room/${lob.lobby_id}`);
   };
 
   return (
@@ -79,6 +95,28 @@ export default function Lobbies() {
               autoFocus
               maxLength={40}
             />
+            <input
+              className="input"
+              placeholder="difficulty (4,5,6)"
+              value={newDifficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+              maxLength={1}
+            />
+            <input
+              className="input"
+              placeholder="max player"
+              value={maxPlayer}
+              onChange={(e) => setMaxPlayer(e.target.value)}
+              maxLength={1}
+            />
+            <label>
+              multy role
+              <input
+                type="checkbox"
+                checked={multyRole} // Controlled by the boolean state
+                onChange={(e) => setMultyRole(e.target.checked)}
+              />
+            </label>  
             <button className="btn primary" type="submit" disabled={creating}>
               {creating ? "Creating…" : "Create"}
             </button>
@@ -90,14 +128,23 @@ export default function Lobbies() {
         ) : (
           <ul className="lobby-list">
             {lobbies.map((lob) => (
-              <li key={lob.id} className="lobby-item">
+              <li key={lob.lobby_id} className="lobby-item">
                 <div className="lobby-info">
                   <span className="lobby-name">{lob.name}</span>
                   <span className="lobby-meta">
-                    by <strong>{lob.creator_name}</strong> · {lob.member_count} member{lob.member_count !== 1 ? "s" : ""}
+                    by <strong>{lob.creator_name}</strong>
+                  </span>
+                  <span className="lobby-meta">
+                     players {lob.members.length} /{lob.max_num_players}
+                  </span>
+                  <span className="lobby-meta">
+                    <strong>{lob.difficulty}</strong> epedemic cards 
+                  </span>
+                  <span className="lobby-meta">
+                    multy role {lob.multy_role ? "on" : "off"}
                   </span>
                 </div>
-                <button className="btn join" onClick={() => joinLobby(lob.id)}>
+                <button className="btn join" onClick={() => joinLobby(lob)}>
                   Join →
                 </button>
               </li>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";
+import { v4 as uuidv4 } from 'uuid';
 
 export default function Login() {
   const socket = useSocket();
@@ -11,6 +12,7 @@ export default function Login() {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
 
   useEffect(() => {
     if (!socket) return;
@@ -35,7 +37,8 @@ export default function Login() {
     if (!name.trim()) return setError("Please enter a name.");
     setError("");
     setLoading(true);
-    socket.emit("login", { name: name.trim() });
+    const id = uuidv4();
+    socket.emit("login", { name: name.trim(), id });
   };
 
   return (

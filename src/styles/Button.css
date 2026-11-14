@@ -1,0 +1,9 @@
+/* ── Stage Button ─────────────────────────────────────────────────────────── */
+.stage-button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  background: "Gray";
+  border: "Black";
+  padding: 0;
+}

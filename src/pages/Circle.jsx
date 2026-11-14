@@ -13,8 +13,8 @@ export default function Circle({
            style={{
              left: `${x}%`,
              top: `${y}%`,
-             width: diameter,
-             height: diameter,
+             width: `${diameter}px`,
+             height: `${diameter}px`,
              background: `${Colors[color]}`
            }}
          />

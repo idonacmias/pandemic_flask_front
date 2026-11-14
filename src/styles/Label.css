@@ -1,0 +1,8 @@
+/* ── Stage Label ──────────────────────────────────────────────────────────── */
+.stage-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}

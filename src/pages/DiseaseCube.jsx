@@ -11,8 +11,8 @@ export default function DiseaseCube({cityX, cityY, cityColor, disease}) {
   const [pivetY, setPivetY] = useState(0)
 
   useEffect(() => {
-        const stage = stageRef.current?.parentElement;
-        if (!stage) return;
+      const stage = stageRef.current?.closest(".stage");
+      if (!stage) return;
    
         const calculate = () => {
                 const { width, height } = stage.getBoundingClientRect();
@@ -87,7 +87,6 @@ return (
         <div ref={stageRef} style={{display : "none"}}/>
         {diseaseOrder.map((diseaseColor, i) => {
         if (diseaseColorPositions.length === 0) return null;
-                console.log({pivetY})
         const [disColorPosX, disColorPosY] = culculateDiseaseColorPos(i);
         const amuont = disease[diseaseColor]
         if (amuont > 0){
@@ -101,7 +100,7 @@ return (
                 });
         };
         return null;
-})};
+})}
         </>
 )
 }

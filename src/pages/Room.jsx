@@ -6,6 +6,7 @@ import "../styles/Room.css";
 
 export default function Room() {
   const { id } = useParams();
+  console.log(id)
   const socket = useSocket();
   const { user } = useUser();
   const navigate = useNavigate();
@@ -59,9 +60,10 @@ export default function Room() {
   }, [messages]);
   
   if (!room) return <div className="page"><div className="empty">Loading room...</div></div>;
-    
+
   const isPlayerRoomAdmin = () => {
     if (room.creator_id === user?.id) return true
+    return false
   };
 
   const sendMessage = (e) => {

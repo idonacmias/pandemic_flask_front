@@ -1,3 +1,6 @@
-.City {
+.city {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
 }

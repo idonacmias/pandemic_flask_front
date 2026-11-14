@@ -1,0 +1,59 @@
+/* ── Infection Rate Tracker ───────────────────────────────────────────────── */
+.infection-tracker {
+  position: absolute;
+  top: 170px;        /* changed from 10 in you'r documant */
+  right: 100;        /*changed from 0 at you'r documant*/
+  z-index: 11;
+  display: flex;
+  flex-direction: row;   /* horizontal line */
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  gap: 4px;
+}
+
+.infection-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.infection-symbol {
+  font-size: 14px;
+  opacity: 0.8;
+  transition: all 0.15s;
+  filter: drop-shadow(0 0 3px #0099ff);
+}
+.infection-number {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0099ff;
+  font-family: var(--mono);
+  transition: all 0.15s;
+}
+
+/* Passed steps */
+.step-passed .infection-symbol { opacity: 1; filter: drop-shadow(0 0 4px #ff4757); }
+.step-passed .infection-number { color: #ff4757; }
+
+/* Active step */
+.step-active {
+  border-color: #0099ff;
+  background: rgba(0, 153, 255, 0.12);
+}
+.step-active .infection-symbol {
+  opacity: 1;
+  font-size: 18px;
+  filter: drop-shadow(0 0 8px #0099ff);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.step-active .infection-number {
+  color: #0099ff;
+  font-size: 12px;
+}

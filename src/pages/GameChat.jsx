@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from "react";
+import { useSocket } from "../context/SocketContext";
+
+// The chat of the game's room: a button over the map (with the number of
+// unread messages) that opens a small panel.
+export default function GameChat({ lobbyId, userId }) {
+  const socket = useSocket();
+  const [messages, setMessages] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const listRef = useRef(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  useEffect(() => {
+    const onHistory = (d) => { if (d.lobby_id === lobbyId) setMessages(d.messages); };
+    const onMessage = (m) => {
+      if (m.lobby_id && m.lobby_id !== lobbyId) return;
+      setMessages((prev) => [...prev, m].slice(-100));
+      if (!openRef.current && m.user_id !== userId) setUnread((n) => n + 1);
+    };
+    const onError = ({ msg }) => { if (openRef.current) setError(msg); };
+    socket.on("chat_history", onHistory);
+    socket.on("new_message", onMessage);
+    socket.on("game_error", onError);
+    return () => {
+      socket.off("chat_history", onHistory);
+      socket.off("new_message", onMessage);
+      socket.off("game_error", onError);
+    };
+  }, [socket, lobbyId, userId]);
+
+  useEffect(() => {
+    if (open) setUnread(0);
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [open, messages]);
+
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(""), 3000);
+    return () => clearTimeout(t);
+  }, [error]);
+
+  const send = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    socket.emit("send_message", { lobby_id: lobbyId, text: text.trim() });
+    setText("");
+  };
+
+  return (
+    <>
+      <button className="chat-fab" onClick={() => setOpen(!open)} aria-expanded={open}
+              aria-label={`Chat${unread ? `, ${unread} unread` : ""}`} title="Chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+             strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+        </svg>
+        {unread > 0 && <span className="chat-badge">{unread > 9 ? "9+" : unread}</span>}
+      </button>
+
+      {open && (
+        <div className="chat-panel" role="dialog" aria-label="Chat">
+          <div className="chat-head">
+            <b>Chat</b>
+            <button className="settings-close" aria-label="Close chat" onClick={() => setOpen(false)}>✕</button>
+          </div>
+          <ul className="chat-list" ref={listRef}>
+            {messages.length === 0 && <li className="chat-empty">No messages yet.</li>}
+            {messages.map((m, i) => (
+              <li key={i} className={m.user_id === userId ? "mine" : ""}>
+                <span className="chat-name">{m.user_name}</span> {m.text}
+              </li>
+            ))}
+          </ul>
+          {error && <div className="chat-error">{error}</div>}
+          <form className="chat-form" onSubmit={send}>
+            <input className="input" value={text} onChange={(e) => setText(e.target.value)}
+                   placeholder="Message…" maxLength={500} autoFocus />
+            <button className="ap-btn primary" type="submit">Send</button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

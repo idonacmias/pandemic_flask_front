@@ -3,7 +3,7 @@
 .login-page::before {
   content: '';
   position: fixed; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(0,229,160,.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%);
 }
 .login-card {
   width: 100%; max-width: 400px; padding: 48px;

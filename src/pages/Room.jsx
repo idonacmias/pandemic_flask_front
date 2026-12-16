@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
+import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/Room.css";
 
 export default function Room() {
@@ -11,11 +12,10 @@ export default function Room() {
   const { user } = useUser();
   const navigate = useNavigate();
 
-  const playerRoles = ["madic", "resercher"];
-  const [playerRole] = useState("");
   const [room, setRoom] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const [error, setError] = useState("");
   const bottomRef = useRef(null);
 
 
@@ -31,7 +31,12 @@ export default function Room() {
     socket.emit("join_lobby", { lobby_id: id });
 
     const onRoomState = (data) => setRoom(data);
-    const onMessage = (msg) => setMessages((prev) => [...prev, msg]);
+    const onMessage = (msg) => {
+      if (msg.lobby_id && msg.lobby_id !== id) return;
+      setMessages((prev) => [...prev, msg]);
+    };
+    const onHistory = (d) => { if (d.lobby_id === id) setMessages(d.messages); };
+    socket.on("chat_history", onHistory);
     const onLobbiesUpdated = (list) => {
       // If our room disappeared (everyone left), go back
       if (!list.find((lob) => lob.lobby_id === id)) navigate("/lobbies");
@@ -46,12 +51,16 @@ export default function Room() {
     socket.on("new_message", onMessage);
     socket.on("lobbies_updated", onLobbiesUpdated);
     socket.on("switch_page", onSwitchPage);
+    const onError = ({ msg }) => setError(msg);
+    socket.on("game_error", onError);
 
     return () => {
       socket.off("room_state", onRoomState);
       socket.off("new_message", onMessage);
+      socket.off("chat_history", onHistory);
       socket.off("lobbies_updated", onLobbiesUpdated);
       socket.off("switch_page", onSwitchPage);
+      socket.off("game_error", onError);
     };
   }, [socket, id, user, navigate]);
 
@@ -72,6 +81,12 @@ export default function Room() {
     socket.emit("send_message", { lobby_id: id, text: text.trim() });
     setText("");
   };
+
+  // Roles: pick one before the game starts ("" = random). Without the lobby's
+  // "multi role" option a role someone else picked can't be chosen.
+  const myRole = room.members.find((m) => m.id === user?.id)?.role ?? "";
+  const takenBy = (role) => room.members.find((m) => m.id !== user?.id && m.role === role);
+  const chooseRole = (role) => socket.emit("choose_role", { lobby_id: id, role });
 
   const leaveRoom = () => {
     socket.emit("leave_lobby", { lobby_id: id });
@@ -113,6 +128,7 @@ export default function Room() {
         <div className="brand small">
           <span className="brand-dot" />
           <span>{room?.name ?? "Room"}</span>
+          {error && <span className="err">{error}</span>}
         </div>
         <div className="user-pill">
           <span className="dot online" />
@@ -131,8 +147,37 @@ export default function Room() {
                 <span className="member-name">{m.name}</span>
                 {m.is_creator && <span className="crown" title="Room creator">👑</span>}
                 {m.id === user?.id && <span className="you-tag">you</span>}
+                <span className="member-role" style={{ borderColor: ROLE_COLORS[m.role] ?? "var(--border)" }}>
+                  {m.role ?? "random role"}
+                </span>
               </li>
             ))}
+          </ul>
+
+          <h3>Your role</h3>
+          <ul className="role-list">
+            <li>
+              <button className={`role-option ${myRole === "" ? "chosen" : ""}`} onClick={() => chooseRole("")}>
+                🎲 Random
+              </button>
+            </li>
+            {(room.roles ?? []).map((role) => {
+              const owner = room.multi_role ? null : takenBy(role);
+              return (
+                <li key={role}>
+                  <button
+                    className={`role-option ${myRole === role ? "chosen" : ""}`}
+                    disabled={!!owner}
+                    onClick={() => chooseRole(role)}
+                    title={owner ? `taken by ${owner.name}` : ""}
+                  >
+                    <span className="role-dot" style={{ background: ROLE_COLORS[role] }} />
+                    {role}
+                    {owner && <span className="role-owner">{owner.name}</span>}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </aside>
 

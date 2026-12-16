@@ -19,11 +19,10 @@ const SLOT_OFFSETS = [
   [-1, 0],  // left
 ];
 
-export default function Players({ players = [], citiesData, pad, diameter = 50 }) {
+export default function Players({ players = [], citiesData, pad }) {
   if (!citiesData) return null;
 
   const remap = (v) => pad + (v / 100) * (100 - pad * 2);
-  const radius = diameter / 2;
   const seatsTaken = {}; // city name -> how many players are already placed there
 
   return players.map((player) => {
@@ -40,10 +39,11 @@ export default function Players({ players = [], citiesData, pad, diameter = 50 }
       <div
         key={player.id}
         className="player-dot"
+        aria-hidden="true"
         title={`${player.name} - ${player.role}`}
         style={{
-          left: `calc(${remap(city.x)}% + ${ox * radius}px)`,
-          top:  `calc(${remap(city.y)}% + ${oy * radius}px)`,
+          left: `calc(${remap(city.x)}% + ${ox} * (var(--city-size) / 2 + 6px))`,
+          top:  `calc(${remap(city.y)}% + ${oy} * (var(--city-size) / 2 + 6px))`,
           background: ROLE_COLORS[player.role] ?? "#888888",
         }}
       />

@@ -1,18 +1,20 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSocket } from "../context/SocketContext";
+import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Lobbies.css";
 
+export const DIFFICULTY = { 4: "Introductory", 5: "Standard", 6: "Heroic" };
+
 export default function Lobbies() {
   const socket = useSocket();
-  const { user } = useUser();
+  const { user, refresh, logout } = useUser();
   const navigate = useNavigate();
   const [lobbies, setLobbies] = useState([]);
   const [newName, setNewName] = useState("");
-  const [newDifficulty, setDifficulty] = useState("");
-  const [maxPlayer, setMaxPlayer] = useState("");
-  const [multyRole, setMultyRole] = useState(false);
+  const [newDifficulty, setDifficulty] = useState("5");
+  const [maxPlayer, setMaxPlayer] = useState("4");
+  const [multiRole, setMultiRole] = useState(false);
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
@@ -20,11 +22,18 @@ export default function Lobbies() {
     if (!user) { navigate("/"); return; }
   }, [user, navigate]);
 
+  // re-read /me so "Your games" is up to date
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const myGames = user?.games ?? [];
+  const ongoing = myGames.filter((g) => g.status === "playing");
+  const finished = myGames.filter((g) => g.status !== "playing");
+
   useEffect(() => {
     if (!socket) return;
 
     // Fetch current lobbies via REST on mount
-    fetch("http://localhost:5000/lobbies")
+    fetch(`${SERVER_URL}/lobbies`)
       .then((r) => r.json())
       .then(setLobbies)
       .catch(() => {});
@@ -54,11 +63,16 @@ export default function Lobbies() {
       { name: newName.trim(), 
         difficulty: diff, 
         max_player: max,
-        multy_role: multyRole
+        multi_role: multiRole
       });
   };
 
   const joinLobby = (lob) => {
+    if (lob.started) {
+      // only the players of a running game can go back into it
+      if (lob.members.includes(user?.id)) navigate(`/game/${lob.lobby_id}`);
+      return;
+    }
     if (lob.members.length >= lob.max_num_players) return;
     socket.emit("join_lobby", { lobby_id: lob.lobby_id });
     navigate(`/room/${lob.lobby_id}`);
@@ -74,10 +88,50 @@ export default function Lobbies() {
         <div className="user-pill">
           <span className="dot online" />
           {user?.name}
+          <button className="btn ghost logout-btn" onClick={logout}>Log out</button>
         </div>
       </header>
 
       <main className="lobbies-main">
+        {ongoing.length > 0 && (
+          <section className="my-games">
+            <h2>Your games in progress <span className="count">{ongoing.length}</span></h2>
+            <ul className="lobby-list">
+              {ongoing.map((g) => (
+                <li key={g.lobby_id} className="lobby-item">
+                  <div className="lobby-info">
+                    <span className="lobby-name">{g.name}</span>
+                    <span className="lobby-meta">
+                      turn {g.turn_number} · {g.players.map((p) => `${p.name} (${p.role})`).join(", ")}
+                    </span>
+                  </div>
+                  <div className="lobby-actions">
+                    <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>Replay</button>
+                    <button className="btn join" onClick={() => navigate(`/game/${g.lobby_id}`)}>Resume →</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {finished.length > 0 && (
+          <details className="my-games">
+            <summary>Past games ({finished.length})</summary>
+            <ul className="lobby-list">
+              {finished.map((g) => (
+                <li key={g.lobby_id} className="lobby-item">
+                  <div className="lobby-info">
+                    <span className="lobby-name">{g.name} — {g.status === "won" ? "won 🎉" : "lost"}</span>
+                    <span className="lobby-meta">{g.result} · {g.turn_number} turns</span>
+                  </div>
+                  <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>▶ Replay</button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         <div className="lobbies-header">
           <h2>Active Rooms <span className="count">{lobbies.length}</span></h2>
           <button className="btn primary" onClick={() => setShowForm(!showForm)}>
@@ -95,26 +149,26 @@ export default function Lobbies() {
               autoFocus
               maxLength={40}
             />
-            <input
-              className="input"
-              placeholder="difficulty (4,5,6)"
-              value={newDifficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              maxLength={1}
-            />
-            <input
-              className="input"
-              placeholder="max player"
-              value={maxPlayer}
-              onChange={(e) => setMaxPlayer(e.target.value)}
-              maxLength={1}
-            />
+            <label className="form-field">
+              Difficulty
+              <select className="input" value={newDifficulty} onChange={(e) => setDifficulty(e.target.value)}>
+                {Object.entries(DIFFICULTY).map(([n, name]) => (
+                  <option key={n} value={n}>{name} — {n} epidemic cards</option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              Players
+              <select className="input" value={maxPlayer} onChange={(e) => setMaxPlayer(e.target.value)}>
+                {[2, 3, 4].map((n) => <option key={n} value={n}>up to {n}</option>)}
+              </select>
+            </label>
             <label>
-              multy role
+              allow the same role twice
               <input
                 type="checkbox"
-                checked={multyRole} // Controlled by the boolean state
-                onChange={(e) => setMultyRole(e.target.checked)}
+                checked={multiRole} // Controlled by the boolean state
+                onChange={(e) => setMultiRole(e.target.checked)}
               />
             </label>  
             <button className="btn primary" type="submit" disabled={creating}>
@@ -138,14 +192,17 @@ export default function Lobbies() {
                      players {lob.members.length} /{lob.max_num_players}
                   </span>
                   <span className="lobby-meta">
-                    <strong>{lob.difficulty}</strong> epedemic cards 
+                    <strong>{DIFFICULTY[lob.difficulty] ?? "Custom"}</strong> · {lob.difficulty} epidemic cards
                   </span>
                   <span className="lobby-meta">
-                    multy role {lob.multy_role ? "on" : "off"}
+                    same role twice {lob.multi_role ? "allowed" : "not allowed"}
                   </span>
                 </div>
-                <button className="btn join" onClick={() => joinLobby(lob)}>
-                  Join →
+                <button className="btn join" onClick={() => joinLobby(lob)}
+                        disabled={lob.started && !lob.members.includes(user?.id)}>
+                  {lob.started
+                    ? (lob.members.includes(user?.id) ? "Rejoin game →" : "In progress")
+                    : "Join →"}
                 </button>
               </li>
             ))}

@@ -1,26 +1,24 @@
-import { useState } from "react";
 import { Colors } from "./Colors.jsx";
 import "../styles/Card.css";
 
+// An infection card. It never turns over by itself: the deck shows only the
+// back (faceUp=false, and it is given no city at all), a discard shows its face.
 export default function DiseaseCard({ cityName, color, faceUp = true }) {
-  const [flipped, setFlipped] = useState(!faceUp);
-
   return (
-    <div className="card-wrapper" onClick={() => setFlipped(!flipped)}>
-      <div className={`card ${flipped ? "flipped" : ""}`}>
+    <div className="card-wrapper">
+      <div className={`card ${faceUp ? "" : "flipped"}`}>
 
         {/* Front — city name + disease color */}
-        <div className="card-face card-front" style={{ borderColor: Colors[color] ?? "#444" }}>
-          <div className="card-color-strip" style={{ background: Colors[color] ?? "#444" }} />
-          <div className="card-content">
-            <span className="card-city-name">{cityName}</span>
-            <span className="card-color-label" style={{ color: Colors[color] ?? "#aaa" }}>
-              {color}
-            </span>
+        {faceUp && (
+          <div className="card-face card-front" style={{ borderColor: Colors[color] ?? "var(--border)" }}>
+            <div className="card-color-strip" style={{ background: Colors[color] ?? "var(--border)" }} />
+            <div className="card-content">
+              <span className="card-city-name">{cityName}</span>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Back — sickening green + biohazard */}
+        {/* Back — biohazard */}
         <div className="card-face card-back">
           <div className="card-back-content">
             <span className="biohazard">☣</span>

@@ -1,16 +1,27 @@
 import { useState } from "react";
+import { Colors } from "./Colors.jsx";
 import "../styles/Card.css";
 
-export default function ResearchCard({ title, description, faceUp = true }) {
+// color      -> optional city color for the strip (hand cards)
+// flippable  -> false for the deck: it must never reveal the top card
+export default function ResearchCard({ title, description, color, faceUp = true, flippable = true }) {
   const [flipped, setFlipped] = useState(!faceUp);
+  const accent = Colors[color];
 
   return (
-    <div className="card-wrapper" onClick={() => setFlipped(!flipped)}>
+    <div
+      className="card-wrapper"
+      style={{ cursor: flippable ? "pointer" : "default" }}
+      onClick={() => flippable && setFlipped(!flipped)}
+    >
       <div className={`card ${flipped ? "flipped" : ""}`}>
 
         {/* Front — title + description */}
         <div className="card-face card-front research-front">
-          <div className="card-color-strip research-strip" />
+          <div
+            className="card-color-strip research-strip"
+            style={accent ? { background: accent } : undefined}
+          />
           <div className="card-content">
             <span className="card-city-name">{title}</span>
             <span className="card-color-label research-label">{description}</span>

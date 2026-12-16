@@ -19,7 +19,7 @@
   transition: background .15s;
 }
 .member-item:hover { background: var(--bg3); }
-.member-item.me { background: rgba(0,229,160,.06); }
+.member-item.me { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .member-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crown { font-size: 13px; }
 .you-tag {
@@ -44,7 +44,7 @@
   padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5;
   word-break: break-word;
 }
-.msg-me .msg-bubble { background: var(--accent); color: #000; border-radius: 12px 12px 3px 12px; }
+.msg-me .msg-bubble { background: var(--accent); color: var(--on-accent); border-radius: 12px 12px 3px 12px; }
 .msg-other .msg-bubble { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px 12px 12px 3px; }
 
 .chat-form {
@@ -56,3 +56,21 @@
 .room-buttons-top-cornered { display: flex; flex-direction: column; }
 .back-btn { padding: 7px 14px; font-size: 13px; }
 .start-game-btn { position: relative; padding: 7px 14px; font-size: 13px; }
+
+/* Role choice */
+.member-item { flex-wrap: wrap; }
+.member-role {
+  width: 100%; margin-left: 16px; font-size: 11px; color: var(--muted);
+  border-left: 3px solid var(--border); padding-left: 6px;
+}
+.role-list { display: flex; flex-direction: column; gap: 4px; }
+.role-option {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 8px; font-size: 13px; text-align: left;
+  background: var(--bg3); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+}
+.role-option:hover:not(:disabled) { border-color: var(--accent); }
+.role-option.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.role-option:disabled { opacity: .45; cursor: not-allowed; }
+.role-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--bg); flex-shrink: 0; }
+.role-owner { margin-left: auto; font-size: 10px; color: var(--muted); }

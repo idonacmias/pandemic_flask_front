@@ -1,37 +1,22 @@
-// import { createContext, useContext, useEffect, useRef, useState } from "react";
-// import { io } from "socket.io-client";
-
-// const SocketContext = createContext(null);
-
-// export function SocketProvider({ children }) {
-//   const socketRef = useRef(null);
-//   const [socket, setSocket] = useState(null);
-
-//   useEffect(() => {
-//     const s = io("http://localhost:5000", { transports: ["websocket"] });
-//     socketRef.current = s;
-//     setSocket(s);
-//     return () => s.disconnect();
-//   }, []);
-
-//   return (
-//     <SocketContext.Provider value={socket}>
-//       {children}
-//     </SocketContext.Provider>
-//   );
-// }
-
-// export const useSocket = () => useContext(SocketContext);
-
-
-
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext } from "react";
 import { io } from "socket.io-client";
+
+// Set REACT_APP_SERVER_URL to run against another backend.
+export const SERVER_URL = process.env.REACT_APP_SERVER_URL || "http://localhost:5000";
 
 const SocketContext = createContext(null);
 
-// Create socket ONCE outside the component, at module level
-const socket = io("http://localhost:5000", { transports: ["websocket"] });
+// Create socket ONCE outside the component, at module level.
+// withCredentials: the session cookie goes with the handshake, and the server
+// logs the socket in from it.
+const socket = io(SERVER_URL, { transports: ["websocket"], withCredentials: true });
+
+// The cookie is read at the handshake, so after logging in / out over HTTP the
+// socket reconnects to pick up the new cookie.
+export function reconnectSocket() {
+  socket.disconnect();
+  socket.connect();
+}
 
 export function SocketProvider({ children }) {
   return (

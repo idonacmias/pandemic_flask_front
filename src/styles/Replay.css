@@ -1,0 +1,46 @@
+/* ── Replay page (the board itself comes from Game.css) ── */
+.replay-panel { display: flex; flex-direction: column; }
+.replay-controls { display: flex; flex-direction: column; gap: 8px; }
+.replay-buttons { display: flex; gap: 4px; }
+.replay-buttons .ap-btn { flex: 1; padding: 6px 0; }
+.replay-controls input[type="range"] { width: 100%; accent-color: var(--accent); }
+.replay-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+.replay-meta select {
+  background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+  border-radius: 4px; font: inherit;
+}
+.replay-secret { font-size: 10px; margin-top: 4px; }
+.replay-now { margin: 4px 0; }
+.replay-lines li { color: var(--text); }
+.replay-hand { margin-bottom: 6px; font-size: 12px; }
+.replay-hand .ap-muted { font-size: 11px; }
+
+.replay-steps-section { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
+.replay-steps {
+  list-style: none; margin: 0; padding: 0;
+  overflow-y: auto; flex: 1; max-height: 40vh;
+  font-size: 11px;
+}
+.replay-steps li { border-radius: 4px; color: var(--muted); }
+.replay-steps li button {
+  display: flex; gap: 6px; width: 100%; padding: 3px 4px;
+  background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.replay-steps li:hover { background: var(--bg3); color: var(--text); }
+.replay-steps li.current { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+.replay-steps li.undo .replay-step-text { font-style: italic; }
+.replay-n { width: 26px; flex-shrink: 0; text-align: right; font-family: var(--mono); }
+.replay-step-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.replay-message {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; height: 100vh; color: var(--text); background: var(--bg); font-family: var(--sans);
+}
+
+.game-over-actions { display: flex; gap: 8px; justify-content: center; }
+.replay-reveal { display: flex; gap: 6px; align-items: flex-start; font-size: 11px; margin-top: 6px; cursor: pointer; }
+.replay-share-url {
+  width: 100%; box-sizing: border-box; padding: 5px 6px;
+  font: 11px var(--mono); color: var(--text); background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 4px;
+}

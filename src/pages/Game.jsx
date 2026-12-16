@@ -1,19 +1,17 @@
-import React from "react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useStage, StageProvider } from "../context/StageContext.jsx";
+import { StageProvider } from "../context/StageContext.jsx";
 import { useSocket } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";
 import "../styles/Game.css";
-import "../styles/Card.css";
-import City from "./City.jsx";
-import Line from "./Line.jsx";
-import InfectionBar from "./InfectionBar.jsx";
-import OutbreakBar from "./OutbreakBar.jsx";
-import Deck from "./Deck.jsx";
-import DesisTracker from "./DesisTracker.jsx";
-import Button from "./Button.jsx";
-import Players from "./Players.jsx";
+import Board from "./Board.jsx";
+import GameChat from "./GameChat.jsx";
+import useTurnAlert, { needsMe } from "./useTurnAlert.js";
+import PanelToggle from "./PanelToggle.jsx";
+import useGameSync from "./useGameSync.js";
+import ActionPanel from "./ActionPanel.jsx";
+
+
 export default function Game() {
   return (
     <StageProvider>
@@ -23,133 +21,159 @@ export default function Game() {
 }
 
 function GameBoard() {
-  const { stageRef } = useStage();
   const { id } = useParams();
   const socket = useSocket();
   const { user } = useUser();
   const navigate = useNavigate();
 
-  const [game, setGame] = useState();
-  const [citiesData, setCitiesData] = useState();
-  const [routes, setRoutes] = useState();
+  const game = useGameSync(socket, id);
+  const [error, setError] = useState("");
+  const [forecastCards, setForecastCards] = useState(null);   // only ever sent to us
+
+  // What a click on the map does:
+  //   { type: "move" }                       move (with the options in `move`)
+  //   { type: "airlift", pawnId }            play Airlift on that city
+  //   { type: "grant", removeCity }          play Government Grant on that city
+  const [mapMode, setMapMode] = useState({ type: "move" });
+  const [move, setMove] = useState({ moveType: "", pawnId: "", card: "" });
+
+  // Small screens: the panel is a drawer over the map. Choosing how to move
+  // or an event card's city happens on the map, so close it then.
+  const [panelOpen, setPanelOpen] = useState(false);
+  useEffect(() => { setPanelOpen(false); }, [mapMode.type, move.moveType]);
 
   // ── Auth guard ─────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!user) { navigate("/"); return; }
   }, [user, navigate]);
 
-  // ── Fetch game from server ─────────────────────────────────────────────────
+  // ── Errors and the private Forecast cards (the game itself: useGameSync) ──
   useEffect(() => {
     if (!socket) return;
 
-    fetch(`http://localhost:5000/get_game/${id}`)
-      .then((r) => r.json())
-      .then(setGame)
-      .catch(() => {});
+    const onError = ({ msg }) => setError(msg);
+    const onForecast = ({ cards }) => setForecastCards(cards);
+    socket.on("game_error", onError);
+    socket.on("forecast_cards", onForecast);
+    return () => {
+      socket.off("forecast_cards", onForecast);
+      socket.off("game_error", onError);
+    };
+  }, [socket, id]);
 
-    const onUpdate = (data) => setGame(data);
-    socket.on("game_update", onUpdate);
-    return () => socket.off("game_update", onUpdate);
-  }, [socket, navigate]);
-
-  // ── Sync cities and routes from game state ─────────────────────────────────
   useEffect(() => {
-    if (!game) return;
-    setCitiesData(game.game_state.cities);
-    setRoutes(game.game_state.routes);
-  }, [game]);
+    if (!error) return;
+    const t = setTimeout(() => setError(""), 4000);
+    return () => clearTimeout(t);
+  }, [error]);
 
-  // ── Map rendering ──────────────────────────────────────────────────────────
-  const pad = 15;
-  const remap = (v) => pad + (v / 100) * (100 - pad * 2);
-  const cityDiameter = 50;
+  const send = useCallback((event, payload = {}) => {
+    setError("");
+    socket.emit(event, { lobby_id: id, ...payload });
+  }, [socket, id]);
 
-  // ── Player movement ────────────────────────────────────────────────────────
-  const myPlayer = game?.game_state?.players?.find((p) => p.id === user?.id);
-  const adjacentCities = (myPlayer && citiesData?.[myPlayer.city]?.routes) ?? [];
+  const state = game?.game_state;
 
-  const movePlayer = (cityName) => {
-    socket.emit("move_player", { lobby_id: id, city: cityName, player: myPlayer});
+  useTurnAlert(state, user?.id);
+
+  // Small screens: the map is larger than the screen (it scrolls), so start
+  // with my pawn in view.
+  const scrolledToMe = useRef(false);
+  useEffect(() => {
+    if (scrolledToMe.current || !state || !user) return;
+    const me = state.players.find((p) => p.id === user.id) ?? state.players[state.current_player];
+    const node = me && document.querySelector(`.stage .city-node[data-city="${me.city}"]`);
+    if (!node) return;
+    scrolledToMe.current = true;
+    const layout = node.closest(".game-layout");
+    if (layout.scrollWidth > layout.clientWidth || layout.scrollHeight > layout.clientHeight) {
+      node.scrollIntoView({ block: "center", inline: "center" });
+    }
+  }, [state, user]);
+
+  // Cities the current move would reach (only on my turn, in move mode):
+  // the server sends every option; keep the pawn and movement chosen in the panel.
+  const reachable = (() => {
+    if (!state || mapMode.type !== "move" || !game?.moves) return null;
+    const pawnId = move.pawnId || user?.id;
+    const all = game.moves[pawnId];
+    if (!all || state.players[state.current_player]?.id !== user?.id) return null;
+    if (!move.moveType) return all;
+    const only = {};
+    for (const [city, ways] of Object.entries(all)) {
+      const match = ways.filter((w) => w.type === move.moveType);
+      if (match.length) only[city] = match;
+    }
+    return only;
+  })();
+
+  const onCityClick = (cityName) => {
+    if (!state) return;
+    if (mapMode.type === "airlift") {
+      send("play_event", { card: "Airlift", city: cityName, pawn_id: mapMode.pawnId });
+      setMapMode({ type: "move" });
+    } else if (mapMode.type === "grant") {
+      send("play_event", { card: "Government Grant", city: cityName, remove_city: mapMode.removeCity });
+      setMapMode({ type: "move" });
+    } else {
+      send("move_player", {
+        city: cityName,
+        move_type: move.moveType,
+        pawn_id: move.pawnId,
+        card: move.card,
+      });
+    }
   };
 
-  const WRAP_ROUTES = new Set([
-    "San Francisco-Tokyo",
-    "San Francisco-Manila",
-    "Sydney-Los Angeles",
-  ]);
-
-  const isWrapRoute = (a, b) =>
-    WRAP_ROUTES.has(`${a}-${b}`) || WRAP_ROUTES.has(`${b}-${a}`);
-
-  const renderRoads = () => {
-    if (!routes || !citiesData) return null;
-    return routes.map(([cityA, cityB], i) => {
-      const a = citiesData[cityA];
-      const b = citiesData[cityB];
-      if (!a || !b) return null;
-
-      const ax = remap(a.x), ay = remap(a.y);
-      const bx = remap(b.x), by = remap(b.y);
-
-      if (isWrapRoute(cityA, cityB)) {
-        const left  = ax < bx ? { x: ax, y: ay } : { x: bx, y: by };
-        const right = ax < bx ? { x: bx, y: by } : { x: ax, y: ay };
-        const midY  = (left.y + right.y) / 2;
-        return (
-          <React.Fragment key={i}>
-            <Line x1={left.x}  y1={left.y}  x2={0}   y2={midY} />
-            <Line x1={right.x} y1={right.y} x2={100} y2={midY} />
-          </React.Fragment>
-        );
-      }
-
-      return <Line key={i} x1={ax} y1={ay} x2={bx} y2={by} />;
-    });
-  };
-
-  const renderCities = () => {
-    if (!citiesData) return null;
-    return Object.entries(citiesData).map(([name, city]) => (
-      <City
-        key={name}
-        name={name}
-        pad={pad}
-        diameter={cityDiameter}
-        onClick={adjacentCities.includes(name) ? () => movePlayer(name) : undefined}
-        {...city}
-      />
-    ));
-  };
-
-  const renderButtons = () => {
-    // TODO: replace the console.logs with real handlers / socket emits
+  const renderGameOver = () => {
+    if (!state || state.status === "playing") return null;
+    const won = state.status === "won";
     return (
-      <>
-        {/* Action buttons: between OutbreakBar and DesisTracker */}
-        <Button x={12} y={84} label="display cards"          onClick={() => console.log("display cards")} />
-        <Button x={12} y={88} label="build research station" onClick={() => console.log("build research station")} />
-        <Button x={12} y={92} label="make a cure"            onClick={() => console.log("make a cure")} />
-
-        {/* Color buttons: under each DesisTracker rectangle (same x values) */}
-        <Button x={20} y={95} label="blue"   onClick={() => console.log("blue")} />
-        <Button x={30} y={95} label="red"    onClick={() => console.log("red")} />
-        <Button x={40} y={95} label="yellow" onClick={() => console.log("yellow")} />
-        <Button x={50} y={95} label="black"  onClick={() => console.log("black")} />
-      </>
+      <div className="game-over">
+        <div className={`game-over-box ${won ? "won" : "lost"}`}>
+          <h2>{won ? "Victory!" : "Defeat"}</h2>
+          <p>{state.result}</p>
+          <p className="game-over-stats">
+            Turns: {state.turn_number} · Outbreaks: {state.outbreaks} · Cures: {
+              Object.values(state.cures).filter((c) => c !== "none").length}/4
+          </p>
+          <div className="game-over-actions">
+            <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>Watch the replay</button>
+            <button className="btn primary" onClick={() => navigate("/lobbies")}>Back to lobbies</button>
+          </div>
+        </div>
+      </div>
     );
   };
 
-
   return (
-    <div className="stage" ref={stageRef}>
-      {renderRoads()}
-      {renderCities()}
-      <Players players={game?.game_state?.players} citiesData={citiesData} pad={pad} diameter={cityDiameter} />
-      <InfectionBar deckLeft={`${remap(66.47)}%`} />
-      <OutbreakBar />
-      <Deck pad={pad} />
-      <DesisTracker />
-      {renderButtons()}
+    <div className={`game-layout${panelOpen ? " panel-open" : ""}`}>
+      <a href="#map-keys" className="skip-link" onClick={(e) => {
+        e.preventDefault();
+        setPanelOpen(false);
+        document.querySelector('.stage .city-node[tabindex="0"]')?.focus();
+      }}>Skip to the map</a>
+      {state && <PanelToggle open={panelOpen} setOpen={setPanelOpen} alert={!!needsMe(state, user?.id)} />}
+      {state && (
+        <ActionPanel
+          state={state}
+          userId={user?.id}
+          lobbyId={id}
+          send={send}
+          mapMode={mapMode}
+          setMapMode={setMapMode}
+          move={move}
+          setMove={setMove}
+          undo={game?.undo}
+          forecastCards={forecastCards}
+          clearForecast={() => setForecastCards(null)}
+        />
+      )}
+      <Board state={state} onCityClick={onCityClick} reachable={reachable}>
+        {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{error}</div>}
+        {renderGameOver()}
+      </Board>
+      {user && <GameChat lobbyId={id} userId={user.id} />}
     </div>
   );
 }

@@ -1,14 +1,11 @@
 import { useRef, useEffect, useState } from "react";
 import "../styles/Line.css";
-import { Colors } from "./Colors.jsx"; 
 
 export default function Line({
   x1 = 20,
   y1 = 20,
   x2 = 80,
   y2 = 80,
-  color = "Pink",
-  thickness = 5,
 }) {
   const stageRef = useRef(null);
   const [style, setStyle] = useState({});
@@ -33,8 +30,6 @@ export default function Line({
       left: px1,
       top: py1,
       width: length,
-      height: thickness,
-      background: `${Colors[color]}`,
       transform: `rotate(${angle}deg) translateY(-50%)`,      
       transformOrigin: "0 50%",
     });
@@ -44,7 +39,8 @@ export default function Line({
   const observer = new ResizeObserver(calculate);
   observer.observe(stage);
   return () => observer.disconnect();
-  }, [x1, y1, x2, y2, `${Colors[color]}`, thickness]);
+  }, [x1, y1, x2, y2]);
 
-  return <div ref={stageRef} className="line" style={style} />;
+  // colour, width and dashes come from the theme: .route in styles/themes.css
+  return <div ref={stageRef} className="line route" aria-hidden="true" style={style} />;
 }

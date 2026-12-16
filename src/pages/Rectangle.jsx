@@ -7,11 +7,15 @@ export default function Rectangle({
   width = 150,
   height = 200,
   color = "White",
+  className = "",
+  disease,
 }) {
   return (
       <div
-        className="rectangle"
+        className={`rectangle ${className}`}
+        data-disease={disease}
         style={{
+          "--c": Colors[color],
           left: `${x}%`,
           top: `${y}%`,
           width: width,

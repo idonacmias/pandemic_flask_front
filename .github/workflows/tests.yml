@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CI: true          # react-scripts: no watch mode, warnings fail the build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install (exactly the locked versions)
+        run: npm ci
+
+      - name: Tests
+        run: npm test -- --watchAll=false
+
+      - name: Build
+        run: npm run build

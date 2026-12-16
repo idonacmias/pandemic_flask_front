@@ -1,44 +1,32 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";
-import { v4 as uuidv4 } from 'uuid';
 
 export default function Login() {
-  const socket = useSocket();
-  const { setUser } = useUser();
+  const { user, login } = useUser();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-
+  // A returning player (valid session cookie) goes straight in.
   useEffect(() => {
-    if (!socket) return;
-    const onLoggedIn = (data) => {
-      setUser(data);
-      navigate("/lobbies");
-    };
-    const onError = (data) => {
-      setError(data.msg);
-      setLoading(false);
-    };
-    socket.on("logged_in", onLoggedIn);
-    socket.on("error", onError);
-    return () => {
-      socket.off("logged_in", onLoggedIn);
-      socket.off("error", onError);
-    };
-  }, [socket, setUser, navigate]);
+    if (user) navigate("/lobbies");
+  }, [user, navigate]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim()) return setError("Please enter a name.");
     setError("");
     setLoading(true);
-    const id = uuidv4();
-    socket.emit("login", { name: name.trim(), id });
+    try {
+      await login(name.trim());
+      navigate("/lobbies");
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
   };
 
   return (

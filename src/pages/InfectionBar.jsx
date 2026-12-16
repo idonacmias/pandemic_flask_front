@@ -1,4 +1,3 @@
-import { useState } from "react";
 import "../styles/InfectionBar.css";
 
 const INFECTION_STEPS = [
@@ -13,11 +12,12 @@ const INFECTION_STEPS = [
 
 
 
-export default function InfectionBar({ deckLeft = "0%" }) {
-  const [infectionLevel, setInfectionLevel] = useState(0); // TODO: server drives this
+export default function InfectionBar({ level = 0 }) {
+  const infectionLevel = level; // index into INFECTION_STEPS, driven by the server
 
   return (
-    <div className="infection-tracker" style={{ left: deckLeft }}>
+    <div className="infection-tracker" role="img"
+         aria-label={`Infection rate ${INFECTION_STEPS[infectionLevel]?.rate ?? "?"} (step ${infectionLevel + 1} of ${INFECTION_STEPS.length})`}>
       {INFECTION_STEPS.map(({ step, rate }) => {
         const isActive = infectionLevel === step;
         const isPassed = infectionLevel > step;

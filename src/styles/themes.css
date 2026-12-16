@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Themes. The settings panel sets <html data-theme="…">; every page reads
+   these variables, so a theme is just a set of values here plus a few
+   per-theme rules for the map (how cities, routes and cubes are drawn).
+
+   UI:       --bg --bg2 --bg3 --border --text --muted --accent --accent2
+             --on-accent --danger --warning --event --radius --panel-bg
+   Type:     --sans (body) --mono (labels, numbers) --display (headings)
+   Map:      --map-bg --route-color --route-width --city-size --station
+             --label-* (city names)
+   Diseases: --d-blue --d-yellow --d-red --d-black  (names stay as in the rules)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Classic (the original look) ─────────────────────────────────────────── */
+:root, :root[data-theme="classic"] {
+  --bg: #0d0f11; --bg2: #13161a; --bg3: #1a1e24; --border: #262b33;
+  --text: #e8ecf0; --muted: #8592a0;
+  --accent: #00e5a0; --accent2: #0099ff; --on-accent: #000000;
+  --danger: #ff4757; --warning: #ffa502; --event: #c9a227;
+  --radius: 10px; --panel-bg: rgba(13, 15, 17, .92);
+  --sans: 'DM Sans', sans-serif; --mono: 'Space Mono', monospace; --display: 'Space Mono', monospace;
+
+  --map-bg: #FFFFFF;
+  --route-color: #FFC0CB; --route-width: 5px; --city-size: 50px;
+  --station: #FFFFFF; --station-border: #000000;
+  --label-bg: #000000; --label-color: #e8ecf0; --label-font: var(--sans);
+  --label-size: 14px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: normal;
+
+  --d-blue: #0000FF; --d-yellow: #FFFF00; --d-red: #FF0000; --d-black: #000000;
+  --card-back-infect: #1a4a1a; --card-back-research: #0a1628;
+}
+
+/* ── A · Situation Room ──────────────────────────────────────────────────── */
+:root[data-theme="situation"] {
+  --bg: #0B1220; --bg2: #121B2E; --bg3: #18233A; --border: #2A3A5C;
+  --text: #E6EDF7; --muted: #93A3BF;
+  --accent: #4DA3FF; --accent2: #4DA3FF; --on-accent: #06101F;
+  --danger: #FF5A5F; --warning: #FFC94D; --event: #FFC94D;
+  --radius: 6px; --panel-bg: rgba(11, 18, 32, .94);
+  --sans: 'JetBrains Mono', monospace; --mono: 'JetBrains Mono', monospace; --display: 'Space Grotesk', sans-serif;
+
+  --map-bg:
+    linear-gradient(rgba(77, 163, 255, .06) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(77, 163, 255, .06) 1px, transparent 1px) 0 0 / 48px 48px,
+    #0B1220;
+  --route-color: #3B5A8F; --route-width: 1px; --city-size: 28px;
+  --station: #E6EDF7; --station-border: #0B1220;
+  --label-bg: transparent; --label-color: #93A3BF; --label-font: 'JetBrains Mono', monospace;
+  --label-size: 10px; --label-weight: 600; --label-case: uppercase; --label-spacing: .12em; --label-style: normal;
+
+  --d-blue: #4DA3FF; --d-yellow: #FFC94D; --d-red: #FF5A5F; --d-black: #D9DEE7;
+  --card-back-infect: #2A1420; --card-back-research: #0F2240;
+}
+
+/* ── B · Field Atlas ─────────────────────────────────────────────────────── */
+:root[data-theme="atlas"] {
+  --bg: #F1E8D8; --bg2: #FAF4E8; --bg3: #F5EDDF; --border: #CDBEA3;
+  --text: #2B2620; --muted: #64584A;
+  --accent: #A63A2B; --accent2: #2F5D8A; --on-accent: #FFF8EE;
+  --danger: #A63A2B; --warning: #8A5A00; --event: #B07A12;
+  --radius: 3px; --panel-bg: rgba(250, 244, 232, .96);
+  --sans: 'IBM Plex Mono', monospace; --mono: 'IBM Plex Mono', monospace; --display: 'Fraunces', serif;
+
+  --map-bg:
+    linear-gradient(rgba(140, 123, 99, .14) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgba(140, 123, 99, .14) 1px, transparent 1px) 0 0 / 120px 120px,
+    #F1E8D8;
+  --route-color: #8C7B63; --route-width: 2px; --city-size: 22px;
+  --station: #2B2620; --station-border: #FAF4E8;
+  --label-bg: transparent; --label-color: #2B2620; --label-font: 'Fraunces', serif;
+  --label-size: 15px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: italic;
+
+  --d-blue: #2F5D8A; --d-yellow: #B07A12; --d-red: #A63A2B; --d-black: #2B2620;
+  --card-back-infect: #E3D3B8; --card-back-research: #D9DFD8;
+}
+
+/* ── C · Clinical Dashboard ──────────────────────────────────────────────── */
+:root[data-theme="clinical"] {
+  --bg: #F5F6F8; --bg2: #FFFFFF; --bg3: #EEF0F3; --border: #D5DAE1;
+  --text: #111827; --muted: #55606F;
+  --accent: #111827; --accent2: #2563EB; --on-accent: #FFFFFF;
+  --danger: #DC2626; --warning: #A16207; --event: #A16207;
+  --radius: 10px; --panel-bg: rgba(255, 255, 255, .96);
+  --sans: 'Inter', sans-serif; --mono: 'IBM Plex Mono', monospace; --display: 'Inter', sans-serif;
+
+  --map-bg: #F5F6F8;
+  --route-color: #CDD3DB; --route-width: 2px; --city-size: 24px;
+  --station: #111827; --station-border: #FFFFFF;
+  --label-bg: rgba(255, 255, 255, .85); --label-color: #111827; --label-font: 'Inter', sans-serif;
+  --label-size: 12px; --label-weight: 500; --label-case: none; --label-spacing: 0; --label-style: normal;
+
+  --d-blue: #2563EB; --d-yellow: #CA8A04; --d-red: #DC2626; --d-black: #111827;
+  --card-back-infect: #FDECEC; --card-back-research: #E8EEFC;
+}
+
+/* ── D · Petri Dish ──────────────────────────────────────────────────────── */
+:root[data-theme="petri"] {
+  --bg: #05181C; --bg2: #0B272C; --bg3: #0F3036; --border: #1E4A50;
+  --text: #DDF5F0; --muted: #8DB8B1;
+  --accent: #E4FF5A; --accent2: #3FD1FF; --on-accent: #05181C;
+  --danger: #FF5C93; --warning: #E4FF5A; --event: #E4FF5A;
+  --radius: 18px; --panel-bg: rgba(5, 24, 28, .94);
+  --sans: 'Sora', sans-serif; --mono: 'Space Mono', monospace; --display: 'Sora', sans-serif;
+
+  --map-bg: radial-gradient(ellipse 70% 65% at 50% 48%, #0B272C 0%, #071E22 60%, #05181C 100%);
+  --route-color: #134950; --route-width: 5px; --city-size: 30px;
+  --station: #E4FF5A; --station-border: #05181C;
+  --label-bg: transparent; --label-color: #8DB8B1; --label-font: 'Space Mono', monospace;
+  --label-size: 11px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: normal;
+
+  --d-blue: #3FD1FF; --d-yellow: #E4FF5A; --d-red: #FF5C93; --d-black: #B79CFF;
+  --card-back-infect: #2A0F1F; --card-back-research: #0B2F3A;
+}
+
+/* ═══ Map pieces (shared rules, then each theme's twist) ════════════════════ */
+.route {
+  height: var(--route-width);
+  background: var(--route-color);
+}
+.city-node {
+  position: absolute;
+  width: var(--city-size);
+  height: var(--city-size);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--c);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.city-node:hover { transform: translate(-50%, -50%) scale(1.15); }
+.station {
+  position: absolute;
+  width: 10px; height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--station);
+  border: 2px solid var(--station-border);
+  pointer-events: none;
+}
+.city-label {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--label-bg);
+  color: var(--label-color);
+  font-family: var(--label-font);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  font-style: var(--label-style);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-spacing);
+}
+.cube { background: var(--c); }
+
+/* A · glowing rings and square signals */
+:root[data-theme="situation"] .city-node { background: var(--bg); border: 2px solid var(--c); box-shadow: 0 0 14px var(--c); }
+:root[data-theme="situation"] .cube { border-radius: 2px; box-shadow: 0 0 6px var(--c); }
+
+/* B · pins with a paper rim, dashed ink routes, round ink-wash cubes */
+:root[data-theme="atlas"] .route { background: repeating-linear-gradient(90deg, var(--route-color) 0 8px, transparent 8px 14px); }
+:root[data-theme="atlas"] .city-node { border: 3px solid #FAF4E8; box-shadow: 0 1px 0 #2B2620; }
+:root[data-theme="atlas"] .cube { border-radius: 50%; border: 1.5px solid #FAF4E8; }
+
+/* C · white nodes with a colour ring, crisp squares */
+:root[data-theme="clinical"] .city-node { background: #FFFFFF; border: 3px solid var(--c); }
+:root[data-theme="clinical"] .cube { border-radius: 2px; border: 1.5px solid #FFFFFF; }
+
+/* D · cells with a membrane, glowing spores, thick agar channels */
+:root[data-theme="petri"] .route { border-radius: 3px; }
+:root[data-theme="petri"] .city-node {
+  background: radial-gradient(circle, var(--bg2) 52%, var(--c) 54%, var(--bg2) 70%);
+  border: 1px solid var(--c);
+  box-shadow: 0 0 18px var(--c);
+}
+:root[data-theme="petri"] .cube { border-radius: 50%; box-shadow: 0 0 9px var(--c); }
+
+/* ═══ Options ═══════════════════════════════════════════════════════════════ */
+
+/* Disease shapes (colour-blind help): Blue ■ Yellow ● Red ▲ Black ◆ */
+:root[data-shapes="on"] :is(.cube, .ap-cube)[data-disease="Blue"]   { border-radius: 1px; clip-path: none; }
+:root[data-shapes="on"] :is(.cube, .ap-cube)[data-disease="Yellow"] { border-radius: 50%; clip-path: none; }
+:root[data-shapes="on"] :is(.cube, .ap-cube)[data-disease="Red"]    { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+:root[data-shapes="on"] :is(.cube, .ap-cube)[data-disease="Black"]  { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* Reduce motion */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ═══ Settings button + panel ═══════════════════════════════════════════════ */
+.settings-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 300;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+.settings-fab:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .55);
+}
+.settings-panel {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--sans);
+}
+.settings-head { display: flex; align-items: center; justify-content: space-between; }
+.settings-head h2 { margin: 0; font-family: var(--display); font-size: 1.4rem; }
+.settings-section-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.theme-option {
+  display: flex; flex-direction: column; gap: 8px; text-align: left;
+  padding: 12px; min-height: 44px; cursor: pointer;
+  border-radius: 8px; border: 2px solid var(--border);
+  background: var(--bg3); color: var(--text); font: inherit;
+}
+.theme-option:hover { border-color: var(--accent2); }
+.theme-option.chosen { border-color: var(--accent); }
+.theme-option-name { font-weight: 700; font-size: 14px; }
+.theme-option-desc { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.theme-swatches { display: flex; gap: 4px; }
+.theme-swatches span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(128, 128, 128, .5); }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer;
+}
+.toggle-row-text { display: flex; flex-direction: column; gap: 2px; }
+.toggle-row-text b { font-size: 14px; }
+.toggle-row-text span { font-size: 12px; color: var(--muted); }
+.toggle-row input { width: 22px; height: 22px; accent-color: var(--accent2); cursor: pointer; }
+.settings-close {
+  min-width: 44px; min-height: 44px; border-radius: 50%;
+  border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
+}
+.settings-close:hover { border-color: var(--accent2); }

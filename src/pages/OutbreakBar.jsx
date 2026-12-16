@@ -1,13 +1,11 @@
-import { useState } from "react";
 import "../styles/OutbreakBar.css";
 
 const OUTBREAK_STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-export default function OutbreakBar() {
-  const [outbreaks, setOutbreaks] = useState(0); // TODO: server drives this
+export default function OutbreakBar({ outbreaks = 0 }) {
 
   return (
-    <div className="outbreak-tracker">
+    <div className="outbreak-tracker" role="img" aria-label={`Outbreaks: ${outbreaks} of 8 (8 loses the game)`}>
       {OUTBREAK_STEPS.map((step) => {
         const isActive = outbreaks === step;
         const isPassed = outbreaks > step;
@@ -17,7 +15,6 @@ export default function OutbreakBar() {
           <div
             key={step}
             className={`outbreak-step ${isEven ? "step-left" : "step-right"} ${isActive ? "step-active" : ""} ${isPassed ? "step-passed" : ""}`}
-            onClick={() => setOutbreaks(step)} // TODO: remove, server drives this
           >
             <span className="outbreak-symbol">{isDeath ? "💀" : "☣"}</span>
             <span className="outbreak-number">{step}</span>

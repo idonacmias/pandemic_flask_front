@@ -1,17 +1,8 @@
-import { Colors } from "./Colors.jsx"; 
-
-
-
-export default function CityLabel({x, y, diameter, name}) {
+// Styled by the theme: .city-label in styles/themes.css.
+export default function CityLabel({ x, y, name, reachable = false }) {
   return (
-    <div style={{
-      position: "absolute",
-      left: `${x}%`,
-      top: `calc(${y}% + ${diameter / 2}px)`,
-      transform: "translateX(-50%)",
-      background: `${Colors['Black']}`,
-      whiteSpace: "nowrap",
-    }}>
+    <div aria-hidden="true" className={`city-label${reachable ? " reachable" : ""}`}
+         style={{ left: `${x}%`, top: `calc(${y}% + var(--city-size) / 2 + 2px)` }}>
       {name}
     </div>
   );

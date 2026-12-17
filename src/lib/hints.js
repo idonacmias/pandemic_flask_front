@@ -14,14 +14,16 @@ const countColor = (player, color) => cityCards(player).filter((c) => c.color ==
 
 // Moves (drive along a line, or a shuttle flight between stations) from a city
 // to every other: {city: n}. Card flights aren't counted: they cost a card.
-export function distances(state, from) {
+// jumps: cities reachable in one move from anywhere (the Dispatcher moving a
+// pawn to a city with another pawn).
+export function distances(state, from, jumps = []) {
   const dist = { [from]: 0 };
   const stations = Object.keys(state.cities).filter((c) => state.cities[c].isResearchStation);
   let ring = [from];
   for (let d = 1; ring.length; d++) {
     const next = [];
     for (const city of ring) {
-      const hops = [...state.cities[city].routes, ...(state.cities[city].isResearchStation ? stations : [])];
+      const hops = [...state.cities[city].routes, ...(state.cities[city].isResearchStation ? stations : []), ...jumps];
       for (const n of hops) {
         if (n in dist || !(n in state.cities)) continue;
         dist[n] = d;
@@ -152,6 +154,33 @@ export function hints({ state, me, myTurn }, limit = 5) {
       add(5, "build", me.role === "Operations Expert"
         ? "Build a research station in {city} (no card needed for you): the nearest one is {d} moves away."
         : "Build a research station in {city}: the nearest one is {d} moves away.", { city: me.city, d: near });
+    }
+  }
+
+  // The Dispatcher moves the others too: for free along the lines, between
+  // stations, or to any city with another pawn (they must agree).
+  if (me.role === "Dispatcher") {
+    for (const p of others) {
+      const jumps = state.players.filter((o) => o.id !== p.id).map((o) => o.city);
+      const reach = distances(state, p.city, jumps);
+      const nearest = (cities) => cities.filter((c) => reach[c] !== undefined && reach[c] > 0 && reach[c] <= left)
+        .sort((a, b) => reach[a] - reach[b])[0];
+      const cureColor = COLORS.find((c) => state.cures[c] === "none" && countColor(p, c) >= needForCure(p));
+      if (cureColor && !state.cities[p.city].isResearchStation) {
+        const station = nearest(Object.keys(state.cities).filter((c) => state.cities[c].isResearchStation));
+        if (station) {
+          add(1, "dispatch_cure", "Move {name} to {city} ({d} moves): they hold {n} {color} cards and can discover a cure there on their turn.",
+            { name: p.name, city: station, d: reach[station], n: countColor(p, cureColor), color: cureColor });
+        }
+      }
+      if (p.role === "Medic") {
+        const crowded = Object.keys(state.cities).filter((c) => COLORS.some((col) => state.cities[c].disease[col] >= 3));
+        const city = nearest(crowded);
+        if (city) {
+          add(2, "dispatch_medic", "Move the Medic {name} to {city} ({d} moves): the Medic removes all the {color} cubes there with one action.",
+            { name: p.name, city, d: reach[city], color: COLORS.find((col) => state.cities[city].disease[col] >= 3) });
+        }
+      }
     }
   }
 

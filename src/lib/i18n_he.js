@@ -199,6 +199,8 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  "Move {name} to {city} ({d} moves): they hold {n} {color} cards and can discover a cure there on their turn.": "הזיזו את {name} ל{city} ({d} צעדים): יש לו/ה {n} קלפי {color} והוא/היא יכול/ה לגלות שם תרופה בתור שלו/ה.",
+  "Move the Medic {name} to {city} ({d} moves): the Medic removes all the {color} cubes there with one action.": "הזיזו את החובש/ת {name} ל{city} ({d} צעדים): החובש מסיר את כל קוביות ה{color} שם בפעולה אחת.",
   "Profile": "פרופיל",
   "High scores": "שיאים",
   "Score": "ניקוד",

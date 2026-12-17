@@ -72,3 +72,20 @@ test("cureCost and moveCard: the warnings", () => {
   expect(moveCard(ways, { moveType: "charter_flight" })).toBe("Atlanta");
   expect(moveCard([{ type: "operations_flight", card: null }], { moveType: "operations_flight", card: "Lima" })).toBe("Lima");
 });
+
+test("the Dispatcher: bring a teammate to a station to cure, the Medic to a crowded city", () => {
+  const ctx = game((s) => {
+    s.players[0].role = "Dispatcher"; s.players[1].role = "Medic";
+    s.players[1].city = "Chicago";
+    s.players[1].hand = ["Paris", "London", "Essen", "Milan", "Madrid"].map((n) => card(n, "Blue"));
+    s.cities.Atlanta.isResearchStation = false; s.cities.Miami.isResearchStation = true;
+    s.cities.Kolkata.disease.Black = 3;
+  });
+  const list = hints(ctx);
+  expect(list[0]).toMatchObject({ id: "dispatch_cure", vars: { name: "P1", city: "Miami", d: 2, color: "Blue" } });
+  expect(list.find((h) => h.id === "dispatch_medic").vars).toMatchObject({ city: "Kolkata", d: 4 });   // all 4 actions
+  ctx.state.actions_left = 3;
+  expect(hints(ctx).find((h) => h.id === "dispatch_medic")).toBeUndefined();                       // too far now
+  ctx.state.cities.Bogota.disease.Yellow = 3;                              // Chicago -> Mexico City -> Bogota: nearer
+  expect(hints(ctx).find((h) => h.id === "dispatch_medic").vars).toMatchObject({ city: "Bogota", d: 2, color: "Yellow" });
+});

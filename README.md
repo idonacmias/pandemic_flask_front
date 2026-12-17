@@ -40,7 +40,19 @@ python app.py
 cd front
 npm install
 npm start
-# → http://localhost:8000
+# → http://localhost:8000 (Vite; VITE_SERVER_URL=... picks another backend)
+```
+
+### Checks
+
+```bash
+npm run lint      # ESLint
+npm test          # unit tests (Vitest)
+npm run build     # production build in build/
+npm run e2e       # browser tests: starts its own backend (../back, or BACKEND_DIR)
+                  # and frontend on other ports with a throwaway database.
+                  # First time: npx playwright install chromium
+                  # (or E2E_CHROME=1 to use the installed Google Chrome)
 ```
 
 Open multiple browser tabs and test real-time sync!

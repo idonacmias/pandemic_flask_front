@@ -9,7 +9,7 @@ function Harness({ alert }) {
 
 test("opens and closes the drawer: button, backdrop, Escape", () => {
   const { getByRole, getByTestId, container } = render(<Harness alert />);
-  const button = getByRole("button", { name: /Actions \(your turn to act\)/ });
+  const button = getByRole("button", { name: /Actions\s*\(your turn to act\)/ });
   expect(button).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(button);
   expect(getByTestId("layout")).toHaveClass("panel-open");

@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
 import { io } from "socket.io-client";
 
-// Set REACT_APP_SERVER_URL to run against another backend.
-export const SERVER_URL = process.env.REACT_APP_SERVER_URL || "http://localhost:5000";
+// Set VITE_SERVER_URL (at build time) to run against another backend.
+export const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
 
 const SocketContext = createContext(null);
 

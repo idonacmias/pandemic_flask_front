@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { StageProvider } from "../context/StageContext.jsx";
 import { SERVER_URL } from "../context/SocketContext.jsx";
@@ -79,7 +79,7 @@ function ReplayView() {
   const last = states.length - 1;
   const state = states[index];
   const starts = useMemo(() => turnStarts(states), [states]);
-  const goTurn = (dir) => { setPlaying(false); setIndex((i) => jumpTurn(starts, i, dir, last)); };
+  const goTurn = useCallback((dir) => { setPlaying(false); setIndex((i) => jumpTurn(starts, i, dir, last)); }, [starts, last]);
 
   // Autoplay
   useEffect(() => {
@@ -106,7 +106,7 @@ function ReplayView() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [last, starts]);
+  }, [last, goTurn]);
 
   // Keep the current step visible in the list
   useEffect(() => {

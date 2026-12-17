@@ -29,7 +29,7 @@ test("move targets: free and costly rings, the rest fades", () => {
 });
 
 test("cities that get cubes flash, and an outbreak shows a banner", () => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   const { container, rerender } = renderBoard();
   const next = JSON.parse(JSON.stringify(base));
   next.cities.Lima.disease.Yellow += 1;
@@ -38,10 +38,10 @@ test("cities that get cubes flash, and an outbreak shows a banner", () => {
   expect(container.querySelectorAll(".city-node.flash")).toHaveLength(1);
   expect(container.querySelector('.city-node.flash[title="Lima"]')).toBeInTheDocument();
   expect(container.querySelector(".event-banner")).toHaveTextContent("OUTBREAK of Yellow in Lima");
-  act(() => { jest.advanceTimersByTime(4000); });
+  act(() => { vi.advanceTimersByTime(4000); });
   expect(container.querySelectorAll(".city-node.flash")).toHaveLength(0);
   expect(container.querySelector(".event-banner")).toBeNull();
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("keyboard and screen readers", () => {

@@ -1,0 +1,80 @@
+import { test, expect } from "@playwright/test";
+import { player, createRoom, startGame, whoseTurn } from "./helpers.js";
+
+test("two players: invite, ready check, start, move, the other sees it, undo", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const id = await createRoom(ann, "E2E table");
+
+  // the host can't start before the guest is ready
+  await bob.goto(`/join/${id}`);
+  await expect(ann.getByRole("button", { name: "Waiting for 1 to be ready" })).toBeDisabled();
+  await bob.getByRole("button", { name: "I'm ready" }).click();
+  await ann.getByRole("button", { name: "Start game" }).click();
+  for (const page of [ann, bob]) await expect(page).toHaveURL(new RegExp(`/game/${id}$`));
+
+  const mover = await whoseTurn([ann, bob]);
+  const other = mover === ann ? bob : ann;
+  await expect(mover.getByText("4 actions left")).toBeVisible();
+
+  // drive to a neighbouring city: a free move, offered on the map
+  const target = mover.locator('.city-node[aria-label*="Move here: drive / ferry"]').first();
+  const city = await target.getAttribute("data-city");
+  await target.click();
+  await expect(mover.getByText("3 actions left")).toBeVisible();
+  await expect(mover.locator(".ap-log li").first()).toContainText(`-> ${city} (driving)`);
+  await expect(other.locator(".ap-log li").first()).toContainText(`-> ${city} (driving)`);
+
+  // take it back
+  await mover.getByRole("button", { name: "↶ Undo" }).click();
+  await expect(mover.getByText("4 actions left")).toBeVisible();
+  await expect(other.locator(".ap-log li").first()).toContainText("undid");
+});
+
+test("private room: hidden from the list, joined by link; the host removes a guest", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const cid = await player(browser, "Cid");
+  const id = await createRoom(ann, "Secret room", { private: true });
+
+  await cid.reload();
+  await expect(cid.getByText("Active Rooms")).toBeVisible();
+  await expect(cid.getByText("Secret room")).toHaveCount(0);
+
+  await cid.goto(`/join/${id}`);
+  await expect(cid).toHaveURL(new RegExp(`/room/${id}$`));
+  await expect(ann.locator(".member-name", { hasText: "Cid" })).toBeVisible();
+
+  ann.once("dialog", (dialog) => dialog.accept());
+  await ann.getByRole("button", { name: "Remove Cid" }).click();
+  await expect(cid).toHaveURL(/\/lobbies$/);
+  await expect(cid.getByText('The host removed you from "Secret room".')).toBeVisible();
+
+  await cid.goto(`/join/${id}`);
+  await expect(cid.getByText("The host removed you from this room.")).toBeVisible();
+});
+
+test("a spectator watches, switches to Hebrew (right to left), and the replay steps", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const dan = await player(browser, "Dan");
+  const id = await createRoom(ann, "Watched");
+  await startGame(ann, [bob], id);
+
+  await dan.goto(`/game/${id}`);
+  await expect(dan.getByText("· you are watching")).toBeVisible();
+  await expect(ann.getByText("Watching: Dan")).toBeVisible();
+
+  await dan.getByRole("button", { name: "Settings" }).click();
+  await dan.getByRole("button", { name: "עברית" }).click();
+  await expect(dan.locator("html")).toHaveAttribute("dir", "rtl");
+  await dan.keyboard.press("Escape");
+  await expect(dan.getByText("· את/ה צופה")).toBeVisible();
+  // the map keeps its geography
+  expect(await dan.locator(".stage").evaluate((el) => getComputedStyle(el).direction)).toBe("ltr");
+
+  await ann.goto(`/replay/${id}`);
+  await expect(ann.getByText(/^Step 0 \/ \d+/)).toBeVisible();
+  await ann.keyboard.press("End");
+  await ann.keyboard.press("Home");
+  await expect(ann.getByText(/^Step 0 \/ \d+/)).toBeVisible();
+});

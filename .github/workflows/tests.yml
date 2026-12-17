@@ -7,21 +7,69 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      CI: true          # react-scripts: no watch mode, warnings fail the build
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install (exactly the locked versions)
         run: npm ci
 
-      - name: Tests
-        run: npm test -- --watchAll=false
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build
         run: npm run build
+
+  # The real backend and the built frontend in a browser (playwright.config.js).
+  # The backend is its own repository: BACKEND_REF (a repository variable)
+  # picks its branch, master by default; if it is private, give a read token
+  # in the BACKEND_REPO_TOKEN secret.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: idonacmias/pandemic_flask_back
+          ref: ${{ vars.BACKEND_REF || 'master' }}
+          token: ${{ secrets.BACKEND_REPO_TOKEN || github.token }}
+          path: backend
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install the backend
+        working-directory: backend
+        run: uv sync --locked
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the frontend and a browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        env:
+          BACKEND_DIR: backend
+        run: npm run e2e
+
+      - name: Keep the report, traces and backend log of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+            e2e-backend.log

@@ -15,4 +15,8 @@ yarn-error.log*
 .DS_Store
 .idea/
 .vscode/
-*.iml
+*.iml# End-to-end tests (npm run e2e)
+/e2e-build
+/test-results
+/playwright-report
+/e2e-backend.log

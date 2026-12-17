@@ -167,8 +167,9 @@
 .chat-list { list-style: none; margin: 0; padding: 8px 10px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .chat-list li { overflow-wrap: anywhere; }
 .chat-name { font-weight: 700; margin-inline-end: 4px; color: var(--who, var(--text)); }
-.chat-pawn { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 5px;
-  vertical-align: middle; box-shadow: 0 0 0 1px var(--border); }
+/* a player's name: their pawn's colour, blended a little with the text colour
+   so dark pawns read on dark themes and light pawns on light ones */
+.chat-name.pawn { color: color-mix(in oklab, var(--pawn) 70%, var(--text)); }
 .chat-empty { color: var(--muted); }
 .chat-error { padding: 0 10px 6px; color: var(--danger); font-size: 12px; }
 .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }

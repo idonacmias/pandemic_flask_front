@@ -13,14 +13,19 @@ function hash(text) {
   return h;
 }
 
-// {id: 1..8} for the members, then the other ids.
-export function chatColors(members, others = []) {
+// The palette slots no pawn colour looks like (red, yellow, blue, violet):
+// for spectators in the game chat, where the players have their pawn's colour.
+export const NOT_PAWN_COLORS = [1, 3, 6, 7];
+
+// {id: slot} for the members, then the other ids; slots: which of 1..8 to use.
+export function chatColors(members, others = [], slots = null) {
+  const palette = slots ?? Array.from({ length: CHAT_COLORS }, (_, i) => i + 1);
   const slot = {}, taken = new Set();
   const place = (id) => {
     if (!id || id in slot) return;
-    let i = hash(id) % CHAT_COLORS;
-    for (let k = 0; k < CHAT_COLORS && taken.has(i); k++) i = (i + 1) % CHAT_COLORS;
-    slot[id] = i + 1;
+    let i = hash(id) % palette.length;
+    for (let k = 0; k < palette.length && taken.has(i); k++) i = (i + 1) % palette.length;
+    slot[id] = palette[i];
     taken.add(i);
   };
   [...members].sort().forEach(place);

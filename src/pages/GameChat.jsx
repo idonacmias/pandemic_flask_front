@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useSocket } from "../context/SocketContext";
 import { t, tn, tError } from "../lib/i18n.js";
-import { chatColors, chatStyle } from "../lib/chatColors.js";
+import { chatColors, chatStyle, NOT_PAWN_COLORS } from "../lib/chatColors.js";
 import { ROLE_COLORS } from "./Players.jsx";
 
 // The chat of the game's room: a button over the map (with the number of
-// unread messages) that opens a small panel. players: the game's players
-// (their names get their own colour, and their pawn's colour beside it).
+// unread messages) that opens a small panel. players: the game's players:
+// their names have their pawn's colour; anyone else (spectators) gets a
+// colour of their own (lib/chatColors.js).
 export default function GameChat({ lobbyId, userId, players = [] }) {
   const socket = useSocket();
   const [messages, setMessages] = useState([]);
@@ -48,7 +49,7 @@ export default function GameChat({ lobbyId, userId, players = [] }) {
     return () => clearTimeout(t);
   }, [error]);
 
-  const colors = chatColors(players.map((p) => p.id), messages.map((m) => m.user_id));
+  const colors = chatColors([], messages.map((m) => m.user_id).filter((id) => !players.some((p) => p.id === id)), NOT_PAWN_COLORS);
 
   const send = (e) => {
     e.preventDefault();
@@ -80,9 +81,10 @@ export default function GameChat({ lobbyId, userId, players = [] }) {
               const seat = players.find((p) => p.id === m.user_id);
               return (
                 <li key={i} className={m.user_id === userId ? "mine" : ""}>
-                  {seat && <span className="chat-pawn" style={{ background: ROLE_COLORS[seat.role] }}
-                                 title={tn(seat.role)} aria-hidden="true" />}
-                  <span className="chat-name" style={chatStyle(colors[m.user_id])}>{m.user_name}</span> {m.text}
+                  <span className={seat ? "chat-name pawn" : "chat-name"} title={seat ? tn(seat.role) : undefined}
+                        style={seat ? { "--pawn": ROLE_COLORS[seat.role] } : chatStyle(colors[m.user_id])}>
+                    {m.user_name}
+                  </span> {m.text}
                 </li>
               );
             })}

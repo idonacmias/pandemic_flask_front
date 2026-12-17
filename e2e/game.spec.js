@@ -196,7 +196,7 @@ test("a tutorial room: the game explains itself, and the rules page", async ({ b
   await expect(rules.getByText("Quarantine Specialist")).toBeVisible();
 });
 
-test("chat: every person has their own colour, even with the same name", async ({ browser }) => {
+test("chat: names in the pawn's colour (spectators their own), even with the same name", async ({ browser }) => {
   const ann = await player(browser, "Sam");
   const bob = await player(browser, "Sam");
   const dan = await player(browser, "Dan");
@@ -219,7 +219,7 @@ test("chat: every person has their own colour, even with the same name", async (
   const colors = await names.evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
   expect(colors[0]).toBe(colors[3]);                        // the same person: the same colour
   expect(new Set(colors.slice(0, 3)).size).toBe(3);         // three people: three colours
-  await expect(dan.locator(".chat-list .chat-pawn")).toHaveCount(3);   // players have their pawn's colour beside
+  await expect(dan.locator(".chat-list .chat-name.pawn")).toHaveCount(3);   // players: their pawn's colour
   // and the same colours for Ann's view
   const annColors = await ann.locator(".chat-list .chat-name").evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
   expect(annColors).toEqual(colors);

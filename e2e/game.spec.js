@@ -143,6 +143,18 @@ test("a tutorial room: the game explains itself, and the rules page", async ({ b
   await mover.reload();
   await expect(mover.locator(".tutorial-card").getByRole("heading", { name: "Your turn: 4 actions" })).toBeVisible();
 
+  // in Hebrew: the same tip, translated, with the role and names in Hebrew
+  await mover.getByRole("button", { name: "Settings" }).click();
+  await mover.getByRole("button", { name: "עברית" }).click();
+  await mover.keyboard.press("Escape");
+  await expect(mover.locator(".tutorial-card").getByRole("heading", { name: "התור שלך: 4 פעולות" })).toBeVisible();
+  await mover.locator(".tutorial-card").getByRole("button", { name: "הבנתי" }).click();
+  await expect(mover.locator(".tutorial-card h3")).not.toHaveText(/[A-Za-z]{3}/);
+  await expect(mover.locator(".tutorial-card p")).not.toHaveText(/[A-Za-z]{4}/);
+  await mover.getByRole("button", { name: "הגדרות" }).click();
+  await mover.getByRole("button", { name: "English" }).click();
+  await mover.keyboard.press("Escape");
+
   const rules = await mover.context().newPage();
   await rules.goto("/how-to-play");
   await expect(rules.getByRole("heading", { name: "How to play" })).toBeVisible();

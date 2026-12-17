@@ -13,11 +13,13 @@ import useTurnAlert, { needsMe } from "./useTurnAlert.js";
 import PanelToggle from "./PanelToggle.jsx";
 import useGameSync from "./useGameSync.js";
 import ActionPanel from "./ActionPanel.jsx";
+import Confirm from "./Confirm.jsx";
+import { cureCost, moveCard } from "../lib/hints.js";
 import TableSection from "./TableSection.jsx";
 import usePresence from "./usePresence.js";
 import { playSound, soundFor } from "../lib/sounds.js";
 import { useSettings } from "../context/SettingsContext";
-import { t, tLog, tError } from "../lib/i18n.js";
+import { t, tn, tLog, tError } from "../lib/i18n.js";
 
 
 export default function Game() {
@@ -37,7 +39,8 @@ function GameBoard() {
 
   const game = useGameSync(socket, id);
   const presence = usePresence(socket, id);
-  const { settings } = useSettings();
+  const { settings, update: updateSettings } = useSettings();
+  const [ask, setAsk] = useState(null);       // a warning waiting for an answer (Confirm)
   // Covering: playing the turns of a player who is away (commands carry
   // as_player); stops by itself when they come back.
   const [coverFor, setCoverFor] = useState(null);
@@ -130,6 +133,13 @@ function GameBoard() {
     return only;
   })();
 
+  // A costly move: ask first (unless the warnings are off in Settings).
+  const askFirst = useCallback((text, onYes) => {
+    if (settings.warnings === false) onYes();
+    else setAsk({ text, onYes });
+  }, [settings.warnings]);
+  const closeAsk = useCallback(() => setAsk(null), []);
+
   const onCityClick = (cityName) => {
     if (!state) return;
     if (mapMode.type === "airlift") {
@@ -139,12 +149,19 @@ function GameBoard() {
       send("play_event", { card: "Government Grant", city: cityName, remove_city: mapMode.removeCity });
       setMapMode({ type: "move" });
     } else {
-      send("move_player", {
+      const go = () => send("move_player", {
         city: cityName,
         move_type: move.moveType,
         pawn_id: move.pawnId,
         card: move.card,
       });
+      const mover = state.players.find((p) => p.id === actingId);
+      const card = reachable?.[cityName] && moveCard(reachable[cityName], move);
+      const cost = card && mover && cureCost(state, mover, card);
+      if (cost) {
+        askFirst(t("This move discards {card}, one of your {n} {color} cards toward a cure ({need} needed).",
+                   { card: tn(card), n: cost.n, color: tn(cost.color), need: cost.need }), go);
+      } else go();
     }
   };
 
@@ -211,6 +228,7 @@ function GameBoard() {
           forecastCards={forecastCards}
           clearForecast={() => setForecastCards(null)}
           online={presence?.online ?? null}
+          askFirst={askFirst}
         >
           <TableSection state={state} presence={presence} userId={user?.id}
                         coverFor={coverFor} setCoverFor={setCoverFor} send={send} />
@@ -228,6 +246,7 @@ function GameBoard() {
         })()}
       </Board>
       {user && <GameChat lobbyId={id} userId={user.id} />}
+      <Confirm ask={ask} onClose={closeAsk} onStopAsking={() => updateSettings({ warnings: false })} />
     </div>
   );
 }

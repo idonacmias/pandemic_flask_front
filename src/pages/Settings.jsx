@@ -91,6 +91,14 @@ export default function Settings() {
                 <input type="checkbox" checked={settings.reduceMotion}
                        onChange={(e) => update({ reduceMotion: e.target.checked })} />
               </label>
+              <label className="toggle-row">
+                <span className="toggle-row-text">
+                  <b>{t("Warn before costly moves")}</b>
+                  <span>{t("Asks first before you spend a card you are collecting for a cure, or end your actions early.")}</span>
+                </span>
+                <input type="checkbox" checked={settings.warnings !== false}
+                       onChange={(e) => update({ warnings: e.target.checked })} />
+              </label>
             </div>
 
             <div>

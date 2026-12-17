@@ -1,0 +1,21 @@
+.confirm-backdrop {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(0, 0, 0, .45);
+  display: flex; align-items: center; justify-content: center;
+}
+.confirm-box {
+  width: min(420px, 92vw);
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .4);
+  font-family: var(--sans);
+}
+.confirm-box p { margin: 0 0 14px; line-height: 1.5; }
+.confirm-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.confirm-buttons .ap-btn { width: auto; padding-inline: 16px; }
+.confirm-stop {
+  display: block; margin: 12px 0 0 auto; padding: 0;
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 12px; text-decoration: underline;
+}

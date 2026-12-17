@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Colors } from "./Colors.jsx";
 import { groupHand } from "../lib/hand.js";
 import { ROLE_HELP } from "../lib/roles.js";
+import { hints, cureCost } from "../lib/hints.js";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/ActionPanel.css";
 import { t, tn, tLog } from "../lib/i18n.js";
@@ -23,12 +24,14 @@ const MOVE_TYPES = [
 // while covering for them). online: ids of the players who have the game
 // open (null: not known yet). children: shown at the top (TableSection).
 export default function ActionPanel({ state, userId, lobbyId, send, mapMode, setMapMode, move, setMove,
-                                     undo, forecastCards, clearForecast, online = null, children }) {
+                                     undo, forecastCards, clearForecast, online = null,
+                                     askFirst = (text, onYes) => onYes(), children }) {
   const navigate = useNavigate();
   const [share, setShare] = useState({ playerId: "", card: "", direction: "give" });
   const [cureCards, setCureCards] = useState([]);
   const [removeCity, setRemoveCity] = useState("");
   const [eventDialog, setEventDialog] = useState(null);   // { card, ... }
+  const [showHints, setShowHints] = useState(false);
 
   // Forecast: the server sends the top 6 infection cards to us alone; put them in the dialog.
   useEffect(() => {
@@ -122,8 +125,19 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   ];
 
   // ── Actions ────────────────────────────────────────────────────────────────
-  const buildStation = () =>
-    send("build_research_station", { remove_city: state.research_stations_left <= 0 ? removeCity : undefined });
+  const buildStation = () => {
+    const go = () => send("build_research_station", { remove_city: state.research_stations_left <= 0 ? removeCity : undefined });
+    const cost = !isOps && cureCost(state, me, me.city);
+    if (cost) askFirst(t("Build here? It discards {why}", { why: costText(me.city, cost) }), go);
+    else go();
+  };
+  const endActions = () => {
+    const go = () => send("pass_turn");
+    if (state.actions_left > 0) {
+      askFirst(t(state.actions_left === 1 ? "You still have 1 action. End your actions anyway?"
+                                          : "You still have {n} actions. End your actions anyway?", { n: state.actions_left }), go);
+    } else go();
+  };
 
   const toggleCureCard = (name) =>
     setCureCards((prev) => prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]);
@@ -262,10 +276,22 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
         <button className="ap-btn small" onClick={() => playEvent(card.name)}>{t("Play")}</button>
       )}
       {mustDiscard && !stored && (
-        <button className="ap-btn small danger" onClick={() => send("discard_card", { card: card.name })}>{t("Discard")}</button>
+        <button className="ap-btn small danger" onClick={() => discard(card.name)}>{t("Discard")}</button>
       )}
     </div>
   );
+
+  // ── Warnings before a costly move ──────────────────────────────────────────
+  const costText = (card, cost) => t("{card} is one of your {n} {color} cards toward a cure ({need} needed).",
+    { card: tn(card), n: cost.n, color: tn(cost.color), need: cost.need });
+  const discard = (name) => {
+    const go = () => send("discard_card", { card: name });
+    const cost = cureCost(state, me, name);
+    // only if another card would do: one that isn't saved for a cure
+    const other = me.hand.some((c) => c.name !== name && !cureCost(state, me, c.name));
+    if (cost && other) askFirst(t("Discard it? {why}", { why: costText(name, cost) }), go);
+    else go();
+  };
 
   // How close each player is to a cure: {color: [cards held, cards needed]}
   const cureProgress = (player) => {
@@ -355,6 +381,28 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
         </div>
         <div className="ap-muted ap-role-help">{t(ROLE_HELP[me.role])}</div>
       </div>
+
+      {(canAct || mustDiscard) && (() => {
+        const list = hints({ state, me, myTurn });
+        return (
+          <div className="ap-section ap-hints">
+            <button className="ap-btn" aria-expanded={showHints} onClick={() => setShowHints(!showHints)}>
+              {showHints ? t("Hide the hints") : t("💡 What can I do?")}
+            </button>
+            {showHints && (
+              <ul>
+                {list.length === 0 && <li className="ap-muted">{t("Nothing urgent: plan with your team in the chat.")}</li>}
+                {list.map((h, i) => (
+                  <li key={i} data-hint={h.id}>
+                    {t(h.text, Object.fromEntries(Object.entries(h.vars).map(([k, v]) =>
+                      [k, ["city", "color", "card", "role"].includes(k) ? tn(v) : v])))}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })()}
 
       {renderRequest()}
 
@@ -461,7 +509,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
             </>
           )}
 
-          <button className="ap-btn ghost" onClick={() => send("pass_turn")}>{t("End actions")}</button>
+          <button className="ap-btn ghost" onClick={endActions}>{t("End actions")}</button>
         </div>
       )}
 

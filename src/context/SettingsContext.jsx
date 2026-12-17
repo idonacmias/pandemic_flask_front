@@ -26,7 +26,7 @@ function defaults() {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const hebrew = (navigator.language || "").toLowerCase().startsWith("he");
   return { theme: "situation", shapes: false, reduceMotion: !!reduce, turnSound: false, turnNotify: false,
-           soundEffects: false, language: hebrew ? "he" : "en" };
+           soundEffects: false, warnings: true, language: hebrew ? "he" : "en" };
 }
 
 function load() {

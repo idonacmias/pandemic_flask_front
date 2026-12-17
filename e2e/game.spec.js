@@ -29,6 +29,23 @@ test("two players: invite, ready check, start, move, the other sees it, undo", a
   await mover.getByRole("button", { name: "↶ Undo" }).click();
   await expect(mover.getByText("4 actions left")).toBeVisible();
   await expect(other.locator(".ap-log li").first()).toContainText("undid");
+
+  // "What can I do?": hints for this turn
+  await mover.getByRole("button", { name: "💡 What can I do?" }).click();
+  await expect(mover.locator(".ap-hints li").first()).toBeVisible();
+  await mover.getByRole("button", { name: "Hide the hints" }).click();
+  await expect(mover.locator(".ap-hints li")).toHaveCount(0);
+
+  // ending the actions early asks first
+  await mover.getByRole("button", { name: "End actions" }).click();
+  const ask = mover.getByRole("alertdialog");
+  await expect(ask).toContainText("You still have 4 actions.");
+  await ask.getByRole("button", { name: "Cancel" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(mover.getByText("4 actions left")).toBeVisible();
+  await mover.getByRole("button", { name: "End actions" }).click();
+  await ask.getByRole("button", { name: "Do it anyway" }).click();
+  await expect(mover.locator(".ap-log li", { hasText: "ends their actions" })).toHaveCount(1);
 });
 
 test("private room: hidden from the list, joined by link; the host removes a guest", async ({ browser }) => {

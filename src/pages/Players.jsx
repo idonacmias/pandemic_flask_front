@@ -1,3 +1,4 @@
+import { pawnSides } from "../lib/cityLayout.js";
 import "../styles/Players.css";
 import { tn } from "../lib/i18n.js";
 
@@ -11,14 +12,9 @@ export const ROLE_COLORS = {
   "Quarantine Specialist": "#006400", // dark green
 };
 
-// Slot order around the city circle: top, right, bottom, left.
-// 1 player -> top | 2 -> top + right | 3 -> top + right + bottom | 4 -> all four
-const SLOT_OFFSETS = [
-  [0, -1],  // top
-  [1, 0],   // right
-  [0, 1],   // bottom
-  [-1, 0],  // left
-];
+// The four places around a city circle; which a city uses first comes from
+// lib/cityLayout.js (the sides where a pawn covers the least).
+const SIDE_OFFSETS = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
 
 export default function Players({ players = [], citiesData, pad }) {
   if (!citiesData) return null;
@@ -32,9 +28,10 @@ export default function Players({ players = [], citiesData, pad }) {
 
     const slot = seatsTaken[player.city] ?? 0;
     seatsTaken[player.city] = slot + 1;
-    if (slot >= SLOT_OFFSETS.length) return null;
+    const sides = pawnSides(player.city);
+    if (slot >= sides.length) return null;
 
-    const [ox, oy] = SLOT_OFFSETS[slot];
+    const [ox, oy] = SIDE_OFFSETS[sides[slot]];
 
     return (
       <div

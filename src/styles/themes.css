@@ -23,10 +23,13 @@
   --sans: 'Hebrew UI', 'DM Sans', sans-serif; --mono: 'Hebrew UI', 'Space Mono', monospace; --display: 'Hebrew UI', 'Space Mono', monospace;
 
   --map-bg: #FFFFFF;
-  --route-color: #FFC0CB; --route-width: 5px; --city-size: 50px;
+  --route-color: #FFC0CB; --route-width: 5px;
+  /* the original 50px cities and 14px labels on a big screen; smaller with the
+     screen, so the crowded parts of the map (Europe, East Asia) stay readable */
+  --city-size: clamp(28px, 3.1vw, 50px);
   --station: #FFFFFF; --station-border: #000000;
   --label-bg: #000000; --label-color: #e8ecf0; --label-font: var(--sans);
-  --label-size: 14px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: normal;
+  --label-size: clamp(11px, .9vw, 14px); --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: normal;
 
   --d-blue: #0000FF; --d-yellow: #FFFF00; --d-red: #FF0000; --d-black: #000000;
   --card-back-infect: #1a4a1a; --card-back-research: #0a1628;

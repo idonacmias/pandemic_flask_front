@@ -15,7 +15,7 @@
 .confirm-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .confirm-buttons .ap-btn { width: auto; padding-inline: 16px; }
 .confirm-stop {
-  display: block; margin: 12px 0 0 auto; padding: 0;
+  display: block; margin: 12px 0 0; margin-inline-start: auto; padding: 0;
   background: none; border: none; cursor: pointer;
   color: var(--muted); font-size: 12px; text-decoration: underline;
 }

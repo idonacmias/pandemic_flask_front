@@ -44,3 +44,40 @@ export async function whoseTurn(pages) {
   }
   throw new Error("nobody has the turn");
 }
+
+// Play the game to its end from outside the browser, as the players whose
+// pages these are (their login cookies): every turn drive somewhere, end the
+// actions, discard when asked, infect. Without cures the game is lost.
+export async function playToTheEnd(pages, id, backend) {
+  const { io } = await import("socket.io-client");
+  const sockets = {};
+  for (const page of pages) {
+    const cookie = (await page.context().cookies(backend)).map((c) => `${c.name}=${c.value}`).join("; ");
+    const me = await (await fetch(`${backend}/me`, { headers: { cookie } })).json();
+    const socket = io(backend, { transports: ["websocket"], extraHeaders: { cookie } });
+    await new Promise((resolve) => socket.on("connect", resolve));
+    sockets[me.id] = socket;
+  }
+  const state = async () => (await (await fetch(`${backend}/get_game/${id}`)).json()).game_state;
+  const send = (pid, event, data = {}) => new Promise((resolve) => {
+    sockets[pid].emit(event, { lobby_id: id, ...data });
+    setTimeout(resolve, 40);
+  });
+  try {
+    for (let step = 0; step < 3000; step++) {
+      const s = await state();
+      if (s.status !== "playing") return s;
+      const cur = s.players[s.current_player];
+      if (s.phase === "discard") {
+        const p = s.players.find((x) => x.id === s.pending_discard);
+        await send(p.id, "discard_card", { card: p.hand[0].name });
+      } else if (s.phase === "epidemic_pause") await send(cur.id, "continue_drawing");
+      else if (s.phase === "infect") await send(cur.id, "infect_cities");
+      else if (s.actions_left === 4) await send(cur.id, "move_player", { city: s.cities[cur.city].routes[0] });
+      else await send(cur.id, "pass_turn");
+    }
+    throw new Error("the game did not end");
+  } finally {
+    Object.values(sockets).forEach((s) => s.close());
+  }
+}

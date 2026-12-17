@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { player, createRoom, startGame, whoseTurn } from "./helpers.js";
+import { player, createRoom, startGame, whoseTurn, playToTheEnd } from "./helpers.js";
 
 test("two players: invite, ready check, start, move, the other sees it, undo", async ({ browser }) => {
   const ann = await player(browser, "Ann");
@@ -77,4 +77,25 @@ test("a spectator watches, switches to Hebrew (right to left), and the replay st
   await ann.keyboard.press("End");
   await ann.keyboard.press("Home");
   await expect(ann.getByText(/^Step 0 \/ \d+/)).toBeVisible();
+});
+
+test("the end of a game: statistics on the game-over screen and with the replay", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const id = await createRoom(ann, "To the end");
+  await startGame(ann, [bob], id);
+
+  const final = await playToTheEnd([ann, bob], id, "http://localhost:5099");
+  for (const page of [ann, bob]) {
+    await expect(page.getByRole("heading", { name: "Defeat" })).toBeVisible();
+    await expect(page.getByText("Outbreaks per turn")).toBeVisible();
+    await expect(page.locator(".summary-bar")).toHaveCount(final.turn_number);
+    await expect(page.locator(".summary-tile", { hasText: "Outbreaks" })).toContainText(`${final.outbreaks}/8`);
+    await expect(page.locator(".summary-team tbody tr")).toHaveCount(2);
+  }
+  await ann.locator(".game-over-box").screenshot({ path: "test-results/game-over.png" });
+
+  await ann.getByRole("button", { name: "Watch the replay" }).click();
+  await ann.getByText("Game summary").click();
+  await expect(ann.locator(".replay-summary .summary-team tbody tr")).toHaveCount(2);
 });

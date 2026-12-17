@@ -8,6 +8,7 @@ import { EVENT_NAMES, newLines, stepTitle, turnStarts, jumpTurn, markers } from 
 import Board from "./Board.jsx";
 import "../styles/Game.css";
 import PanelToggle from "./PanelToggle.jsx";
+import GameSummary from "./GameSummary.jsx";
 import "../styles/ActionPanel.css";
 import "../styles/Replay.css";
 import { t, tn, tLog } from "../lib/i18n.js";
@@ -241,6 +242,13 @@ function ReplayView() {
             ))}
           </ol>
         </div>
+
+        {data.stats && (
+          <details className="ap-section replay-summary">
+            <summary className="ap-title">{t("Game summary")}</summary>
+            <GameSummary stats={data.stats} />
+          </details>
+        )}
 
         {!data.shared && data.status !== "playing" && (
           <div className="ap-section">

@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { loginPath } from "../lib/loginRedirect.js";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { StageProvider } from "../context/StageContext.jsx";
-import { useSocket } from "../context/SocketContext.jsx";
+import { useSocket, SERVER_URL } from "../context/SocketContext.jsx";
+import GameSummary from "./GameSummary.jsx";
 import { useUser } from "../context/UserContext";
 import "../styles/Game.css";
 import Board from "./Board.jsx";
@@ -44,6 +45,7 @@ function GameBoard() {
   }, [coverFor, presence]);
   const actingId = coverFor ?? user?.id;
   const [error, setError] = useState("");
+  const [stats, setStats] = useState(null);        // the end-of-game statistics
   const [forecastCards, setForecastCards] = useState(null);   // only ever sent to us
 
   // What a click on the map does:
@@ -145,6 +147,18 @@ function GameBoard() {
     }
   };
 
+  // The game is over: fetch its statistics (saved by the server as it ended).
+  const finished = !!state && state.status !== "playing";
+  useEffect(() => {
+    if (!finished) return;
+    let gone = false;
+    fetch(`${SERVER_URL}/game/${id}/stats`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => { if (!gone) setStats(s ?? { error: true }); })
+      .catch(() => { if (!gone) setStats({ error: true }); });
+    return () => { gone = true; };
+  }, [finished, id]);
+
   const renderGameOver = () => {
     if (!state || state.status === "playing") return null;
     const won = state.status === "won";
@@ -153,10 +167,12 @@ function GameBoard() {
         <div className={`game-over-box ${won ? "won" : "lost"}`}>
           <h2>{won ? t("Victory!") : t("Defeat")}</h2>
           <p>{tLog(state.result)}</p>
-          <p className="game-over-stats">
-            {t("Turns: {turns} · Outbreaks: {outbreaks} · Cures: {cures}/4", { turns: state.turn_number, outbreaks: state.outbreaks,
-              cures: Object.values(state.cures).filter((c) => c !== "none").length })}
-          </p>
+          {stats?.error
+            ? <p className="game-over-stats">
+                {t("Turns: {turns} · Outbreaks: {outbreaks} · Cures: {cures}/4", { turns: state.turn_number, outbreaks: state.outbreaks,
+                  cures: Object.values(state.cures).filter((c) => c !== "none").length })}
+              </p>
+            : <GameSummary stats={stats} />}
           {presence?.rematch && isPlayer && <p className="game-over-stats">{t("A rematch room is open.")}</p>}
           <div className="game-over-actions">
             {isPlayer && (

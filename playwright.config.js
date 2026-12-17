@@ -10,7 +10,8 @@ import path from "path";
 
 const BACK_PORT = 5099, FRONT_PORT = 4199;
 const backendDir = path.resolve(process.env.BACKEND_DIR ?? "../back");
-const db = path.join(os.tmpdir(), `pandemic-e2e-${process.pid}.db`);
+// E2E_DB: set here, in the runner, so the test workers (other processes) know it too
+const db = (process.env.E2E_DB ??= path.join(os.tmpdir(), `pandemic-e2e-${process.pid}.db`));
 const backendLog = path.resolve("e2e-backend.log");     // the backend's output, for when a test fails
 
 export default defineConfig({

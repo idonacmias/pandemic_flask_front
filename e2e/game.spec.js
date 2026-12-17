@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { player, createRoom, startGame, whoseTurn, playToTheEnd } from "./helpers.js";
+import { player, createRoom, startGame, whoseTurn, playToTheEnd, markWon } from "./helpers.js";
 
 test("two players: invite, ready check, start, move, the other sees it, undo", async ({ browser }) => {
   const ann = await player(browser, "Ann");
@@ -150,11 +150,25 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   await ann.goto("/highscores");
   await expect(ann.getByText("No won games yet. Be the first!")).toBeVisible();
 
-  // someone who wasn't in it may watch the finished game too (a public room)
+  // won (made so in the database): it tops the high scores, for everyone,
+  // and someone who wasn't in it may watch it too (a public room)
+  markWon(id, 1234);
   const cid = await player(browser, "Cid");
-  await cid.goto(`/replay/${id}`);
+  await cid.getByRole("link", { name: "High scores" }).click();
+  const row = cid.locator(".scores-table tbody tr").first();
+  await expect(row).toContainText("1234");
+  await expect(row).toContainText("To the end");
+  await expect(row.getByRole("link", { name: "Ann" })).toBeVisible();
+  await cid.getByLabel("Difficulty").selectOption({ label: "Heroic" });
+  await expect(cid.getByText("No won games yet. Be the first!")).toBeVisible();
+  await cid.getByLabel("Difficulty").selectOption({ label: "all" });
+  await row.getByRole("link", { name: "Replay" }).click();
+  await expect(cid).toHaveURL(new RegExp(`/replay/${id}$`));
   await expect(cid.getByText("Game summary")).toBeVisible();
   await expect(cid.getByRole("button", { name: "← Back" })).toBeVisible();
+  await ann.goto("/profile");
+  await expect(ann.locator(".summary-tile", { hasText: "Best score" })).toContainText("1234");
+  await expect(ann.locator(".summary-tile", { hasText: "Win rate" })).toContainText("100%");
 });
 
 test("a tutorial room: the game explains itself, and the rules page", async ({ browser }) => {

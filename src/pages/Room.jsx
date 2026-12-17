@@ -1,79 +1,97 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { loginPath } from "../lib/loginRedirect.js";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/Room.css";
 
+// The waiting room: members, their roles, ready check, chat, invite link.
+// The host (creator) starts the game once everyone else is ready, and can
+// remove a player (who then can't come back).
 export default function Room() {
   const { id } = useParams();
-  console.log(id)
   const socket = useSocket();
   const { user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [room, setRoom] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
   const bottomRef = useRef(null);
 
-
-
   useEffect(() => {
-    if (!user) { navigate("/"); return; }
-  }, [user, navigate]);
+    if (!user) { navigate(loginPath(location.pathname)); return; }
+  }, [user, navigate, location.pathname]);
 
   useEffect(() => {
     if (!socket || !user) return;
 
-    // Join the room on mount
     socket.emit("join_lobby", { lobby_id: id });
 
-    const onRoomState = (data) => setRoom(data);
+    const onRoomState = (data) => {
+      if (data.id !== id) return;
+      if (data.started) navigate(`/game/${id}`);
+      else setRoom(data);
+    };
     const onMessage = (msg) => {
       if (msg.lobby_id && msg.lobby_id !== id) return;
       setMessages((prev) => [...prev, msg]);
     };
     const onHistory = (d) => { if (d.lobby_id === id) setMessages(d.messages); };
-    socket.on("chat_history", onHistory);
     const onLobbiesUpdated = (list) => {
-      // If our room disappeared (everyone left), go back
+      // our room disappeared (everyone left)
       if (!list.find((lob) => lob.lobby_id === id)) navigate("/lobbies");
     };
-  
-  const onSwitchPage = ({lobby_id}) => {
-    console.log('onSwitchPage')
-    navigate(`/game/${lobby_id}`);
-  };
+    const onSwitchPage = ({ lobby_id }) => navigate(`/game/${lobby_id}`);
+    const onKicked = ({ lobby_id, name }) => {
+      if (lobby_id === id) navigate("/lobbies", { state: { notice: `The host removed you from "${name}".` } });
+    };
+    const onError = ({ msg }) => setError(msg);
+    const onJoinError = ({ msg }) => {
+      if (/already started/.test(msg)) navigate(`/game/${id}`);      // watch it instead
+      else if (/removed|full|Invalid lobby/.test(msg)) navigate("/lobbies", { state: { notice: msg } });
+    };
 
     socket.on("room_state", onRoomState);
+    socket.on("chat_history", onHistory);
     socket.on("new_message", onMessage);
     socket.on("lobbies_updated", onLobbiesUpdated);
     socket.on("switch_page", onSwitchPage);
-    const onError = ({ msg }) => setError(msg);
+    socket.on("kicked", onKicked);
     socket.on("game_error", onError);
-
+    socket.on("error", onJoinError);
     return () => {
       socket.off("room_state", onRoomState);
-      socket.off("new_message", onMessage);
       socket.off("chat_history", onHistory);
+      socket.off("new_message", onMessage);
       socket.off("lobbies_updated", onLobbiesUpdated);
       socket.off("switch_page", onSwitchPage);
+      socket.off("kicked", onKicked);
       socket.off("game_error", onError);
+      socket.off("error", onJoinError);
     };
   }, [socket, id, user, navigate]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-  
+
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(""), 4000);
+    return () => clearTimeout(t);
+  }, [error]);
+
   if (!room) return <div className="page"><div className="empty">Loading room...</div></div>;
 
-  const isPlayerRoomAdmin = () => {
-    if (room.creator_id === user?.id) return true
-    return false
-  };
+  const isHost = room.creator_id === user?.id;
+  const isReady = (memberId) => room.ready.includes(memberId);
+  const notReady = room.members.filter((m) => m.id !== room.creator_id && !isReady(m.id));
+  const inviteUrl = `${window.location.origin}/join/${id}`;
 
   const sendMessage = (e) => {
     e.preventDefault();
@@ -93,42 +111,48 @@ export default function Room() {
     navigate("/lobbies");
   };
 
-  const gameModButtonName = () => {
-    if (isPlayerRoomAdmin()) 
-        return 'start game';
-    else 
-      return 'ready';
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Could not copy: select the link and copy it");
+    }
   };
 
-  const clickGameMod = () => {
-    if (isPlayerRoomAdmin()) startGame();
-    else playerClickedReady();
+  const kick = (m) => {
+    if (window.confirm(`Remove ${m.name} from this room? They won't be able to join it again.`)) {
+      socket.emit("kick_player", { lobby_id: id, player_id: m.id });
+    }
   };
 
-  const startGame = () => {
-    if(isPlayerRoomAdmin())
-      socket.emit("start_game", {lobby_id: id });                                        
-    
-    else
-      console.log('hi')
-  };
+  const mainButton = isHost ? (
+    <button className="btn primary start-game-btn" disabled={notReady.length > 0}
+            title={notReady.length ? `Waiting for ${notReady.map((m) => m.name).join(", ")}` : "Start the game"}
+            onClick={() => socket.emit("start_game", { lobby_id: id })}>
+      {notReady.length ? `Waiting for ${notReady.length} to be ready` : "Start game"}
+    </button>
+  ) : (
+    <button className={`btn ${isReady(user?.id) ? "join" : "primary"} start-game-btn`}
+            aria-pressed={isReady(user?.id)}
+            onClick={() => socket.emit("set_ready", { lobby_id: id, ready: !isReady(user?.id) })}>
+      {isReady(user?.id) ? "✓ Ready (click to undo)" : "I'm ready"}
+    </button>
+  );
 
-  const playerClickedReady = () => {
-    console.log('playerClickedReady')
-  }; 
-
-  
   return (
     <div className="page room-page">
       <header className="top-bar">
         <div className="room-buttons-top-cornered">
           <button className="btn ghost back-btn" onClick={leaveRoom}>← Back</button>
-          <button className="btn ghost start-game-btn" onClick={clickGameMod}>{gameModButtonName()}</button>
+          {mainButton}
         </div>
         <div className="brand small">
           <span className="brand-dot" />
-          <span>{room?.name ?? "Room"}</span>
-          {error && <span className="err">{error}</span>}
+          <span>{room.name}</span>
+          {room.private && <span className="room-private" title="Not in the public list: join by link only">private</span>}
+          {error && <span className="err" role="alert">{error}</span>}
         </div>
         <div className="user-pill">
           <span className="dot online" />
@@ -137,22 +161,38 @@ export default function Room() {
       </header>
 
       <div className="room-layout">
-        {/* Sidebar – members */}
         <aside className="members-panel">
-          <h3>Members <span className="count">{room?.members?.length ?? 0}</span></h3>
+          <h3>Members <span className="count">{room.members.length}/{room.max_players}</span></h3>
           <ul className="member-list">
-            {(room?.members ?? []).map((m) => (
+            {room.members.map((m) => (
               <li key={m.id} className={`member-item ${m.id === user?.id ? "me" : ""}`}>
                 <span className="dot online" />
                 <span className="member-name">{m.name}</span>
-                {m.is_creator && <span className="crown" title="Room creator">👑</span>}
+                {m.is_creator && <span className="crown" title="Host">👑</span>}
                 {m.id === user?.id && <span className="you-tag">you</span>}
+                {!m.is_creator && (
+                  <span className={`ready-tag ${isReady(m.id) ? "yes" : ""}`}>{isReady(m.id) ? "ready" : "not ready"}</span>
+                )}
+                {isHost && m.id !== user?.id && (
+                  <button className="kick-btn" onClick={() => kick(m)} aria-label={`Remove ${m.name}`}
+                          title={`Remove ${m.name}`}>✕</button>
+                )}
                 <span className="member-role" style={{ borderColor: ROLE_COLORS[m.role] ?? "var(--border)" }}>
                   {m.role ?? "random role"}
                 </span>
               </li>
             ))}
           </ul>
+
+          <h3>Invite</h3>
+          <div className="invite-box">
+            <input className="input invite-url" readOnly value={inviteUrl} aria-label="Invite link"
+                   onFocus={(e) => e.target.select()} />
+            <button className="btn join" onClick={copyInvite}>{copied ? "Copied ✓" : "Copy link"}</button>
+            <p className="invite-note">
+              {room.private ? "Private room: only people with this link can join." : "Anyone with this link joins this room."}
+            </p>
+          </div>
 
           <h3>Your role</h3>
           <ul className="role-list">
@@ -181,7 +221,6 @@ export default function Room() {
           </ul>
         </aside>
 
-        {/* Main – chat */}
         <div className="chat-area">
           <div className="messages">
             {messages.length === 0 && (
@@ -203,6 +242,7 @@ export default function Room() {
             <input
               className="input"
               placeholder="Message…"
+              aria-label="Message"
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={500}

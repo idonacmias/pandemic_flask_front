@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { loginPath } from "../lib/loginRedirect.js";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { StageProvider } from "../context/StageContext.jsx";
 import { useSocket } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";
@@ -10,6 +11,8 @@ import useTurnAlert, { needsMe } from "./useTurnAlert.js";
 import PanelToggle from "./PanelToggle.jsx";
 import useGameSync from "./useGameSync.js";
 import ActionPanel from "./ActionPanel.jsx";
+import TableSection from "./TableSection.jsx";
+import usePresence from "./usePresence.js";
 
 
 export default function Game() {
@@ -25,8 +28,17 @@ function GameBoard() {
   const socket = useSocket();
   const { user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const game = useGameSync(socket, id);
+  const presence = usePresence(socket, id);
+  // Covering: playing the turns of a player who is away (commands carry
+  // as_player); stops by itself when they come back.
+  const [coverFor, setCoverFor] = useState(null);
+  useEffect(() => {
+    if (coverFor && presence?.online.includes(coverFor)) setCoverFor(null);
+  }, [coverFor, presence]);
+  const actingId = coverFor ?? user?.id;
   const [error, setError] = useState("");
   const [forecastCards, setForecastCards] = useState(null);   // only ever sent to us
 
@@ -44,8 +56,8 @@ function GameBoard() {
 
   // ── Auth guard ─────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!user) { navigate("/"); return; }
-  }, [user, navigate]);
+    if (!user) { navigate(loginPath(location.pathname)); return; }
+  }, [user, navigate, location.pathname]);
 
   // ── Errors and the private Forecast cards (the game itself: useGameSync) ──
   useEffect(() => {
@@ -53,13 +65,16 @@ function GameBoard() {
 
     const onError = ({ msg }) => setError(msg);
     const onForecast = ({ cards }) => setForecastCards(cards);
+    const onRematch = ({ lobby_id, room }) => { if (lobby_id === id) navigate(`/room/${room}`); };
     socket.on("game_error", onError);
     socket.on("forecast_cards", onForecast);
+    socket.on("rematch_room", onRematch);
     return () => {
+      socket.off("rematch_room", onRematch);
       socket.off("forecast_cards", onForecast);
       socket.off("game_error", onError);
     };
-  }, [socket, id]);
+  }, [socket, id, navigate]);
 
   useEffect(() => {
     if (!error) return;
@@ -69,10 +84,11 @@ function GameBoard() {
 
   const send = useCallback((event, payload = {}) => {
     setError("");
-    socket.emit(event, { lobby_id: id, ...payload });
-  }, [socket, id]);
+    socket.emit(event, { lobby_id: id, ...payload, ...(coverFor ? { as_player: coverFor } : {}) });
+  }, [socket, id, coverFor]);
 
   const state = game?.game_state;
+  const isPlayer = !!state?.players.some((p) => p.id === user?.id);
 
   useTurnAlert(state, user?.id);
 
@@ -95,9 +111,9 @@ function GameBoard() {
   // the server sends every option; keep the pawn and movement chosen in the panel.
   const reachable = (() => {
     if (!state || mapMode.type !== "move" || !game?.moves) return null;
-    const pawnId = move.pawnId || user?.id;
+    const pawnId = move.pawnId || actingId;
     const all = game.moves[pawnId];
-    if (!all || state.players[state.current_player]?.id !== user?.id) return null;
+    if (!all || state.players[state.current_player]?.id !== actingId) return null;
     if (!move.moveType) return all;
     const only = {};
     for (const [city, ways] of Object.entries(all)) {
@@ -137,9 +153,15 @@ function GameBoard() {
             Turns: {state.turn_number} · Outbreaks: {state.outbreaks} · Cures: {
               Object.values(state.cures).filter((c) => c !== "none").length}/4
           </p>
+          {presence?.rematch && isPlayer && <p className="game-over-stats">A rematch room is open.</p>}
           <div className="game-over-actions">
-            <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>Watch the replay</button>
-            <button className="btn primary" onClick={() => navigate("/lobbies")}>Back to lobbies</button>
+            {isPlayer && (
+              <button className="btn primary" onClick={() => socket.emit("rematch", { lobby_id: id })}>
+                {presence?.rematch ? "Join the rematch →" : "Play again"}
+              </button>
+            )}
+            {isPlayer && <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>Watch the replay</button>}
+            <button className={`btn ${isPlayer ? "ghost" : "primary"}`} onClick={() => navigate("/lobbies")}>Back to lobbies</button>
           </div>
         </div>
       </div>
@@ -153,11 +175,11 @@ function GameBoard() {
         setPanelOpen(false);
         document.querySelector('.stage .city-node[tabindex="0"]')?.focus();
       }}>Skip to the map</a>
-      {state && <PanelToggle open={panelOpen} setOpen={setPanelOpen} alert={!!needsMe(state, user?.id)} />}
+      {state && <PanelToggle open={panelOpen} setOpen={setPanelOpen} alert={!!needsMe(state, actingId)} />}
       {state && (
         <ActionPanel
           state={state}
-          userId={user?.id}
+          userId={actingId}
           lobbyId={id}
           send={send}
           mapMode={mapMode}
@@ -167,9 +189,13 @@ function GameBoard() {
           undo={game?.undo}
           forecastCards={forecastCards}
           clearForecast={() => setForecastCards(null)}
-        />
+          online={presence?.online ?? null}
+        >
+          <TableSection state={state} presence={presence} userId={user?.id}
+                        coverFor={coverFor} setCoverFor={setCoverFor} send={send} />
+        </ActionPanel>
       )}
-      <Board state={state} onCityClick={onCityClick} reachable={reachable}>
+      <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}>
         {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{error}</div>}
         {renderGameOver()}
       </Board>

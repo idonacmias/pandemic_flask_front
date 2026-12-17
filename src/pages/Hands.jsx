@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { loginPath } from "../lib/loginRedirect.js";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useSocket } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";
@@ -15,10 +16,11 @@ export default function Hands() {
   const socket = useSocket();
   const { user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
-    if (!user) { navigate("/"); return; }
-  }, [user, navigate]);
+    if (!user) { navigate(loginPath(location.pathname)); return; }
+  }, [user, navigate, location.pathname]);
 
   const game = useGameSync(socket, id);
 

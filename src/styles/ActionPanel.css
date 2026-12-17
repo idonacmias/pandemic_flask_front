@@ -130,3 +130,24 @@
 .ap-legend .ring { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .ap-legend .ring.free { border: 3px solid var(--reach-free); box-shadow: 0 0 4px var(--reach-free); }
 .ap-legend .ring.costly { border: 2px dashed var(--reach-card); }
+
+/* Who is at the table (TableSection.jsx) */
+.ap-table { display: flex; flex-direction: column; gap: 6px; }
+.ap-cover {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px;
+  padding: 6px 8px; border-radius: 6px; border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.ap-cover .ap-btn { margin-left: auto; }
+.ap-away { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.ap-away-buttons { display: flex; gap: 4px; width: 100%; }
+.ap-away-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.ap-away-tag {
+  font-size: 10px; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 4px; padding: 0 4px;
+}
+.ap-event-prompt {
+  border: 1px solid var(--event); background: color-mix(in srgb, var(--event) 12%, transparent);
+  font-size: 12px;
+}
+.ap-away .ap-grow { white-space: normal; }

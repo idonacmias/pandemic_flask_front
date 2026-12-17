@@ -25,8 +25,11 @@ const ROLE_HELP = {
   "Quarantine Specialist": "Stops cubes being placed in your city and its neighbours.",
 };
 
+// userId: whose seat the panel shows (normally the user; another player's
+// while covering for them). online: ids of the players who have the game
+// open (null: not known yet). children: shown at the top (TableSection).
 export default function ActionPanel({ state, userId, lobbyId, send, mapMode, setMapMode, move, setMove,
-                                     undo, forecastCards, clearForecast }) {
+                                     undo, forecastCards, clearForecast, online = null, children }) {
   const navigate = useNavigate();
   const [share, setShare] = useState({ playerId: "", card: "", direction: "give" });
   const [cureCards, setCureCards] = useState([]);
@@ -68,8 +71,46 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   const pendingPlayer = state.players.find((p) => p.id === state.pending_discard);
   const stations = Object.entries(state.cities).filter(([, c]) => c.isResearchStation).map(([n]) => n);
 
+  // ── Phase line ─────────────────────────────────────────────────────────────
+  const phaseText = () => {
+    if (!playing) return state.status === "won" ? "Game won!" : "Game lost";
+    if (state.phase === "discard") return `${pendingPlayer?.name} must discard to ${HAND_LIMIT}`;
+    if (state.phase === "epidemic_pause") return `${current.name}: second epidemic coming!`;
+    if (state.phase === "infect") return `${current.name}: infect cities (${state.one_quiet_night ? "quiet night" : state.infection_rate_value + " cards"})`;
+    return `${current.name}: ${state.actions_left} action${state.actions_left === 1 ? "" : "s"} left`;
+  };
+
+  const awayTag = (p) => online && !online.includes(p.id) && <span className="ap-away-tag">away</span>;
+
+  // Watching (not one of the players): the state of the game, the team, the log.
   if (!me) {
-    return <div className="action-panel" id="side-panel"><p className="ap-muted">You are watching this game.</p></div>;
+    return (
+      <div className="action-panel" id="side-panel">
+        {children}
+        <div className="ap-section">
+          <div className="ap-turn">
+            <span className="ap-role-dot" style={{ background: ROLE_COLORS[current.role] }} />
+            <b>Turn {state.turn_number}</b> <span className="ap-muted">· you are watching</span>
+          </div>
+          <div className={`ap-phase ${state.phase}`}>{phaseText()}</div>
+        </div>
+        <div className="ap-section">
+          <div className="ap-title">Players</div>
+          {state.players.map((p) => (
+            <div key={p.id} className="ap-other">
+              <span className="ap-role-dot" style={{ background: ROLE_COLORS[p.role] }} />
+              <span className="ap-grow"><b>{p.name}</b> {p.role} · {p.city}</span>
+              {awayTag(p)}
+              <span className="ap-muted">{p.hand.length} cards</span>
+            </div>
+          ))}
+        </div>
+        <div className="ap-section">
+          <div className="ap-title">Log</div>
+          <ul className="ap-log">{state.log.slice(0, 25).map((line, i) => <li key={i}>{line}</li>)}</ul>
+        </div>
+      </div>
+    );
   }
 
   const myCity = state.cities[me.city];
@@ -84,15 +125,6 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
     ...(isOps ? [{ value: "operations_flight", label: "Ops Expert flight (any card)" }] : []),
     ...(isDispatcher ? [{ value: "to_pawn", label: "To a city with another pawn" }] : []),
   ];
-
-  // ── Phase line ─────────────────────────────────────────────────────────────
-  const phaseText = () => {
-    if (!playing) return state.status === "won" ? "Game won!" : "Game lost";
-    if (state.phase === "discard") return `${pendingPlayer?.name} must discard to ${HAND_LIMIT}`;
-    if (state.phase === "epidemic_pause") return `${current.name}: second epidemic coming!`;
-    if (state.phase === "infect") return `${current.name}: infect cities (${state.one_quiet_night ? "quiet night" : state.infection_rate_value + " cards"})`;
-    return `${current.name}: ${state.actions_left} action${state.actions_left === 1 ? "" : "s"} left`;
-  };
 
   // ── Actions ────────────────────────────────────────────────────────────────
   const buildStation = () =>
@@ -266,8 +298,14 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   const cubesHere = DISEASES.filter((color) => myCity.disease[color] > 0);
   const discardEvents = state.discard_player_cards.filter((c) => c.type === "event");
 
+  // Event cards can be played on anyone's turn (during the actions, or
+  // between two epidemics): say so when it isn't ours.
+  const myEvents = [...me.hand.filter((c) => c.type === "event"), ...(me.stored_event ? [me.stored_event] : [])];
+  const eventPrompt = eventsAllowed && !myTurn && myEvents.length > 0;
+
   return (
     <div className="action-panel" id="side-panel">
+      {children}
       {/* ── Status ── */}
       <div className="ap-section">
         <div className="ap-turn">
@@ -291,6 +329,12 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           ))}
         </div>
       </div>
+
+      {eventPrompt && (
+        <div className="ap-section ap-event-prompt" role="status">
+          You can play {myEvents.map((c) => c.name).join(" or ")} now, on {current.name}'s turn: use Play in your hand.
+        </div>
+      )}
 
       {/* ── Undo + replay ── */}
       <div className="ap-section ap-undo-row">
@@ -481,6 +525,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           <div key={p.id} className="ap-other">
             <span className="ap-role-dot" style={{ background: ROLE_COLORS[p.role] }} />
             <span className="ap-grow"><b>{p.name}</b> {p.role} · {p.city}</span>
+            {awayTag(p)}
             <span className="ap-muted">{p.hand.length} cards</span>
             {Object.entries(cureProgress(p)).filter(([, [h, n]]) => h >= n).map(([color]) => (
               <span key={color} className="ap-ready-badge" title={`${p.name} has enough ${color} cards for a cure`}>

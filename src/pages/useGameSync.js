@@ -30,6 +30,7 @@ export default function useGameSync(socket, lobbyId) {
     socket.on("game_update", onUpdate);
     socket.on("game_patch", onPatch);
     return () => {
+      socket.emit("leave_game", { lobby_id: lobbyId });   // (the others see we left)
       socket.off("connect", join);
       socket.off("game_update", onUpdate);
       socket.off("game_patch", onPatch);

@@ -1,19 +1,22 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { safeNext } from "../lib/loginRedirect.js";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";
 
 export default function Login() {
   const { user, login } = useUser();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get("next"));     // back to an invite link, etc.
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   // A returning player (valid session cookie) goes straight in.
   useEffect(() => {
-    if (user) navigate("/lobbies");
-  }, [user, navigate]);
+    if (user) navigate(next);
+  }, [user, navigate, next]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,7 +25,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(name.trim());
-      navigate("/lobbies");
+      navigate(next);
     } catch (err) {
       setError(err.message);
       setLoading(false);

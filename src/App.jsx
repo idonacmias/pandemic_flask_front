@@ -10,6 +10,7 @@ import Room from "./pages/Room";
 import Game from "./pages/Game";
 import Hands from "./pages/Hands";
 import Replay from "./pages/Replay";
+import Join from "./pages/Join";
 import "./index2.css";
 import "./styles/themes.css";
 
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/" element={<Login />} />
               <Route path="/lobbies" element={<Lobbies />} />
               <Route path="/room/:id" element={<Room />} />
+              <Route path="/join/:id" element={<Join />} />
               <Route path="/game/:id" element={<Game />} />
               <Route path="/hands/:id" element={<Hands />} />
               <Route path="/replay/:id" element={<Replay />} />

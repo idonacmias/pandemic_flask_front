@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { loginPath } from "../lib/loginRedirect.js";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Lobbies.css";
@@ -10,17 +11,20 @@ export default function Lobbies() {
   const socket = useSocket();
   const { user, refresh, logout } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
   const [lobbies, setLobbies] = useState([]);
   const [newName, setNewName] = useState("");
   const [newDifficulty, setDifficulty] = useState("5");
   const [maxPlayer, setMaxPlayer] = useState("4");
   const [multiRole, setMultiRole] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const notice = location.state?.notice;     // e.g. "The host removed you from ..."
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
-    if (!user) { navigate("/"); return; }
-  }, [user, navigate]);
+    if (!user) { navigate(loginPath(location.pathname)); return; }
+  }, [user, navigate, location.pathname]);
 
   // re-read /me so "Your games" is up to date
   useEffect(() => { refresh(); }, [refresh]);
@@ -63,14 +67,14 @@ export default function Lobbies() {
       { name: newName.trim(), 
         difficulty: diff, 
         max_player: max,
-        multi_role: multiRole
+        multi_role: multiRole,
+        private: isPrivate,
       });
   };
 
   const joinLobby = (lob) => {
-    if (lob.started) {
-      // only the players of a running game can go back into it
-      if (lob.members.includes(user?.id)) navigate(`/game/${lob.lobby_id}`);
+    if (lob.started) {          // players go back in; anyone else watches
+      navigate(`/game/${lob.lobby_id}`);
       return;
     }
     if (lob.members.length >= lob.max_num_players) return;
@@ -93,6 +97,7 @@ export default function Lobbies() {
       </header>
 
       <main className="lobbies-main">
+        {notice && <div className="lobby-notice" role="status">{notice}</div>}
         {ongoing.length > 0 && (
           <section className="my-games">
             <h2>Your games in progress <span className="count">{ongoing.length}</span></h2>
@@ -170,7 +175,11 @@ export default function Lobbies() {
                 checked={multiRole} // Controlled by the boolean state
                 onChange={(e) => setMultiRole(e.target.checked)}
               />
-            </label>  
+            </label>
+            <label title="Not in the list: people join with the room's invite link">
+              private (invite link only)
+              <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+            </label>
             <button className="btn primary" type="submit" disabled={creating}>
               {creating ? "Creating…" : "Create"}
             </button>
@@ -184,7 +193,9 @@ export default function Lobbies() {
             {lobbies.map((lob) => (
               <li key={lob.lobby_id} className="lobby-item">
                 <div className="lobby-info">
-                  <span className="lobby-name">{lob.name}</span>
+                  <span className="lobby-name">
+                    {lob.name}{lob.private && <span className="room-private-inline"> · private</span>}
+                  </span>
                   <span className="lobby-meta">
                     by <strong>{lob.creator_name}</strong>
                   </span>
@@ -199,10 +210,10 @@ export default function Lobbies() {
                   </span>
                 </div>
                 <button className="btn join" onClick={() => joinLobby(lob)}
-                        disabled={lob.started && !lob.members.includes(user?.id)}>
+                        disabled={!lob.started && lob.members.length >= lob.max_num_players}>
                   {lob.started
-                    ? (lob.members.includes(user?.id) ? "Rejoin game →" : "In progress")
-                    : "Join →"}
+                    ? (lob.members.includes(user?.id) ? "Rejoin game →" : "Watch →")
+                    : lob.members.length >= lob.max_num_players ? "Full" : "Join →"}
                 </button>
               </li>
             ))}

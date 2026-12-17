@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import { useServerJson } from "../lib/useServerJson.js";
+import { formatDuration } from "./GameSummary.jsx";
+import { t, tn, tError } from "../lib/i18n.js";
+import "../styles/Scores.css";
+
+const DIFFICULTY = { 4: "Introductory", 5: "Standard", 6: "Heroic" };
+export const difficultyName = (d) => (DIFFICULTY[d] ? t(DIFFICULTY[d]) : "?");
+export const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString() : "—");
+
+// The team of a game: names link to profiles.
+export function Team({ team }) {
+  return (
+    <span className="scores-team">
+      {team.map((p, i) => (
+        <span key={i}>
+          {p.id ? <Link to={`/player/${p.id}`}>{p.name}</Link> : p.name}
+          <span className="scores-role"> {tn(p.role)}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// The best won games (the server's /highscores), by difficulty and team size.
+export default function HighScores() {
+  const [difficulty, setDifficulty] = useState("");
+  const [players, setPlayers] = useState("");
+  const query = new URLSearchParams({ limit: 50, ...(difficulty && { difficulty }), ...(players && { players }) });
+  const { data, error } = useServerJson(`/highscores?${query}`);
+
+  return (
+    <div className="page scores-page">
+      <div className="scores">
+        <Link className="rules-back" to="/lobbies">{t("← Back")}</Link>
+        <h1>{t("High scores")}</h1>
+        <div className="scores-filters">
+          <label>{t("Difficulty")}
+            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+              <option value="">{t("all")}</option>
+              {[4, 5, 6].map((d) => <option key={d} value={d}>{difficultyName(d)}</option>)}
+            </select>
+          </label>
+          <label>{t("Players")}
+            <select value={players} onChange={(e) => setPlayers(e.target.value)}>
+              <option value="">{t("all")}</option>
+              {[2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        </div>
+
+        {error && <p className="err">{tError(error)}</p>}
+        {!data && !error && <p className="scores-muted">{t("Loading…")}</p>}
+        {data && data.games.length === 0 && <p className="scores-muted">{t("No won games yet. Be the first!")}</p>}
+        {data && data.games.length > 0 && (
+          <table className="scores-table">
+            <thead>
+              <tr>
+                <th>#</th><th>{t("Score")}</th><th>{t("Team")}</th><th>{t("Room")}</th>
+                <th>{t("Difficulty")}</th><th>{t("Turns")}</th><th>{t("Outbreaks")}</th>
+                <th>{t("Time")}</th><th>{t("Date")}</th><th />
+              </tr>
+            </thead>
+            <tbody>
+              {data.games.map((g) => (
+                <tr key={g.lobby_id}>
+                  <td className="scores-rank">{g.rank}</td>
+                  <td className="scores-score">{g.score}</td>
+                  <td><Team team={g.team} /></td>
+                  <td>{g.name ?? <span className="scores-muted">{t("private room")}</span>}</td>
+                  <td>{difficultyName(g.difficulty)}</td>
+                  <td>{g.turns}</td>
+                  <td>{g.outbreaks}</td>
+                  <td>{formatDuration(g.duration_seconds)}</td>
+                  <td>{formatDate(g.finished_at)}</td>
+                  <td>{g.replay && <Link to={`/replay/${g.lobby_id}`}>{t("Replay")}</Link>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p className="scores-how">
+          {t("The score of a won game: 100 points per epidemic card, 10 per card left in the player deck, 25 per outbreak below 8, and 50 per eradicated disease.")}
+        </p>
+      </div>
+    </div>
+  );
+}

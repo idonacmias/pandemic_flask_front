@@ -5,6 +5,8 @@ import { Fragment } from "react";
 import { SettingsProvider, useSettings } from "./context/SettingsContext";
 import Settings from "./pages/Settings";
 import HowToPlay from "./pages/HowToPlay.jsx";
+import HighScores from "./pages/HighScores.jsx";
+import Profile from "./pages/Profile.jsx";
 import ConnectionStatus from "./pages/ConnectionStatus";
 import Login from "./pages/Login";
 import Lobbies from "./pages/Lobbies";
@@ -41,6 +43,9 @@ export default function App() {
               <Route path="/hands/:id" element={<Hands />} />
               <Route path="/replay/:id" element={<Replay />} />
               <Route path="/how-to-play" element={<HowToPlay />} />
+              <Route path="/highscores" element={<HighScores />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/player/:id" element={<Profile />} />
               <Route path="/shared/:token" element={<Replay />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>

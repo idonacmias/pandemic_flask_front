@@ -95,6 +95,8 @@ export default function Lobbies() {
         <div className="user-pill">
           <span className="dot online" />
           {user?.name}
+          <Link className="btn ghost" to="/profile">{t("Profile")}</Link>
+          <Link className="btn ghost" to="/highscores">{t("High scores")}</Link>
           <Link className="btn ghost" to="/how-to-play">{t("How to play")}</Link>
           <button className="btn ghost logout-btn" onClick={logout}>{t("Log out")}</button>
         </div>

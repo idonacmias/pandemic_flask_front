@@ -271,11 +271,13 @@ function ReplayView() {
         )}
 
         <div className="ap-section">
-          {data.shared
-            ? <button className="ap-btn" onClick={() => navigate("/")}>{t("Open Pandemic")}</button>
-            : <button className="ap-btn" onClick={() => navigate(data.status === "playing" ? `/game/${id}` : "/lobbies")}>
+          {data.shared && token && <button className="ap-btn" onClick={() => navigate("/")}>{t("Open Pandemic")}</button>}
+          {data.shared && !token && <button className="ap-btn" onClick={() => navigate(-1)}>{t("← Back")}</button>}
+          {!data.shared && (
+            <button className="ap-btn" onClick={() => navigate(data.status === "playing" ? `/game/${id}` : "/lobbies")}>
                 {data.status === "playing" ? t("← Back to the game") : t("← Back to lobbies")}
-              </button>}
+              </button>
+          )}
         </div>
       </div>
 

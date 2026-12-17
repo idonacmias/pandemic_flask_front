@@ -137,6 +137,24 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   await ann.getByRole("button", { name: "Watch the replay" }).click();
   await ann.getByText("Game summary").click();
   await expect(ann.locator(".replay-summary .summary-team tbody tr")).toHaveCount(2);
+
+  // her profile has the game; Bob's is a click away; the high scores (no wins yet)
+  await ann.goto("/lobbies");
+  await ann.getByRole("link", { name: "Profile" }).click();
+  await expect(ann.getByRole("heading", { name: "Your profile" })).toBeVisible();
+  await expect(ann.locator(".summary-tile", { hasText: "Games finished" })).toContainText("1");
+  await expect(ann.locator(".summary-tile", { hasText: "Lost" })).toContainText("1");
+  await expect(ann.locator(".scores-table tbody tr")).toHaveCount(1);
+  await ann.getByRole("link", { name: "Bob" }).click();
+  await expect(ann.getByRole("heading", { name: "Bob" })).toBeVisible();
+  await ann.goto("/highscores");
+  await expect(ann.getByText("No won games yet. Be the first!")).toBeVisible();
+
+  // someone who wasn't in it may watch the finished game too (a public room)
+  const cid = await player(browser, "Cid");
+  await cid.goto(`/replay/${id}`);
+  await expect(cid.getByText("Game summary")).toBeVisible();
+  await expect(cid.getByRole("button", { name: "← Back" })).toBeVisible();
 });
 
 test("a tutorial room: the game explains itself, and the rules page", async ({ browser }) => {

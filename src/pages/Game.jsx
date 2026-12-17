@@ -199,6 +199,7 @@ function GameBoard() {
               </button>
             )}
             {isPlayer && <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>{t("Watch the replay")}</button>}
+            {won && <button className="btn ghost" onClick={() => navigate("/highscores")}>{t("See the high scores")}</button>}
             <button className={`btn ${isPlayer ? "ghost" : "primary"}`} onClick={() => navigate("/lobbies")}>{t("Back to lobbies")}</button>
           </div>
         </div>

@@ -1,0 +1,36 @@
+/* The high scores and profiles (pages/HighScores.jsx, pages/Profile.jsx). */
+@import "./GameSummary.css";
+@import "./HowToPlay.css";
+
+.scores-page { overflow-y: auto; height: 100vh; }
+.scores { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; font-size: 14px; }
+.scores h1 { font-family: var(--display, var(--mono)); margin: 12px 0 8px; }
+.scores h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 24px 0 8px; }
+.scores a { color: var(--accent); }
+.scores-muted { color: var(--muted); }
+.scores .summary-tiles { margin-top: 16px; }
+.scores-small { font-size: 1rem !important; }
+
+.scores-filters { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 16px; }
+.scores-filters label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.scores-filters select { width: auto; }
+
+.scores-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.scores-table th { font-weight: normal; color: var(--muted); font-size: 11px; text-align: start; }
+.scores-table th, .scores-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.scores-rank { color: var(--muted); font-family: var(--mono); }
+.scores-score { font-family: var(--mono); font-weight: bold; color: var(--accent); }
+.scores-won { color: var(--accent); }
+.scores-lost { color: var(--danger); }
+.scores-team { display: flex; flex-direction: column; gap: 2px; }
+.scores-role { color: var(--muted); font-size: 11px; }
+.scores-how { margin-top: 20px; color: var(--muted); font-size: 12px; }
+
+.scores-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.scores-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+/* small screens: the tables scroll sideways */
+@media (max-width: 800px) {
+  .scores-table { display: block; overflow-x: auto; white-space: nowrap; }
+  .scores-two { grid-template-columns: 1fr; }
+}

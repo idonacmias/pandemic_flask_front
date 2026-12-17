@@ -5,10 +5,11 @@
 //   t(text, vars)   UI text; {name} placeholders are filled from vars
 //   tn(name)        a game name: city, role, disease colour, event card
 //   tLog(line)      a line of the game log (written by the server in English)
+//   tError(msg)     an error message from the server
 //
 // Components that show text call useT() (context/SettingsContext), so they
 // redraw when the language changes; t / tn / tLog read the current language.
-import { HE, HE_NAMES, HE_LOG } from "./i18n_he.js";
+import { HE, HE_NAMES, HE_LOG, HE_ERRORS, HE_ERROR_TEXT } from "./i18n_he.js";
 
 export const LANGUAGES = [
   { id: "en", name: "English", dir: "ltr" },
@@ -44,4 +45,16 @@ export function tLog(line) {
     if (m) return make(m.slice(1), { tn, tLog });
   }
   return line;
+}
+
+// An error message from the server: a fixed one, a pattern (illegal moves
+// with names in them), or a sentence of the interface; else as it is.
+export function tError(msg) {
+  if (current !== "he" || typeof msg !== "string") return msg;
+  if (msg in HE_ERROR_TEXT) return HE_ERROR_TEXT[msg];
+  for (const [pattern, make] of HE_ERRORS) {
+    const m = msg.match(pattern);
+    if (m) return make(m.slice(1), { tn, tError });
+  }
+  return t(msg);
 }

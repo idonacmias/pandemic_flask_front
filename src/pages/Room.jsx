@@ -5,7 +5,7 @@ import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/Room.css";
-import { t, tn } from "../lib/i18n.js";
+import { t, tn, tError } from "../lib/i18n.js";
 
 // The waiting room: members, their roles, ready check, chat, invite link.
 // The host (creator) starts the game once everyone else is ready, and can
@@ -54,7 +54,7 @@ export default function Room() {
     const onError = ({ msg }) => setError(msg);
     const onJoinError = ({ msg }) => {
       if (/already started/.test(msg)) navigate(`/game/${id}`);      // watch it instead
-      else if (/removed|full|Invalid lobby/.test(msg)) navigate("/lobbies", { state: { notice: msg } });
+      else if (/removed|full|Invalid lobby/.test(msg)) navigate("/lobbies", { state: { notice: tError(msg) } });
     };
 
     socket.on("room_state", onRoomState);
@@ -154,7 +154,7 @@ export default function Room() {
           <span>{room.name}</span>
           {room.private && <span className="room-private" title={t("Not in the public list: join by link only")}>{t("private")}</span>}
           {room.tutorial && <span className="room-private room-tutorial" title={t("The game explains itself as you play: tips for new players")}>{t("tutorial")}</span>}
-          {error && <span className="err" role="alert">{t(error)}</span>}
+          {error && <span className="err" role="alert">{tError(error)}</span>}
         </div>
         <div className="user-pill">
           <span className="dot online" />

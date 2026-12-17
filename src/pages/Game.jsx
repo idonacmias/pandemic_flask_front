@@ -17,7 +17,7 @@ import TableSection from "./TableSection.jsx";
 import usePresence from "./usePresence.js";
 import { playSound, soundFor } from "../lib/sounds.js";
 import { useSettings } from "../context/SettingsContext";
-import { t, tLog } from "../lib/i18n.js";
+import { t, tLog, tError } from "../lib/i18n.js";
 
 
 export default function Game() {
@@ -218,7 +218,7 @@ function GameBoard() {
       )}
       <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}
              onNewLines={(lines) => { const s = settings.soundEffects && soundFor(lines); if (s) playSound(s); }}>
-        {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{t(error)}</div>}
+        {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{tError(error)}</div>}
         {renderGameOver()}
         {game?.tutorial && isPlayer && state.status === "playing" && (() => {
           const me = state.players.find((p) => p.id === actingId);

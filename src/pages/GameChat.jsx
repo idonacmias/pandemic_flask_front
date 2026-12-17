@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSocket } from "../context/SocketContext";
-import { t } from "../lib/i18n.js";
+import { t, tError } from "../lib/i18n.js";
 
 // The chat of the game's room: a button over the map (with the number of
 // unread messages) that opens a small panel.
@@ -77,7 +77,7 @@ export default function GameChat({ lobbyId, userId }) {
               </li>
             ))}
           </ul>
-          {error && <div className="chat-error">{error}</div>}
+          {error && <div className="chat-error">{tError(error)}</div>}
           <form className="chat-form" onSubmit={send}>
             <input className="input" value={text} onChange={(e) => setText(e.target.value)}
                    placeholder={t("Message…")} maxLength={500} autoFocus />

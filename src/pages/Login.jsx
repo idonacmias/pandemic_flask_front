@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { safeNext } from "../lib/loginRedirect.js";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";
-import { t } from "../lib/i18n.js";
+import { t, tError } from "../lib/i18n.js";
 
 export default function Login() {
   const { user, login } = useUser();
@@ -50,7 +50,7 @@ export default function Login() {
             maxLength={32}
             autoFocus
           />
-          {error && <p className="err">{error}</p>}
+          {error && <p className="err">{tError(error)}</p>}
           <button className="btn primary" type="submit" disabled={loading}>
             {loading ? t("Connecting…") : t("Enter →")}
           </button>

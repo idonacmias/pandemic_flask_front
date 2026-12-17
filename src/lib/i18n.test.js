@@ -1,4 +1,4 @@
-import { setLanguage, t, tn, tLog, textDir } from "./i18n.js";
+import { setLanguage, t, tn, tLog, tError, textDir } from "./i18n.js";
 import { HE } from "./i18n_he.js";
 
 afterEach(() => setLanguage("en"));
@@ -84,4 +84,17 @@ test("Hebrew: placeholders are kept in every translation", () => {
     const want = (en.match(/\{\w+\}/g) ?? []).sort();
     expect([en, (he.match(/\{\w+\}/g) ?? []).sort()]).toEqual([en, want]);
   }
+});
+
+test("Hebrew: the server's error messages", () => {
+  setLanguage("he");
+  expect(tError("no actions left")).toBe("לא נשארו פעולות");
+  expect(tError("it is Bob's turn")).toBe("זה התור של Bob");
+  expect(tError("you need 5 Blue cards, you have 3")).toBe("צריך 5 קלפי כחול, יש לך 3");
+  expect(tError("can't move Paris -> Tokyo: Tokyo is not adjacent to Paris; no Tokyo card in hand for a direct flight"))
+    .toBe("אי אפשר לעבור מפריז לטוקיו: טוקיו לא שכנה לפריז; אין ביד את הקלף טוקיו לטיסה ישירה");
+  expect(tError("Not everyone is ready: Bob, Cid")).toBe("לא כולם מוכנים: Bob, Cid");
+  expect(tError("something new")).toBe("something new");
+  setLanguage("en");
+  expect(tError("no actions left")).toBe("no actions left");
 });

@@ -11,7 +11,7 @@ import PanelToggle from "./PanelToggle.jsx";
 import GameSummary from "./GameSummary.jsx";
 import "../styles/ActionPanel.css";
 import "../styles/Replay.css";
-import { t, tn, tLog } from "../lib/i18n.js";
+import { t, tn, tLog, tError } from "../lib/i18n.js";
 
 const SPEEDS = [0.5, 1, 2, 4, 8];   // steps per second
 
@@ -124,7 +124,7 @@ function ReplayView() {
   if (error) {
     return (
       <div className="replay-message">
-        <p>Could not load the replay: {error}</p>
+        <p>{t("Could not load the replay: {error}", { error: tError(error) })}</p>
         <button className="btn ghost" onClick={() => navigate(token ? "/" : "/lobbies")}>{token ? t("Open Pandemic") : t("Back to lobbies")}</button>
       </div>
     );
@@ -266,7 +266,7 @@ function ReplayView() {
             ) : (
               <button className="ap-btn" onClick={() => setSharing(true)}>{t("Make a read-only link")}</button>
             )}
-            {shareError && <div className="ap-warning">{shareError}</div>}
+            {shareError && <div className="ap-warning">{tError(shareError)}</div>}
           </div>
         )}
 

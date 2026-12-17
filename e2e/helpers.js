@@ -92,7 +92,7 @@ export function markWon(id, score) {
 import json, sqlite3, sys
 db = sqlite3.connect(sys.argv[1]); gid, score = sys.argv[2], int(sys.argv[3])
 (stats,) = db.execute("select stats from game_stats where lobby_id = ?", (gid,)).fetchone()
-stats = json.loads(stats); stats.update(status="won", score=score, score_parts=[{"label": "epidemic cards", "points": score}])
+stats = json.loads(stats); stats.update(status="won", score=score, score_parts=[{"label": "the win", "points": score}], score_factor=None, score_version=2)
 db.execute("update game_stats set status = 'won', score = ?, stats = ? where lobby_id = ?", (score, json.dumps(stats), gid))
 db.execute("update game_records set status = 'won' where lobby_id = ?", (gid,))
 db.commit()

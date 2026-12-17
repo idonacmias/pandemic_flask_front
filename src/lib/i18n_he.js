@@ -199,6 +199,11 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  "the win": "הניצחון",
+  "Introductory difficulty": "רמת היכרות",
+  "Standard difficulty": "רמה רגילה",
+  "Heroic difficulty": "רמה הרואית",
+  "The score of a won game: 100 for the win, 10 per card left in the player deck, 25 per outbreak below 8 and 50 per eradicated disease, then ×1 Introductory, ×1.5 Standard, ×2 Heroic.": "הניקוד של משחק שנוצח: 100 על הניצחון, 10 לכל קלף שנשאר בחפיסת השחקנים, 25 לכל התפרצות מתחת ל-8 ו-50 לכל מחלה שהוכחדה, ואז ×1 בהיכרות, ×1.5 ברמה רגילה, ×2 ברמה הרואית.",
   "Move {name} to {city} ({d} moves): they hold {n} {color} cards and can discover a cure there on their turn.": "הזיזו את {name} ל{city} ({d} צעדים): יש לו/ה {n} קלפי {color} והוא/היא יכול/ה לגלות שם תרופה בתור שלו/ה.",
   "Move the Medic {name} to {city} ({d} moves): the Medic removes all the {color} cubes there with one action.": "הזיזו את החובש/ת {name} ל{city} ({d} צעדים): החובש מסיר את כל קוביות ה{color} שם בפעולה אחת.",
   "Profile": "פרופיל",

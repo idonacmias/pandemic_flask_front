@@ -81,7 +81,7 @@ export default function HighScores() {
           </table>
         )}
         <p className="scores-how">
-          {t("The score of a won game: 100 points per epidemic card, 10 per card left in the player deck, 25 per outbreak below 8, and 50 per eradicated disease.")}
+          {t("The score of a won game: 100 for the win, 10 per card left in the player deck, 25 per outbreak below 8 and 50 per eradicated disease, then ×1 Introductory, ×1.5 Standard, ×2 Heroic.")}
         </p>
       </div>
     </div>

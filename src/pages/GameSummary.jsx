@@ -41,6 +41,9 @@ export default function GameSummary({ stats }) {
           <div><b>{stats.score}</b> {t("points")}</div>
           <ul>
             {stats.score_parts.map((p) => <li key={p.label}>{t(p.label)} <span>+{p.points}</span></li>)}
+            {stats.score_factor && (
+              <li className="summary-factor">{t(stats.score_factor.label)} <span>×{stats.score_factor.factor}</span></li>
+            )}
           </ul>
         </div>
       )}

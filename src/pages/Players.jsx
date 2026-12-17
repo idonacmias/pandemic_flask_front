@@ -1,4 +1,5 @@
 import "../styles/Players.css";
+import { tn } from "../lib/i18n.js";
 
 export const ROLE_COLORS = {
   "Dispatcher":            "#FFC0CB", // pink
@@ -40,7 +41,7 @@ export default function Players({ players = [], citiesData, pad }) {
         key={player.id}
         className="player-dot"
         aria-hidden="true"
-        title={`${player.name} - ${player.role}`}
+        title={`${player.name} - ${tn(player.role)}`}
         style={{
           left: `calc(${remap(city.x)}% + ${ox} * (var(--city-size) / 2 + 6px))`,
           top:  `calc(${remap(city.y)}% + ${oy} * (var(--city-size) / 2 + 6px))`,

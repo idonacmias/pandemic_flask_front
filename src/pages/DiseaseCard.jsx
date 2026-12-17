@@ -1,5 +1,6 @@
 import { Colors } from "./Colors.jsx";
 import "../styles/Card.css";
+import { t, tn } from "../lib/i18n.js";
 
 // An infection card. It never turns over by itself: the deck shows only the
 // back (faceUp=false, and it is given no city at all), a discard shows its face.
@@ -13,7 +14,7 @@ export default function DiseaseCard({ cityName, color, faceUp = true }) {
           <div className="card-face card-front" style={{ borderColor: Colors[color] ?? "var(--border)" }}>
             <div className="card-color-strip" style={{ background: Colors[color] ?? "var(--border)" }} />
             <div className="card-content">
-              <span className="card-city-name">{cityName}</span>
+              <span className="card-city-name">{tn(cityName)}</span>
             </div>
           </div>
         )}
@@ -22,7 +23,7 @@ export default function DiseaseCard({ cityName, color, faceUp = true }) {
         <div className="card-face card-back">
           <div className="card-back-content">
             <span className="biohazard">☣</span>
-            <span className="card-back-label">INFECTION</span>
+            <span className="card-back-label">{t("INFECTION")}</span>
           </div>
         </div>
 

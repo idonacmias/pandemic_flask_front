@@ -10,6 +10,7 @@ import "../styles/Game.css";
 import PanelToggle from "./PanelToggle.jsx";
 import "../styles/ActionPanel.css";
 import "../styles/Replay.css";
+import { t, tn, tLog } from "../lib/i18n.js";
 
 const SPEEDS = [0.5, 1, 2, 4, 8];   // steps per second
 
@@ -64,7 +65,7 @@ function ReplayView() {
   const shareUrl = data?.share_token ? `${window.location.origin}/shared/${data.share_token}` : "";
   const copy = async () => {
     try { await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }
-    catch { setShareError("Couldn't copy: select the link and copy it"); }
+    catch { setShareError(t("Couldn't copy: select the link and copy it")); }
   };
 
   // Every state of the game, built once from the start + the changes.
@@ -84,8 +85,8 @@ function ReplayView() {
   useEffect(() => {
     if (!playing) return;
     if (index >= last) { setPlaying(false); return; }
-    const t = setTimeout(() => setIndex((i) => Math.min(i + 1, last)), 1000 / speed);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setIndex((i) => Math.min(i + 1, last)), 1000 / speed);
+    return () => clearTimeout(timer);
   }, [playing, index, last, speed]);
 
   // Keyboard: ← → step, space play/pause, Home/End
@@ -123,11 +124,11 @@ function ReplayView() {
     return (
       <div className="replay-message">
         <p>Could not load the replay: {error}</p>
-        <button className="btn ghost" onClick={() => navigate(token ? "/" : "/lobbies")}>{token ? "Open Pandemic" : "Back to lobbies"}</button>
+        <button className="btn ghost" onClick={() => navigate(token ? "/" : "/lobbies")}>{token ? t("Open Pandemic") : t("Back to lobbies")}</button>
       </div>
     );
   }
-  if (!state) return <div className="replay-message"><p>Loading the replay…</p></div>;
+  if (!state) return <div className="replay-message"><p>{t("Loading the replay…")}</p></div>;
 
   const step = index > 0 ? steps[index - 1] : null;
   const current = state.players[state.current_player];
@@ -135,57 +136,57 @@ function ReplayView() {
 
   return (
     <div className={`game-layout${panelOpen ? " panel-open" : ""}`}>
-      <PanelToggle open={panelOpen} setOpen={setPanelOpen} label="Replay" />
+      <PanelToggle open={panelOpen} setOpen={setPanelOpen} label={t("Replay")} />
       <div className="action-panel replay-panel" id="side-panel">
         <div className="ap-section">
-          <div className="ap-turn"><b>Replay</b> · {data.name}</div>
+          <div className="ap-turn"><b>{t("Replay")}</b> · {data.name}</div>
           <div className="ap-muted">
-            {data.status === "playing" ? "Game in progress" : data.status === "won" ? "Won" : "Lost"}
-            {data.result ? ` — ${data.result}` : ""}
+            {t(data.status === "playing" ? "Game in progress" : data.status === "won" ? "Won" : "Lost")}
+            {data.result ? ` — ${tLog(data.result)}` : ""}
           </div>
           {data.decks_revealed ? (
             <label className="replay-reveal">
               <input type="checkbox" checked={showDecks} onChange={(e) => setShowDecks(e.target.checked)} />
-              Show the draw piles (click a pile on the map to see its order)
+              {t("Show the draw piles (click a pile on the map to see its order)")}
             </label>
           ) : null}
           <div className="ap-muted replay-secret">
-            {data.decks_revealed ? "" : "The draw piles stay hidden until the game is over."}
-            {data.undone > 0 && ` ${data.undone} undone move${data.undone > 1 ? "s are" : " is"} left out.`}
+            {data.decks_revealed ? "" : t("The draw piles stay hidden until the game is over.")}
+            {data.undone > 0 && " " + t(data.undone > 1 ? "{n} undone moves are left out." : "1 undone move is left out.", { n: data.undone })}
           </div>
         </div>
 
         <div className="ap-section replay-controls">
           <div className="replay-buttons">
-            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(0); }} title="Start (Home)">⏮</button>
-            <button className="ap-btn" onClick={() => goTurn(-1)} title="Previous turn (Shift+←)" aria-label="Previous turn">⏪</button>
-            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.max(index - 1, 0)); }} title="Back (←)">◀</button>
-            <button className="ap-btn primary" onClick={play} title="Play / pause (space)">{playing ? "❚❚" : "▶"}</button>
-            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.min(index + 1, last)); }} title="Forward (→)">▶</button>
-            <button className="ap-btn" onClick={() => goTurn(1)} title="Next turn (Shift+→)" aria-label="Next turn">⏩</button>
-            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(last); }} title="End (End)">⏭</button>
+            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(0); }} title={t("Start (Home)")}>⏮</button>
+            <button className="ap-btn" onClick={() => goTurn(-1)} title={t("Previous turn (Shift+←)")} aria-label={t("Previous turn")}>⏪</button>
+            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.max(index - 1, 0)); }} title={t("Back (←)")}>◀</button>
+            <button className="ap-btn primary" onClick={play} title={t("Play / pause (space)")}>{playing ? "❚❚" : "▶"}</button>
+            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.min(index + 1, last)); }} title={t("Forward (→)")}>▶</button>
+            <button className="ap-btn" onClick={() => goTurn(1)} title={t("Next turn (Shift+→)")} aria-label={t("Next turn")}>⏩</button>
+            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(last); }} title={t("End (End)")}>⏭</button>
           </div>
           <div className="replay-track">
             <div className="replay-marks">
               {marks.map((m) => (
                 <button key={`${m.index}-${m.kind}`} className={`replay-mark ${m.kind}`}
                         style={{ left: `${last ? (m.index / last) * 100 : 0}%` }}
-                        title={`Step ${m.index}: ${m.text}`} aria-label={`Step ${m.index}: ${m.text}`}
+                        title={`${t("Step")} ${m.index}: ${tLog(m.text)}`} aria-label={`${t("Step")} ${m.index}: ${tLog(m.text)}`}
                         onClick={() => { setPlaying(false); setIndex(m.index); }} />
               ))}
             </div>
-            <input type="range" min={0} max={last} value={index} aria-label="Step"
+            <input type="range" min={0} max={last} value={index} aria-label={t("Step")}
                    onChange={(e) => { setPlaying(false); setIndex(Number(e.target.value)); }} />
           </div>
           <div className="replay-legend" aria-hidden="true">
-            <span><i className="replay-mark epidemic" /> epidemic</span>
-            <span><i className="replay-mark outbreak" /> outbreak</span>
-            <span><i className="replay-mark cure" /> cure</span>
+            <span><i className="replay-mark epidemic" /> {t("epidemic")}</span>
+            <span><i className="replay-mark outbreak" /> {t("outbreak")}</span>
+            <span><i className="replay-mark cure" /> {t("cure")}</span>
           </div>
           <div className="replay-meta">
-            <span>Step {index} / {last} · turn {state.turn_number}</span>
+            <span>{t("Step {i} / {n} · turn {turn}", { i: index, n: last, turn: state.turn_number })}</span>
             <label>
-              Speed{" "}
+              {t("Speed")}{" "}
               <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
                 {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
               </select>
@@ -195,38 +196,38 @@ function ReplayView() {
 
         <div className="ap-section">
           <div className="ap-title">
-            Turn {state.turn_number} · {current?.name} ({current?.role})
+            {t("Turn {n}", { n: state.turn_number })} · {current?.name} ({tn(current?.role)})
           </div>
           <div className="replay-now">
-            {step ? <><b>{step.player}</b> — {EVENT_NAMES[step.event] ?? step.event}</> : <b>{EVENT_NAMES[data.start_event] ?? "Start"}</b>}
+            {step ? <><b>{step.player}</b> — {t(EVENT_NAMES[step.event] ?? step.event)}</> : <b>{t(EVENT_NAMES[data.start_event] ?? "Start")}</b>}
           </div>
           <ul className="ap-log replay-lines">
-            {stepLines[index].map((line, i) => <li key={i}>{line}</li>)}
+            {stepLines[index].map((line, i) => <li key={i}>{tLog(line)}</li>)}
           </ul>
           <div className="ap-stats">
-            <span>Outbreaks {state.outbreaks}/8</span>
-            <span>Rate {state.infection_rate_value}</span>
-            <span>Deck {state.player_cards_count}</span>
+            <span>{t("Outbreaks {n}/8", { n: state.outbreaks })}</span>
+            <span>{t("Rate {n}", { n: state.infection_rate_value })}</span>
+            <span>{t("Deck {n}", { n: state.player_cards_count })}</span>
           </div>
         </div>
 
         <div className="ap-section">
-          <div className="ap-title">Hands</div>
+          <div className="ap-title">{t("Hands")}</div>
           {state.players.map((p) => (
             <div key={p.id} className="replay-hand">
-              <b>{p.name}</b> <span className="ap-muted">{p.role} · {p.city}</span>
-              <div className="ap-muted">{p.hand.map((c) => c.name).join(", ") || "no cards"}</div>
+              <b>{p.name}</b> <span className="ap-muted">{tn(p.role)} · {tn(p.city)}</span>
+              <div className="ap-muted">{p.hand.map((c) => tn(c.name)).join(", ") || t("no cards")}</div>
             </div>
           ))}
         </div>
 
         <div className="ap-section replay-steps-section">
-          <div className="ap-title">All steps</div>
+          <div className="ap-title">{t("All steps")}</div>
           <ol className="replay-steps" ref={listRef}>
             <li className={index === 0 ? "current" : ""}>
               <button type="button" aria-current={index === 0 ? "step" : undefined}
                       onClick={() => { setPlaying(false); setIndex(0); }}>
-                <span className="replay-n">0</span> {EVENT_NAMES[data.start_event] ?? "Start"}
+                <span className="replay-n">0</span> {t(EVENT_NAMES[data.start_event] ?? "Start")}
               </button>
             </li>
             {steps.map((s, i) => (
@@ -243,19 +244,19 @@ function ReplayView() {
 
         {!data.shared && data.status !== "playing" && (
           <div className="ap-section">
-            <div className="ap-title">Share this replay</div>
+            <div className="ap-title">{t("Share this replay")}</div>
             {shareUrl ? (
               <>
                 <input className="replay-share-url" readOnly value={shareUrl} onFocus={(e) => e.target.select()}
-                       aria-label="Share link" />
+                       aria-label={t("Share link")} />
                 <div className="ap-row">
-                  <button className="ap-btn primary" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
-                  <button className="ap-btn ghost" onClick={() => setSharing(false)}>Stop sharing</button>
+                  <button className="ap-btn primary" onClick={copy}>{copied ? t("Copied ✓") : t("Copy link")}</button>
+                  <button className="ap-btn ghost" onClick={() => setSharing(false)}>{t("Stop sharing")}</button>
                 </div>
-                <div className="ap-muted">Anyone with the link can watch, without logging in.</div>
+                <div className="ap-muted">{t("Anyone with the link can watch, without logging in.")}</div>
               </>
             ) : (
-              <button className="ap-btn" onClick={() => setSharing(true)}>Make a read-only link</button>
+              <button className="ap-btn" onClick={() => setSharing(true)}>{t("Make a read-only link")}</button>
             )}
             {shareError && <div className="ap-warning">{shareError}</div>}
           </div>
@@ -263,9 +264,9 @@ function ReplayView() {
 
         <div className="ap-section">
           {data.shared
-            ? <button className="ap-btn" onClick={() => navigate("/")}>Open Pandemic</button>
+            ? <button className="ap-btn" onClick={() => navigate("/")}>{t("Open Pandemic")}</button>
             : <button className="ap-btn" onClick={() => navigate(data.status === "playing" ? `/game/${id}` : "/lobbies")}>
-                {data.status === "playing" ? "← Back to the game" : "← Back to lobbies"}
+                {data.status === "playing" ? t("← Back to the game") : t("← Back to lobbies")}
               </button>}
         </div>
       </div>

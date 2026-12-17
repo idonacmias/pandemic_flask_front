@@ -1,17 +1,18 @@
 import { useEffect, useRef } from "react";
 import { useSettings } from "../context/SettingsContext";
 import { beep, notify } from "../lib/alerts.js";
+import { t } from "../lib/i18n.js";
 
 // What the player has to do now, or null.
 export function needsMe(state, userId) {
   if (!state || state.status !== "playing" || !userId) return null;
-  if (state.pending_discard === userId) return "You must discard a card";
-  if (state.pending_request?.pawn_id === userId) return "The Dispatcher asks to move your pawn";
+  if (state.pending_discard === userId) return t("You must discard a card");
+  if (state.pending_request?.pawn_id === userId) return t("The Dispatcher asks to move your pawn");
   const current = state.players[state.current_player];
   if (current?.id !== userId) return null;
-  if (state.phase === "actions") return "It's your turn";
-  if (state.phase === "infect") return "Infect cities to end your turn";
-  if (state.phase === "epidemic_pause") return "Resolve the second epidemic";
+  if (state.phase === "actions") return t("It's your turn");
+  if (state.phase === "infect") return t("Infect cities to end your turn");
+  if (state.phase === "epidemic_pause") return t("Resolve the second epidemic");
   return null;
 }
 
@@ -26,7 +27,7 @@ export default function useTurnAlert(state, userId) {
 
   useEffect(() => {
     const base = baseTitle.current;
-    document.title = reason ? `● ${reason} · Pandemic` : base;
+    document.title = reason ? `● ${reason} · ${t("Pandemic")}` : base;
     return () => { document.title = base; };
   }, [reason]);
 

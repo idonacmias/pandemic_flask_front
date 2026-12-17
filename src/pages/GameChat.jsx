@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSocket } from "../context/SocketContext";
+import { t } from "../lib/i18n.js";
 
 // The chat of the game's room: a button over the map (with the number of
 // unread messages) that opens a small panel.
@@ -54,7 +55,7 @@ export default function GameChat({ lobbyId, userId }) {
   return (
     <>
       <button className="chat-fab" onClick={() => setOpen(!open)} aria-expanded={open}
-              aria-label={`Chat${unread ? `, ${unread} unread` : ""}`} title="Chat">
+              aria-label={`Chat${unread ? `, ${unread} unread` : ""}`} title={t("Chat")}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
@@ -63,13 +64,13 @@ export default function GameChat({ lobbyId, userId }) {
       </button>
 
       {open && (
-        <div className="chat-panel" role="dialog" aria-label="Chat">
+        <div className="chat-panel" role="dialog" aria-label={t("Chat")}>
           <div className="chat-head">
-            <b>Chat</b>
-            <button className="settings-close" aria-label="Close chat" onClick={() => setOpen(false)}>✕</button>
+            <b>{t("Chat")}</b>
+            <button className="settings-close" aria-label={t("Close chat")} onClick={() => setOpen(false)}>✕</button>
           </div>
           <ul className="chat-list" ref={listRef}>
-            {messages.length === 0 && <li className="chat-empty">No messages yet.</li>}
+            {messages.length === 0 && <li className="chat-empty">{t("No messages yet.")}</li>}
             {messages.map((m, i) => (
               <li key={i} className={m.user_id === userId ? "mine" : ""}>
                 <span className="chat-name">{m.user_name}</span> {m.text}
@@ -79,8 +80,8 @@ export default function GameChat({ lobbyId, userId }) {
           {error && <div className="chat-error">{error}</div>}
           <form className="chat-form" onSubmit={send}>
             <input className="input" value={text} onChange={(e) => setText(e.target.value)}
-                   placeholder="Message…" maxLength={500} autoFocus />
-            <button className="ap-btn primary" type="submit">Send</button>
+                   placeholder={t("Message…")} maxLength={500} autoFocus />
+            <button className="ap-btn primary" type="submit">{t("Send")}</button>
           </form>
         </div>
       )}

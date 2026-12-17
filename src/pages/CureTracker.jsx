@@ -1,4 +1,5 @@
 import Rectangle from "./Rectangle.jsx";
+import { t, tn } from "../lib/i18n.js";
 
 const STAGE_SYMBOL = {
   0: null,
@@ -35,9 +36,9 @@ const CURE_STAGE = { none: 0, cured: 1, eradicated: 2 };
 export default function CureTracker({ cures = {} }) {
   const stage = (color) => CURE_STAGE[cures[color]] ?? 0;
   const said = ["Blue", "Red", "Yellow", "Black"]
-    .map((c) => `${c} ${cures[c] === "none" || !cures[c] ? "not cured" : cures[c]}`).join(", ");
+    .map((c) => `${tn(c)} ${t(cures[c] === "none" || !cures[c] ? "not cured" : cures[c])}`).join(", ");
   return (
-    <div role="img" aria-label={`Cures: ${said}`}>
+    <div role="img" aria-label={t("Cures: {list}", { list: said })}>
       <SingleCureTracker color={"Blue"}   stage={stage("Blue")}   x={20} />
       <SingleCureTracker color={"Red"}    stage={stage("Red")}    x={30} />
       <SingleCureTracker color={"Yellow"} stage={stage("Yellow")} x={40} />

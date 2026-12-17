@@ -1,4 +1,5 @@
 import { CardPlaceholder } from "./DiseaseCard.jsx";
+import { t } from "../lib/i18n.js";
 import ResearchCard from "./ResearchCard.jsx";
 import "../styles/Card.css";
 
@@ -10,13 +11,13 @@ export default function ResearchDeck({ count = 0, onOpen = null }) {
       <div className="card-row">
         {count > 0
           ? <ResearchCard faceUp={false} flippable={false} />
-          : <CardPlaceholder label="Empty" />}
+          : <CardPlaceholder label={t("Empty")} />}
       </div>
-      <span className="deck-count">Player · {count}{onOpen ? " · show" : ""}</span>
+      <span className="deck-count">{t("Player")} · {count}{onOpen ? " · " + t("show") : ""}</span>
     </>
   );
   return onOpen
     ? <button className="card-bar-section pile-button" onClick={onOpen}
-              aria-label={`Show the player draw pile (${count} cards)`}>{body}</button>
-    : <div className="card-bar-section" title={`Player deck: ${count} cards`}>{body}</div>;
+              aria-label={t("Show the player draw pile ({n} cards)", { n: count })}>{body}</button>
+    : <div className="card-bar-section" title={t("Player deck: {n} cards", { n: count })}>{body}</div>;
 }

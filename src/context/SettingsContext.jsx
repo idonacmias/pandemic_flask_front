@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { LANGUAGES, setLanguage, textDir, t, tn, tLog } from "../lib/i18n.js";
 
 // Look-and-feel options. Saved in this browser (localStorage) and applied as
 // attributes on <html>, which styles/themes.css reads:
 //   data-theme="situation|atlas|clinical|petri|classic"
 //   data-shapes="on|off"    disease shapes for colour-blind players
 //   data-motion="reduce|full"
+//   lang / dir             the language (lib/i18n.js); Hebrew is right-to-left
 export const THEMES = [
   { id: "situation", name: "Situation Room", desc: "Night-shift command centre with a glowing map.",
     swatches: ["#0B1220", "#4DA3FF", "#FFC94D", "#FF5A5F", "#D9DEE7"] },
@@ -22,7 +24,9 @@ const STORAGE_KEY = "pandemic-settings";
 
 function defaults() {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  return { theme: "situation", shapes: false, reduceMotion: !!reduce, turnSound: false, turnNotify: false, soundEffects: false };
+  const hebrew = (navigator.language || "").toLowerCase().startsWith("he");
+  return { theme: "situation", shapes: false, reduceMotion: !!reduce, turnSound: false, turnNotify: false,
+           soundEffects: false, language: hebrew ? "he" : "en" };
 }
 
 function load() {
@@ -30,6 +34,7 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const merged = { ...defaults(), ...saved };
     if (!THEMES.some((t) => t.id === merged.theme)) merged.theme = defaults().theme;
+    if (!LANGUAGES.some((l) => l.id === merged.language)) merged.language = defaults().language;
     return merged;
   } catch {
     return defaults();
@@ -41,6 +46,9 @@ function apply(settings) {
   root.dataset.theme = settings.theme;
   root.dataset.shapes = settings.shapes ? "on" : "off";
   root.dataset.motion = settings.reduceMotion ? "reduce" : "full";
+  setLanguage(settings.language);
+  root.lang = settings.language;
+  root.dir = textDir();
 }
 
 const SettingsContext = createContext(null);
@@ -68,3 +76,9 @@ export function SettingsProvider({ children }) {
 }
 
 export const useSettings = () => useContext(SettingsContext);
+
+// Text in the chosen language; the component redraws when it changes.
+export function useT() {
+  useContext(SettingsContext);
+  return { t, tn, tLog };
+}

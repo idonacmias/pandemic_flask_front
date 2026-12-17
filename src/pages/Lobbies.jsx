@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Lobbies.css";
+import { t, tn, tLog } from "../lib/i18n.js";
 
 export const DIFFICULTY = { 4: "Introductory", 5: "Standard", 6: "Heroic" };
 
@@ -87,12 +88,12 @@ export default function Lobbies() {
       <header className="top-bar">
         <div className="brand small">
           <span className="brand-dot" />
-          <span>Lobbies</span>
+          <span>{t("Lobbies")}</span>
         </div>
         <div className="user-pill">
           <span className="dot online" />
           {user?.name}
-          <button className="btn ghost logout-btn" onClick={logout}>Log out</button>
+          <button className="btn ghost logout-btn" onClick={logout}>{t("Log out")}</button>
         </div>
       </header>
 
@@ -100,19 +101,19 @@ export default function Lobbies() {
         {notice && <div className="lobby-notice" role="status">{notice}</div>}
         {ongoing.length > 0 && (
           <section className="my-games">
-            <h2>Your games in progress <span className="count">{ongoing.length}</span></h2>
+            <h2>{t("Your games in progress")} <span className="count">{ongoing.length}</span></h2>
             <ul className="lobby-list">
               {ongoing.map((g) => (
                 <li key={g.lobby_id} className="lobby-item">
                   <div className="lobby-info">
                     <span className="lobby-name">{g.name}</span>
                     <span className="lobby-meta">
-                      turn {g.turn_number} · {g.players.map((p) => `${p.name} (${p.role})`).join(", ")}
+                      {t("turn {n}", { n: g.turn_number })} · {g.players.map((p) => `${p.name} (${tn(p.role)})`).join(", ")}
                     </span>
                   </div>
                   <div className="lobby-actions">
-                    <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>Replay</button>
-                    <button className="btn join" onClick={() => navigate(`/game/${g.lobby_id}`)}>Resume →</button>
+                    <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>{t("Replay")}</button>
+                    <button className="btn join" onClick={() => navigate(`/game/${g.lobby_id}`)}>{t("Resume →")}</button>
                   </div>
                 </li>
               ))}
@@ -122,15 +123,15 @@ export default function Lobbies() {
 
         {finished.length > 0 && (
           <details className="my-games">
-            <summary>Past games ({finished.length})</summary>
+            <summary>{t("Past games ({n})", { n: finished.length })}</summary>
             <ul className="lobby-list">
               {finished.map((g) => (
                 <li key={g.lobby_id} className="lobby-item">
                   <div className="lobby-info">
-                    <span className="lobby-name">{g.name} — {g.status === "won" ? "won 🎉" : "lost"}</span>
-                    <span className="lobby-meta">{g.result} · {g.turn_number} turns</span>
+                    <span className="lobby-name">{g.name} — {g.status === "won" ? t("won 🎉") : t("lost")}</span>
+                    <span className="lobby-meta">{tLog(g.result)} · {t("{n} turns", { n: g.turn_number })}</span>
                   </div>
-                  <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>▶ Replay</button>
+                  <button className="btn ghost" onClick={() => navigate(`/replay/${g.lobby_id}`)}>{t("▶ Replay")}</button>
                 </li>
               ))}
             </ul>
@@ -138,9 +139,9 @@ export default function Lobbies() {
         )}
 
         <div className="lobbies-header">
-          <h2>Active Rooms <span className="count">{lobbies.length}</span></h2>
+          <h2>{t("Active Rooms")} <span className="count">{lobbies.length}</span></h2>
           <button className="btn primary" onClick={() => setShowForm(!showForm)}>
-            {showForm ? "Cancel" : "+ New Room"}
+            {showForm ? t("Cancel") : t("+ New Room")}
           </button>
         </div>
 
@@ -148,72 +149,72 @@ export default function Lobbies() {
           <form className="create-form" onSubmit={createLobby}>
             <input
               className="input"
-              placeholder="Room name…"
+              placeholder={t("Room name…")}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               autoFocus
               maxLength={40}
             />
             <label className="form-field">
-              Difficulty
+              {t("Difficulty")}
               <select className="input" value={newDifficulty} onChange={(e) => setDifficulty(e.target.value)}>
                 {Object.entries(DIFFICULTY).map(([n, name]) => (
-                  <option key={n} value={n}>{name} — {n} epidemic cards</option>
+                  <option key={n} value={n}>{t(name)} — {t("{n} epidemic cards", { n })}</option>
                 ))}
               </select>
             </label>
             <label className="form-field">
-              Players
+              {t("Players")}
               <select className="input" value={maxPlayer} onChange={(e) => setMaxPlayer(e.target.value)}>
-                {[2, 3, 4].map((n) => <option key={n} value={n}>up to {n}</option>)}
+                {[2, 3, 4].map((n) => <option key={n} value={n}>{t("up to {n}", { n })}</option>)}
               </select>
             </label>
             <label>
-              allow the same role twice
+              {t("allow the same role twice")}
               <input
                 type="checkbox"
                 checked={multiRole} // Controlled by the boolean state
                 onChange={(e) => setMultiRole(e.target.checked)}
               />
             </label>
-            <label title="Not in the list: people join with the room's invite link">
-              private (invite link only)
+            <label title={t("Not in the list: people join with the room's invite link")}>
+              {t("private (invite link only)")}
               <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
             </label>
             <button className="btn primary" type="submit" disabled={creating}>
-              {creating ? "Creating…" : "Create"}
+              {creating ? t("Creating…") : t("Create")}
             </button>
           </form>
         )}
 
         {lobbies.length === 0 ? (
-          <div className="empty">No rooms yet. Create the first one!</div>
+          <div className="empty">{t("No rooms yet. Create the first one!")}</div>
         ) : (
           <ul className="lobby-list">
             {lobbies.map((lob) => (
               <li key={lob.lobby_id} className="lobby-item">
                 <div className="lobby-info">
                   <span className="lobby-name">
-                    {lob.name}{lob.private && <span className="room-private-inline"> · private</span>}
+                    {lob.name}{lob.private && <span className="room-private-inline"> {t("· private")}</span>}
                   </span>
                   <span className="lobby-meta">
-                    by <strong>{lob.creator_name}</strong>
+                    {t("by")} <strong>{lob.creator_name}</strong>
                   </span>
                   <span className="lobby-meta">
-                     players {lob.members.length} /{lob.max_num_players}
+                     {t("players {n} / {max}", { n: lob.members.length, max: lob.max_num_players })}
                   </span>
                   <span className="lobby-meta">
-                    <strong>{DIFFICULTY[lob.difficulty] ?? "Custom"}</strong> · {lob.difficulty} epidemic cards
+                    <strong>{t(DIFFICULTY[lob.difficulty] ?? "Custom")}</strong> · {t("{n} epidemic cards", { n: lob.difficulty })}
                   </span>
                   <span className="lobby-meta">
-                    same role twice {lob.multi_role ? "allowed" : "not allowed"}
+                    {lob.multi_role ? t("same role twice allowed") : t("same role twice not allowed")}
                   </span>
                 </div>
                 <button className="btn join" onClick={() => joinLobby(lob)}
                         disabled={!lob.started && lob.members.length >= lob.max_num_players}>
                   {lob.started
-                    ? (lob.members.includes(user?.id) ? "Rejoin game →" : "Watch →")
-                    : lob.members.length >= lob.max_num_players ? "Full" : "Join →"}
+                    ? (lob.members.includes(user?.id) ? t("Rejoin game →") : t("Watch →"))
+                    : lob.members.length >= lob.max_num_players ? t("Full") : t("Join →")}
                 </button>
               </li>
             ))}

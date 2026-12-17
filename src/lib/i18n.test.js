@@ -1,0 +1,87 @@
+import { setLanguage, t, tn, tLog, textDir } from "./i18n.js";
+import { HE } from "./i18n_he.js";
+
+afterEach(() => setLanguage("en"));
+
+// One example of every sentence the server writes in the log (back/lib/game_logic.py, lib/undo.py).
+const SERVER_LINES = [
+  "Paris starts with 3 Blue cube(s)",
+  "Roles: Ann is the Medic, Bob is the Quarantine Specialist",
+  "Ann goes first",
+  "GAME LOST: 8 outbreaks: the world panics",
+  "GAME LOST: ran out of Red disease cubes",
+  "GAME LOST: the player deck ran out: time is up",
+  "GAME WON: all four diseases are cured!",
+  "Paris: Blue is eradicated, no cube placed",
+  "Paris is protected, no Blue cube placed",
+  "OUTBREAK of Blue in Paris (3/8)",
+  "Blue disease is ERADICATED",
+  "Medic clears 2 Blue cube(s) in Paris",
+  "Ann asks Bob to move to Paris (direct flight)",
+  "Ann: Atlanta -> Chicago (driving)",
+  "Ann: Atlanta -> Paris (direct flight, discarding Paris)",
+  "Ann moves Bob: Atlanta -> Chicago (to pawn)",
+  "Dan takes over Bob's seat (Medic)",
+  "Bob declines the Dispatcher's move",
+  "Ann withdraws the Dispatcher's move",
+  "Bob agrees",
+  "Ann builds a research station in Paris",
+  "research station removed from Atlanta",
+  "Ann treats 1 Blue cube(s) in Paris",
+  "Ann gives Paris to Bob",
+  "Ann discovers the cure for Blue!",
+  "Ann stores Airlift",
+  "Ann ends their actions",
+  "Ann must discard down to 7 cards",
+  "Two epidemics in a row! Event cards may be played before the second one",
+  "Ann draws Ho Chi Minh City",
+  "EPIDEMIC in Lagos! Infection rate is now 3",
+  "One Quiet Night: no infections",
+  "Lagos is infected with Yellow",
+  "--- Bob's turn (Quarantine Specialist) ---",
+  "Ann discards Paris",
+  "Airlift: Bob flies to Tokyo",
+  "Government Grant: research station in Tokyo",
+  "One Quiet Night: the next infect step is skipped",
+  "Resilient Population: Lagos is removed from the game",
+  "Forecast: the top of the infection deck is rearranged",
+  "Ann plays Forecast",
+  "↶ Ann undid: Ann: Atlanta -> Chicago (driving)",
+];
+
+test("English is the default and leaves everything as it is", () => {
+  expect(t("Your hand ({n}/{max})", { n: 3, max: 7 })).toBe("Your hand (3/7)");
+  expect(tn("Paris")).toBe("Paris");
+  expect(tLog("Ann goes first")).toBe("Ann goes first");
+  expect(textDir()).toBe("ltr");
+});
+
+test("Hebrew: interface, names and right to left", () => {
+  setLanguage("he");
+  expect(textDir()).toBe("rtl");
+  expect(t("Your hand ({n}/{max})", { n: 3, max: 7 })).toBe("היד שלך (3/7)");
+  expect(tn("Paris")).toBe("פריז");
+  expect(tn("Quarantine Specialist")).toBe("מומחה הסגר");
+  expect(t("not translated at all")).toBe("not translated at all");
+});
+
+test("Hebrew: every log sentence of the server is translated", () => {
+  setLanguage("he");
+  for (const line of SERVER_LINES) {
+    const out = tLog(line);
+    expect([line, out]).not.toEqual([line, line]);
+    expect([line, /[a-z]{4,}/i.test(out.replace(/Ann|Bob|Dan|Enter|Home|End|Shift/g, ""))]).toEqual([line, false]);
+  }
+  // the reason is a server error message, which stays English
+  expect(tLog("the Dispatcher's move is no longer possible: Bob is not there"))
+    .toBe("בקשת המתאם כבר לא אפשרית: Bob is not there");
+  expect(tLog("Ann: Atlanta -> Paris (direct flight, discarding Paris)")).toBe("Ann: אטלנטה ← פריז (טיסה ישירה, משליך/ה פריז)");
+  expect(tLog("Ann moves Bob: Atlanta -> Chicago (to pawn)")).toBe("Ann מזיז/ה את Bob: אטלנטה ← שיקגו (אל כלי אחר)");
+});
+
+test("Hebrew: placeholders are kept in every translation", () => {
+  for (const [en, he] of Object.entries(HE)) {
+    const want = (en.match(/\{\w+\}/g) ?? []).sort();
+    expect([en, (he.match(/\{\w+\}/g) ?? []).sort()]).toEqual([en, want]);
+  }
+});

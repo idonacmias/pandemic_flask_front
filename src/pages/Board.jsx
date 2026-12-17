@@ -8,6 +8,7 @@ import Decks from "./Decks.jsx";
 import CureTracker from "./CureTracker.jsx";
 import Players from "./Players.jsx";
 import { isArrowKey, nearestInDirection } from "../lib/mapNav.js";
+import { t, tn } from "../lib/i18n.js";
 
 const WRAP_ROUTES = new Set([
   "San Francisco-Tokyo",
@@ -130,7 +131,7 @@ export default function Board({ state, onCityClick, reachable = null, revealDeck
   };
 
   const pawnsAt = {};
-  for (const p of state?.players ?? []) (pawnsAt[p.city] ??= []).push(`${p.name} (${p.role})`);
+  for (const p of state?.players ?? []) (pawnsAt[p.city] ??= []).push(`${p.name} (${tn(p.role)})`);
 
   const renderCities = () => {
     if (!citiesData) return null;
@@ -154,11 +155,11 @@ export default function Board({ state, onCityClick, reachable = null, revealDeck
 
   return (
     <div className={`stage${reachable && Object.keys(reachable).length ? " choosing-move" : ""}`} ref={stageRef}
-         role="group" aria-label="World map" aria-describedby="map-keys">
+         role="group" aria-label={t("World map")} aria-describedby="map-keys">
       <p id="map-keys" className="sr-only">
-        Arrow keys: go to the nearest city in that direction.
-        {onCityClick ? " Enter: move there (or use the chosen event card)." : ""}
-        {reachableNames.length ? ` R: the next city you can move to (${reachableNames.length}).` : ""}
+        {t("Arrow keys: go to the nearest city in that direction.")}
+        {onCityClick ? " " + t("Enter: move there (or use the chosen event card).") : ""}
+        {reachableNames.length ? " " + t("R: the next city you can move to ({n}).", { n: reachableNames.length }) : ""}
       </p>
       <div className="sr-only" aria-live="polite">{announce}</div>
       {renderRoads()}

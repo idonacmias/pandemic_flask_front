@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Colors } from "./Colors.jsx";
 import "../styles/Card.css";
+import { t, tn } from "../lib/i18n.js";
 
 // color      -> optional city color for the strip (hand cards)
 // flippable  -> false for the deck: it must never reveal the top card
@@ -23,8 +24,8 @@ export default function ResearchCard({ title, description, color, faceUp = true,
             style={accent ? { background: accent } : undefined}
           />
           <div className="card-content">
-            <span className="card-city-name">{title}</span>
-            <span className="card-color-label research-label">{description}</span>
+            <span className="card-city-name">{tn(title)}</span>
+            <span className="card-color-label research-label">{tn(description)}</span>
           </div>
         </div>
 
@@ -32,7 +33,7 @@ export default function ResearchCard({ title, description, color, faceUp = true,
         <div className="card-face card-back research-back">
           <div className="card-back-content">
             <span className="biohazard">🔬</span>
-            <span className="card-back-label">RESEARCH</span>
+            <span className="card-back-label">{t("RESEARCH")}</span>
           </div>
         </div>
 

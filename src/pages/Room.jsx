@@ -5,6 +5,7 @@ import { useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/Room.css";
+import { t, tn } from "../lib/i18n.js";
 
 // The waiting room: members, their roles, ready check, chat, invite link.
 // The host (creator) starts the game once everyone else is ready, and can
@@ -48,7 +49,7 @@ export default function Room() {
     };
     const onSwitchPage = ({ lobby_id }) => navigate(`/game/${lobby_id}`);
     const onKicked = ({ lobby_id, name }) => {
-      if (lobby_id === id) navigate("/lobbies", { state: { notice: `The host removed you from "${name}".` } });
+      if (lobby_id === id) navigate("/lobbies", { state: { notice: t("The host removed you from \"{name}\".", { name }) } });
     };
     const onError = ({ msg }) => setError(msg);
     const onJoinError = ({ msg }) => {
@@ -82,11 +83,11 @@ export default function Room() {
 
   useEffect(() => {
     if (!error) return;
-    const t = setTimeout(() => setError(""), 4000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setError(""), 4000);
+    return () => clearTimeout(timer);
   }, [error]);
 
-  if (!room) return <div className="page"><div className="empty">Loading room...</div></div>;
+  if (!room) return <div className="page"><div className="empty">{t("Loading room...")}</div></div>;
 
   const isHost = room.creator_id === user?.id;
   const isReady = (memberId) => room.ready.includes(memberId);
@@ -117,27 +118,27 @@ export default function Room() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Could not copy: select the link and copy it");
+      setError(t("Could not copy: select the link and copy it"));
     }
   };
 
   const kick = (m) => {
-    if (window.confirm(`Remove ${m.name} from this room? They won't be able to join it again.`)) {
+    if (window.confirm(t("Remove {name} from this room? They won't be able to join it again.", { name: m.name }))) {
       socket.emit("kick_player", { lobby_id: id, player_id: m.id });
     }
   };
 
   const mainButton = isHost ? (
     <button className="btn primary start-game-btn" disabled={notReady.length > 0}
-            title={notReady.length ? `Waiting for ${notReady.map((m) => m.name).join(", ")}` : "Start the game"}
+            title={notReady.length ? t("Waiting for {names}", { names: notReady.map((m) => m.name).join(", ") }) : t("Start the game")}
             onClick={() => socket.emit("start_game", { lobby_id: id })}>
-      {notReady.length ? `Waiting for ${notReady.length} to be ready` : "Start game"}
+      {notReady.length ? t("Waiting for {n} to be ready", { n: notReady.length }) : t("Start game")}
     </button>
   ) : (
     <button className={`btn ${isReady(user?.id) ? "join" : "primary"} start-game-btn`}
             aria-pressed={isReady(user?.id)}
             onClick={() => socket.emit("set_ready", { lobby_id: id, ready: !isReady(user?.id) })}>
-      {isReady(user?.id) ? "✓ Ready (click to undo)" : "I'm ready"}
+      {isReady(user?.id) ? t("✓ Ready (click to undo)") : t("I'm ready")}
     </button>
   );
 
@@ -145,14 +146,14 @@ export default function Room() {
     <div className="page room-page">
       <header className="top-bar">
         <div className="room-buttons-top-cornered">
-          <button className="btn ghost back-btn" onClick={leaveRoom}>← Back</button>
+          <button className="btn ghost back-btn" onClick={leaveRoom}>{t("← Back")}</button>
           {mainButton}
         </div>
         <div className="brand small">
           <span className="brand-dot" />
           <span>{room.name}</span>
-          {room.private && <span className="room-private" title="Not in the public list: join by link only">private</span>}
-          {error && <span className="err" role="alert">{error}</span>}
+          {room.private && <span className="room-private" title={t("Not in the public list: join by link only")}>{t("private")}</span>}
+          {error && <span className="err" role="alert">{t(error)}</span>}
         </div>
         <div className="user-pill">
           <span className="dot online" />
@@ -162,43 +163,43 @@ export default function Room() {
 
       <div className="room-layout">
         <aside className="members-panel">
-          <h3>Members <span className="count">{room.members.length}/{room.max_players}</span></h3>
+          <h3>{t("Members")} <span className="count">{room.members.length}/{room.max_players}</span></h3>
           <ul className="member-list">
             {room.members.map((m) => (
               <li key={m.id} className={`member-item ${m.id === user?.id ? "me" : ""}`}>
                 <span className="dot online" />
                 <span className="member-name">{m.name}</span>
-                {m.is_creator && <span className="crown" title="Host">👑</span>}
-                {m.id === user?.id && <span className="you-tag">you</span>}
+                {m.is_creator && <span className="crown" title={t("Host")}>👑</span>}
+                {m.id === user?.id && <span className="you-tag">{t("you")}</span>}
                 {!m.is_creator && (
-                  <span className={`ready-tag ${isReady(m.id) ? "yes" : ""}`}>{isReady(m.id) ? "ready" : "not ready"}</span>
+                  <span className={`ready-tag ${isReady(m.id) ? "yes" : ""}`}>{isReady(m.id) ? t("ready") : t("not ready")}</span>
                 )}
                 {isHost && m.id !== user?.id && (
-                  <button className="kick-btn" onClick={() => kick(m)} aria-label={`Remove ${m.name}`}
-                          title={`Remove ${m.name}`}>✕</button>
+                  <button className="kick-btn" onClick={() => kick(m)} aria-label={t("Remove {name}", { name: m.name })}
+                          title={t("Remove {name}", { name: m.name })}>✕</button>
                 )}
                 <span className="member-role" style={{ borderColor: ROLE_COLORS[m.role] ?? "var(--border)" }}>
-                  {m.role ?? "random role"}
+                  {m.role ? tn(m.role) : t("random role")}
                 </span>
               </li>
             ))}
           </ul>
 
-          <h3>Invite</h3>
+          <h3>{t("Invite")}</h3>
           <div className="invite-box">
-            <input className="input invite-url" readOnly value={inviteUrl} aria-label="Invite link"
+            <input className="input invite-url" readOnly value={inviteUrl} aria-label={t("Invite link")}
                    onFocus={(e) => e.target.select()} />
-            <button className="btn join" onClick={copyInvite}>{copied ? "Copied ✓" : "Copy link"}</button>
+            <button className="btn join" onClick={copyInvite}>{copied ? t("Copied ✓") : t("Copy link")}</button>
             <p className="invite-note">
-              {room.private ? "Private room: only people with this link can join." : "Anyone with this link joins this room."}
+              {room.private ? t("Private room: only people with this link can join.") : t("Anyone with this link joins this room.")}
             </p>
           </div>
 
-          <h3>Your role</h3>
+          <h3>{t("Your role")}</h3>
           <ul className="role-list">
             <li>
               <button className={`role-option ${myRole === "" ? "chosen" : ""}`} onClick={() => chooseRole("")}>
-                🎲 Random
+                {t("🎲 Random")}
               </button>
             </li>
             {(room.roles ?? []).map((role) => {
@@ -209,10 +210,10 @@ export default function Room() {
                     className={`role-option ${myRole === role ? "chosen" : ""}`}
                     disabled={!!owner}
                     onClick={() => chooseRole(role)}
-                    title={owner ? `taken by ${owner.name}` : ""}
+                    title={owner ? t("taken by {name}", { name: owner.name }) : ""}
                   >
                     <span className="role-dot" style={{ background: ROLE_COLORS[role] }} />
-                    {role}
+                    {tn(role)}
                     {owner && <span className="role-owner">{owner.name}</span>}
                   </button>
                 </li>
@@ -224,7 +225,7 @@ export default function Room() {
         <div className="chat-area">
           <div className="messages">
             {messages.length === 0 && (
-              <div className="empty">No messages yet. Say hi!</div>
+              <div className="empty">{t("No messages yet. Say hi!")}</div>
             )}
             {messages.map((msg, i) => {
               const isMe = msg.user_id === user?.id;
@@ -241,13 +242,13 @@ export default function Room() {
           <form className="chat-form" onSubmit={sendMessage}>
             <input
               className="input"
-              placeholder="Message…"
-              aria-label="Message"
+              placeholder={t("Message…")}
+              aria-label={t("Message")}
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
             />
-            <button className="btn primary" type="submit">Send</button>
+            <button className="btn primary" type="submit">{t("Send")}</button>
           </form>
         </div>
       </div>

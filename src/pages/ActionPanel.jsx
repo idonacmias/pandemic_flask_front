@@ -4,6 +4,7 @@ import { Colors } from "./Colors.jsx";
 import { groupHand } from "../lib/hand.js";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/ActionPanel.css";
+import { t, tn, tLog } from "../lib/i18n.js";
 
 const DISEASES = ["Blue", "Yellow", "Black", "Red"];
 const HAND_LIMIT = 7;
@@ -74,14 +75,15 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
   // ── Phase line ─────────────────────────────────────────────────────────────
   const phaseText = () => {
-    if (!playing) return state.status === "won" ? "Game won!" : "Game lost";
-    if (state.phase === "discard") return `${pendingPlayer?.name} must discard to ${HAND_LIMIT}`;
-    if (state.phase === "epidemic_pause") return `${current.name}: second epidemic coming!`;
-    if (state.phase === "infect") return `${current.name}: infect cities (${state.one_quiet_night ? "quiet night" : state.infection_rate_value + " cards"})`;
-    return `${current.name}: ${state.actions_left} action${state.actions_left === 1 ? "" : "s"} left`;
+    if (!playing) return state.status === "won" ? t("Game won!") : t("Game lost");
+    if (state.phase === "discard") return t("{name} must discard to {n}", { name: pendingPlayer?.name, n: HAND_LIMIT });
+    if (state.phase === "epidemic_pause") return t("{name}: second epidemic coming!", { name: current.name });
+    if (state.phase === "infect") return state.one_quiet_night ? t("{name}: infect cities (quiet night)", { name: current.name })
+      : t("{name}: infect cities ({n} cards)", { name: current.name, n: state.infection_rate_value });
+    return t(state.actions_left === 1 ? "{name}: 1 action left" : "{name}: {n} actions left", { name: current.name, n: state.actions_left });
   };
 
-  const awayTag = (p) => online && !online.includes(p.id) && <span className="ap-away-tag">away</span>;
+  const awayTag = (p) => online && !online.includes(p.id) && <span className="ap-away-tag">{t("away")}</span>;
 
   // Watching (not one of the players): the state of the game, the team, the log.
   if (!me) {
@@ -91,24 +93,24 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
         <div className="ap-section">
           <div className="ap-turn">
             <span className="ap-role-dot" style={{ background: ROLE_COLORS[current.role] }} />
-            <b>Turn {state.turn_number}</b> <span className="ap-muted">· you are watching</span>
+            <b>{t("Turn {n}", { n: state.turn_number })}</b> <span className="ap-muted">{t("· you are watching")}</span>
           </div>
           <div className={`ap-phase ${state.phase}`}>{phaseText()}</div>
         </div>
         <div className="ap-section">
-          <div className="ap-title">Players</div>
+          <div className="ap-title">{t("Players")}</div>
           {state.players.map((p) => (
             <div key={p.id} className="ap-other">
               <span className="ap-role-dot" style={{ background: ROLE_COLORS[p.role] }} />
-              <span className="ap-grow"><b>{p.name}</b> {p.role} · {p.city}</span>
+              <span className="ap-grow"><b>{p.name}</b> {tn(p.role)} · {tn(p.city)}</span>
               {awayTag(p)}
-              <span className="ap-muted">{p.hand.length} cards</span>
+              <span className="ap-muted">{t("{n} cards", { n: p.hand.length })}</span>
             </div>
           ))}
         </div>
         <div className="ap-section">
-          <div className="ap-title">Log</div>
-          <ul className="ap-log">{state.log.slice(0, 25).map((line, i) => <li key={i}>{line}</li>)}</ul>
+          <div className="ap-title">{t("Log")}</div>
+          <ul className="ap-log">{state.log.slice(0, 25).map((line, i) => <li key={i}>{tLog(line)}</li>)}</ul>
         </div>
       </div>
     );
@@ -185,39 +187,39 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
     const { card } = eventDialog;
     return (
       <div className="ap-section ap-dialog">
-        <div className="ap-title">{card}</div>
+        <div className="ap-title">{tn(card)}</div>
         {card === "Forecast" && (
           <>
-            <p className="ap-muted">{eventDialog.order ? "Top of the infection deck first (only you see these):" : "Looking at the infection deck…"}</p>
+            <p className="ap-muted">{eventDialog.order ? t("Top of the infection deck first (only you see these):") : t("Looking at the infection deck…")}</p>
             {(eventDialog.order ?? []).map((name, i) => (
               <div key={name} className="ap-row">
-                <span className="ap-grow">{i + 1}. {name}</span>
+                <span className="ap-grow">{i + 1}. {tn(name)}</span>
                 <button className="ap-btn small" onClick={() => moveForecast(i, -1)}>↑</button>
                 <button className="ap-btn small" onClick={() => moveForecast(i, 1)}>↓</button>
               </div>
             ))}
             <button className="ap-btn primary" disabled={!eventDialog.order}
-                    onClick={() => { send("play_event", { card, order: eventDialog.order }); close(); }}>Confirm</button>
+                    onClick={() => { send("play_event", { card, order: eventDialog.order }); close(); }}>{t("Confirm")}</button>
           </>
         )}
         {card === "Resilient Population" && (
           <>
             <select value={eventDialog.choice} onChange={(e) => setEventDialog({ ...eventDialog, choice: e.target.value })}>
-              {state.discard_infection_cards.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+              {state.discard_infection_cards.map((c) => <option key={c.name} value={c.name}>{tn(c.name)}</option>)}
             </select>
-            <button className="ap-btn primary" onClick={() => { send("play_event", { card, infection_card: eventDialog.choice }); close(); }}>Remove card</button>
+            <button className="ap-btn primary" onClick={() => { send("play_event", { card, infection_card: eventDialog.choice }); close(); }}>{t("Remove card")}</button>
           </>
         )}
         {card === "Airlift" && (
           <>
-            <label className="ap-label">Pawn</label>
+            <label className="ap-label">{t("Pawn")}</label>
             <select value={eventDialog.pawnId} onChange={(e) => setEventDialog({ ...eventDialog, pawnId: e.target.value })}>
-              {state.players.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.city})</option>)}
+              {state.players.map((p) => <option key={p.id} value={p.id}>{p.name} ({tn(p.city)})</option>)}
             </select>
-            <button className="ap-btn primary" onClick={() => { setMapMode({ type: "airlift", pawnId: eventDialog.pawnId }); close(); }}>Choose city on map</button>
+            <button className="ap-btn primary" onClick={() => { setMapMode({ type: "airlift", pawnId: eventDialog.pawnId }); close(); }}>{t("Choose city on map")}</button>
           </>
         )}
-        <button className="ap-btn" onClick={close}>Cancel</button>
+        <button className="ap-btn" onClick={close}>{t("Cancel")}</button>
       </div>
     );
   };
@@ -228,24 +230,24 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
     if (!req || !playing) return null;
     const from = state.players.find((p) => p.id === req.from_id);
     const pawn = state.players.find((p) => p.id === req.pawn_id);
-    const how = req.move_type.replace("_", " ") + (req.card ? `, discarding ${req.card}` : "");
+    const how = t(req.move_type.replace("_", " ")) + (req.card ? ", " + t("discarding {card}", { card: tn(req.card) }) : "");
     return (
       <div className="ap-section ap-dialog">
         {req.pawn_id === me.id ? (
           <>
-            <div><b>{from?.name}</b> (Dispatcher) wants to move you to <b>{req.city}</b> ({how}).</div>
+            <div>{t("{name} (Dispatcher) wants to move you to {city} ({how}).", { name: from?.name, city: tn(req.city), how })}</div>
             <div className="ap-row">
-              <button className="ap-btn primary" onClick={() => send("answer_request", { accept: true })}>Accept</button>
-              <button className="ap-btn danger" onClick={() => send("answer_request", { accept: false })}>Decline</button>
+              <button className="ap-btn primary" onClick={() => send("answer_request", { accept: true })}>{t("Accept")}</button>
+              <button className="ap-btn danger" onClick={() => send("answer_request", { accept: false })}>{t("Decline")}</button>
             </div>
           </>
         ) : req.from_id === me.id ? (
           <>
-            <div>Waiting for <b>{pawn?.name}</b> to agree to move to {req.city}…</div>
-            <button className="ap-btn" onClick={() => send("answer_request", { accept: false })}>Withdraw</button>
+            <div>{t("Waiting for {name} to agree to move to {city}…", { name: pawn?.name, city: tn(req.city) })}</div>
+            <button className="ap-btn" onClick={() => send("answer_request", { accept: false })}>{t("Withdraw")}</button>
           </>
         ) : (
-          <div className="ap-muted">{from?.name} asked {pawn?.name} to move to {req.city}.</div>
+          <div className="ap-muted">{t("{from} asked {name} to move to {city}.", { from: from?.name, name: pawn?.name, city: tn(req.city) })}</div>
         )}
       </div>
     );
@@ -254,21 +256,21 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   // ── Hand ───────────────────────────────────────────────────────────────────
   const renderCard = (card, stored = false) => (
     <div key={`${card.name}-${stored}`} className={`ap-card ${card.type} ${cureCards.includes(card.name) ? "selected" : ""}`}
-         title={card.description ?? ""}>
+         title={card.description ? tn(card.description) : ""}>
       <span className="ap-card-dot" style={{ background: Colors[card.color] ?? "var(--event)" }} />
       {card.type === "city" ? (
         <button type="button" className="ap-grow ap-card-pick" aria-pressed={cureCards.includes(card.name)}
-                title="Select for a cure" onClick={() => toggleCureCard(card.name)}>
-          {card.name}{stored && " (stored)"}
+                title={t("Select for a cure")} onClick={() => toggleCureCard(card.name)}>
+          {tn(card.name)}{stored && " " + t("(stored)")}
         </button>
       ) : (
-        <span className="ap-grow">{card.name}{stored && " (stored)"}</span>
+        <span className="ap-grow">{tn(card.name)}{stored && " " + t("(stored)")}</span>
       )}
       {card.type === "event" && eventsAllowed && (
-        <button className="ap-btn small" onClick={() => playEvent(card.name)}>Play</button>
+        <button className="ap-btn small" onClick={() => playEvent(card.name)}>{t("Play")}</button>
       )}
       {mustDiscard && !stored && (
-        <button className="ap-btn small danger" onClick={() => send("discard_card", { card: card.name })}>Discard</button>
+        <button className="ap-btn small danger" onClick={() => send("discard_card", { card: card.name })}>{t("Discard")}</button>
       )}
     </div>
   );
@@ -289,8 +291,10 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   const givable = (giver) => giver.hand.filter((c) => c.type === "city" && (c.name === me.city || giver.role === "Researcher"));
   const shareHints = [
     ...givable(me).length && othersHere.length
-      ? [`You can give ${givable(me).map((c) => c.name).join(" / ")} to ${othersHere.map((p) => p.name).join(" or ")}`] : [],
-    ...othersHere.filter((p) => givable(p).length).map((p) => `${p.name} can give you ${givable(p).map((c) => c.name).join(" / ")}`),
+      ? [t("You can give {cards} to {names}", { cards: givable(me).map((c) => tn(c.name)).join(" / "),
+                                                 names: othersHere.map((p) => p.name).join(" " + t("or") + " ") })] : [],
+    ...othersHere.filter((p) => givable(p).length)
+      .map((p) => t("{name} can give you {cards}", { name: p.name, cards: givable(p).map((c) => tn(c.name)).join(" / ") })),
   ];
   const readyColors = Object.keys(myProgress).filter((c) => myProgress[c][0] >= myProgress[c][1]);
 
@@ -311,19 +315,19 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
       <div className="ap-section">
         <div className="ap-turn">
           <span className="ap-role-dot" style={{ background: ROLE_COLORS[current.role] }} />
-          <b>Turn {state.turn_number}</b>
-          {myTurn && playing && <span className="ap-you">your turn</span>}
+          <b>{t("Turn {n}", { n: state.turn_number })}</b>
+          {myTurn && playing && <span className="ap-you">{t("your turn")}</span>}
         </div>
         <div className={`ap-phase ${state.phase}`}>{phaseText()}</div>
         <div className="ap-stats">
-          <span>Rate {state.infection_rate_value}</span>
-          <span>Outbreaks {state.outbreaks}/8</span>
-          <span>Deck {state.player_cards_count}</span>
-          <span>Stations left {state.research_stations_left}</span>
+          <span>{t("Rate {n}", { n: state.infection_rate_value })}</span>
+          <span>{t("Outbreaks {n}/8", { n: state.outbreaks })}</span>
+          <span>{t("Deck {n}", { n: state.player_cards_count })}</span>
+          <span>{t("Stations left {n}", { n: state.research_stations_left })}</span>
         </div>
         <div className="ap-stats">
           {DISEASES.map((c) => (
-            <span key={c} title={`${c}: ${state.cures[c]}`}>
+            <span key={c} title={`${tn(c)}: ${t(state.cures[c])}`}>
               <span className="ap-cube" data-disease={c} style={{ "--c": Colors[c] }} />
               {state.cubes_left[c]}{state.cures[c] === "cured" ? " ✓" : state.cures[c] === "eradicated" ? " ✗" : ""}
             </span>
@@ -333,38 +337,39 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
       {eventPrompt && (
         <div className="ap-section ap-event-prompt" role="status">
-          You can play {myEvents.map((c) => c.name).join(" or ")} now, on {current.name}'s turn: use Play in your hand.
+          {t("You can play {cards} now, on {name}'s turn: use Play in your hand.",
+             { cards: myEvents.map((c) => tn(c.name)).join(" " + t("or") + " "), name: current.name })}
         </div>
       )}
 
       {/* ── Undo + replay ── */}
       <div className="ap-section ap-undo-row">
         <button className="ap-btn" disabled={!canUndo} onClick={() => send("undo")}
-                title={canUndo ? `Undo: ${undo.label} (Ctrl+Z)`
-                  : undo ? "Only the player who did the last action can undo it"
-                  : "Nothing to undo - only actions since cards were last drawn"}>
-          ↶ Undo
+                title={canUndo ? `${t("Undo")}: ${tLog(undo.label)} (Ctrl+Z)`
+                  : undo ? t("Only the player who did the last action can undo it")
+                  : t("Nothing to undo - only actions since cards were last drawn")}>
+          {t("↶ Undo")}
         </button>
-        {canUndo && <span className="ap-undo-label">{undo.label}</span>}
+        {canUndo && <span className="ap-undo-label">{tLog(undo.label)}</span>}
         <button className="ap-btn ghost" onClick={() => navigate(`/replay/${lobbyId}`)}
-                title="Watch the game so far, step by step">▶ Replay</button>
+                title={t("Watch the game so far, step by step")}>{t("▶ Replay")}</button>
       </div>
 
       {/* ── Me ── */}
       <div className="ap-section">
         <div className="ap-turn">
           <span className="ap-role-dot" style={{ background: ROLE_COLORS[me.role] }} />
-          <b>{me.role}</b> in {me.city}
+          {t("{role} in {city}", { role: tn(me.role), city: tn(me.city) })}
         </div>
-        <div className="ap-muted">{ROLE_HELP[me.role]}</div>
+        <div className="ap-muted">{t(ROLE_HELP[me.role])}</div>
       </div>
 
       {renderRequest()}
 
       {mapMode.type !== "move" && (
         <div className="ap-section ap-dialog">
-          <b>Click a city on the map</b> for {mapMode.type === "airlift" ? "Airlift" : "Government Grant"}
-          <button className="ap-btn" onClick={() => setMapMode({ type: "move" })}>Cancel</button>
+          <b>{t("Click a city on the map")}</b> {t("for {card}", { card: tn(mapMode.type === "airlift" ? "Airlift" : "Government Grant") })}
+          <button className="ap-btn" onClick={() => setMapMode({ type: "move" })}>{t("Cancel")}</button>
         </div>
       )}
       {renderEventDialog()}
@@ -372,31 +377,31 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
       {/* ── Actions ── */}
       {canAct && (
         <div className="ap-section">
-          <div className="ap-title">Move — click a city</div>
+          <div className="ap-title">{t("Move — click a city")}</div>
           <div className="ap-legend">
-            <span><i className="ring free" /> free</span>
-            <span><i className="ring costly" /> costs a card</span>
+            <span><i className="ring free" /> {t("free")}</span>
+            <span><i className="ring costly" /> {t("costs a card")}</span>
           </div>
           {isDispatcher && (
             <select value={move.pawnId} onChange={(e) => setMove({ ...move, pawnId: e.target.value })}>
               {state.players.map((p) => (
-                <option key={p.id} value={p.id === me.id ? "" : p.id}>{p.id === me.id ? "Move myself" : `Move ${p.name} (${p.city})`}</option>
+                <option key={p.id} value={p.id === me.id ? "" : p.id}>{p.id === me.id ? t("Move myself") : t("Move {name} ({city})", { name: p.name, city: tn(p.city) })}</option>
               ))}
             </select>
           )}
           <select value={move.moveType} onChange={(e) => setMove({ ...move, moveType: e.target.value })}>
-            {moveTypes.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {moveTypes.map((mt) => <option key={mt.value} value={mt.value}>{t(mt.label)}</option>)}
           </select>
           {move.moveType === "operations_flight" && (
             <select value={move.card} onChange={(e) => setMove({ ...move, card: e.target.value })}>
-              <option value="">card to discard…</option>
-              {cityCards.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+              <option value="">{t("card to discard…")}</option>
+              {cityCards.map((c) => <option key={c.name} value={c.name}>{tn(c.name)}</option>)}
             </select>
           )}
 
-          <div className="ap-title">Treat disease</div>
+          <div className="ap-title">{t("Treat disease")}</div>
           <div className="ap-row wrap">
-            {cubesHere.length === 0 && <span className="ap-muted">No cubes here</span>}
+            {cubesHere.length === 0 && <span className="ap-muted">{t("No cubes here")}</span>}
             {cubesHere.map((color) => (
               <button key={color} className="ap-btn" onClick={() => send("treat_disease", { color })}>
                 <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> {myCity.disease[color]}
@@ -406,47 +411,47 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
           {!myCity.isResearchStation && (
             <>
-              <div className="ap-title">Research station</div>
+              <div className="ap-title">{t("Research station")}</div>
               {state.research_stations_left <= 0 && (
                 <select value={removeCity} onChange={(e) => setRemoveCity(e.target.value)}>
-                  <option value="">station to move…</option>
-                  {stations.map((s) => <option key={s} value={s}>{s}</option>)}
+                  <option value="">{t("station to move…")}</option>
+                  {stations.map((s) => <option key={s} value={s}>{tn(s)}</option>)}
                 </select>
               )}
               <button className="ap-btn" onClick={buildStation}>
-                Build in {me.city}{isOps ? "" : " (discard card)"}
+                {t(isOps ? "Build in {city}" : "Build in {city} (discard card)", { city: tn(me.city) })}
               </button>
             </>
           )}
 
           {othersHere.length > 0 && (
             <>
-              <div className="ap-title">Share knowledge</div>
+              <div className="ap-title">{t("Share knowledge")}</div>
               <select value={shareWith?.id} onChange={(e) => setShare({ ...share, playerId: e.target.value })}>
-                {othersHere.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.role})</option>)}
+                {othersHere.map((p) => <option key={p.id} value={p.id}>{p.name} ({tn(p.role)})</option>)}
               </select>
               <div className="ap-row">
                 <select value={share.direction} onChange={(e) => setShare({ ...share, direction: e.target.value })}>
-                  <option value="give">Give</option>
-                  <option value="take">Take</option>
+                  <option value="give">{t("Give")}</option>
+                  <option value="take">{t("Take")}</option>
                 </select>
                 <select value={share.card} onChange={(e) => setShare({ ...share, card: e.target.value })}>
-                  {shareable.length === 0 && <option value="">no card to share</option>}
-                  {shareable.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                  {shareable.length === 0 && <option value="">{t("no card to share")}</option>}
+                  {shareable.map((c) => <option key={c.name} value={c.name}>{tn(c.name)}</option>)}
                 </select>
               </div>
-              <button className="ap-btn" onClick={shareKnowledge} disabled={shareable.length === 0}>Share card</button>
+              <button className="ap-btn" onClick={shareKnowledge} disabled={shareable.length === 0}>{t("Share card")}</button>
             </>
           )}
 
           {myCity.isResearchStation && cureColors.length > 0 && (
             <>
-              <div className="ap-title">Discover a cure ({neededForCure} cards)</div>
-              <div className="ap-muted">Click cards in your hand to choose them, or let the server pick.</div>
+              <div className="ap-title">{t("Discover a cure ({n} cards)", { n: neededForCure })}</div>
+              <div className="ap-muted">{t("Click cards in your hand to choose them, or let the server pick.")}</div>
               <div className="ap-row wrap">
                 {cureColors.map((color) => (
                   <button key={color} className="ap-btn primary" onClick={() => discoverCure(color)}>
-                    <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> Cure {color}
+                    <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> {t("Cure {color}", { color: tn(color) })}
                   </button>
                 ))}
               </div>
@@ -455,69 +460,69 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
           {me.role === "Contingency Planner" && !me.stored_event && discardEvents.length > 0 && (
             <>
-              <div className="ap-title">Store an event</div>
+              <div className="ap-title">{t("Store an event")}</div>
               <div className="ap-row wrap">
                 {discardEvents.map((c) => (
-                  <button key={c.name} className="ap-btn" onClick={() => send("take_event", { card: c.name })}>{c.name}</button>
+                  <button key={c.name} className="ap-btn" onClick={() => send("take_event", { card: c.name })}>{tn(c.name)}</button>
                 ))}
               </div>
             </>
           )}
 
-          <button className="ap-btn ghost" onClick={() => send("pass_turn")}>End actions</button>
+          <button className="ap-btn ghost" onClick={() => send("pass_turn")}>{t("End actions")}</button>
         </div>
       )}
 
       {playing && myTurn && state.phase === "infect" && (
         <div className="ap-section">
           <button className="ap-btn primary big" onClick={() => send("infect_cities")}>
-            {state.one_quiet_night ? "End turn (quiet night)" : `Infect ${state.infection_rate_value} cities & end turn`}
+            {state.one_quiet_night ? t("End turn (quiet night)") : t("Infect {n} cities & end turn", { n: state.infection_rate_value })}
           </button>
-          <div className="ap-muted">Event cards can't be played until the next turn.</div>
+          <div className="ap-muted">{t("Event cards can't be played until the next turn.")}</div>
         </div>
       )}
 
       {playing && state.phase === "epidemic_pause" && (
         <div className="ap-section ap-dialog">
-          <div className="ap-warning">Two epidemics in a row!</div>
-          <div className="ap-muted">The first one is resolved. Anyone can play event cards now.</div>
+          <div className="ap-warning">{t("Two epidemics in a row!")}</div>
+          <div className="ap-muted">{t("The first one is resolved. Anyone can play event cards now.")}</div>
           {myTurn
-            ? <button className="ap-btn primary big" onClick={() => send("continue_drawing")}>Resolve the second epidemic</button>
-            : <div className="ap-muted">Waiting for {current.name} to continue…</div>}
+            ? <button className="ap-btn primary big" onClick={() => send("continue_drawing")}>{t("Resolve the second epidemic")}</button>
+            : <div className="ap-muted">{t("Waiting for {name} to continue…", { name: current.name })}</div>}
         </div>
       )}
 
       {/* ── Hand ── */}
       <div className="ap-section">
         <div className="ap-title">
-          Your hand ({me.hand.length}/{HAND_LIMIT})
-          <button className="ap-link" onClick={() => navigate(`/hands/${lobbyId}`)}>all hands →</button>
+          {t("Your hand ({n}/{max})", { n: me.hand.length, max: HAND_LIMIT })}
+          <button className="ap-link" onClick={() => navigate(`/hands/${lobbyId}`)}>{t("all hands →")}</button>
         </div>
         {readyColors.length > 0 && !myCity.isResearchStation && (
           <div className="ap-hint">
-            Enough cards to cure {readyColors.join(" and ")} — go to a research station
-            {stations.length ? ` (${stations.join(", ")})` : ""}.
+            {t("Enough cards to cure {colors} — go to a research station", { colors: readyColors.map(tn).join(" " + t("and") + " ") })}
+            {stations.length ? ` (${stations.map(tn).join(", ")})` : ""}.
           </div>
         )}
         {canAct && shareHints.length > 0 && (
-          <div className="ap-hint">{shareHints.join(". ")} — Share knowledge, above.</div>
+          <div className="ap-hint">{shareHints.join(". ")} — {t("Share knowledge, above.")}</div>
         )}
         {mustDiscard && <div className="ap-warning">
-          Over the hand limit: discard{eventsAllowed ? " or play an event" : ""}.
+          {t(eventsAllowed ? "Over the hand limit: discard or play an event." : "Over the hand limit: discard.")}
         </div>}
-        {me.hand.length === 0 && <span className="ap-muted">No cards</span>}
+        {me.hand.length === 0 && <span className="ap-muted">{t("No cards")}</span>}
         {groupHand(me.hand, state.cures, neededForCure).map((g) => (
           <div key={g.key} className="ap-hand-group">
             <div className={`ap-hand-head ${g.color && g.cure === "none" && g.have >= g.need ? "ready" : ""}`}>
               {g.color
                 ? <>
                     <span className="ap-cube" data-disease={g.color} style={{ "--c": Colors[g.color] }} />
-                    <span className="ap-grow">{g.color}</span>
-                    <span title={g.cure === "none" ? "Cards of this colour toward a cure" : ""}>
-                      {g.cure === "none" ? `${g.have}/${g.need}${g.have >= g.need ? " · cure ready" : ""}` : g.cure}
+                    <span className="ap-grow">{tn(g.color)}</span>
+                    <span title={g.cure === "none" ? t("Cards of this colour toward a cure") : ""}>
+                      {g.cure === "none" ? `${g.have}/${g.need}${g.have >= g.need ? " · " + t("cure ready") : ""}` : t(g.cure)}
                     </span>
                   </>
-                : <span className="ap-grow">Events</span>}
+                : <span className="ap-grow">{t("Events")}</span>}
             </div>
             {g.cards.map((card) => renderCard(card))}
           </div>
@@ -527,23 +532,23 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
       {/* ── Others ── */}
       <div className="ap-section">
-        <div className="ap-title">Team</div>
+        <div className="ap-title">{t("Team")}</div>
         {state.players.filter((p) => p.id !== me.id).map((p) => (
           <div key={p.id} className="ap-other">
             <span className="ap-role-dot" style={{ background: ROLE_COLORS[p.role] }} />
-            <span className="ap-grow"><b>{p.name}</b> {p.role} · {p.city}</span>
+            <span className="ap-grow"><b>{p.name}</b> {tn(p.role)} · {tn(p.city)}</span>
             {awayTag(p)}
-            <span className="ap-muted">{p.hand.length} cards</span>
+            <span className="ap-muted">{t("{n} cards", { n: p.hand.length })}</span>
             {Object.entries(cureProgress(p)).filter(([, [h, n]]) => h >= n).map(([color]) => (
-              <span key={color} className="ap-ready-badge" title={`${p.name} has enough ${color} cards for a cure`}>
-                <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> cure ready
+              <span key={color} className="ap-ready-badge" title={t("{name} has enough {color} cards for a cure", { name: p.name, color: tn(color) })}>
+                <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> {t("cure ready")}
               </span>
             ))}
             <div className="ap-other-hand">
               {p.hand.map((c) => (
-                <span key={c.name} className="ap-mini" style={{ borderColor: Colors[c.color] ?? "var(--event)" }}>{c.name}</span>
+                <span key={c.name} className="ap-mini" style={{ borderColor: Colors[c.color] ?? "var(--event)" }}>{tn(c.name)}</span>
               ))}
-              {p.stored_event && <span className="ap-mini">{p.stored_event.name} (stored)</span>}
+              {p.stored_event && <span className="ap-mini">{tn(p.stored_event.name)} {t("(stored)")}</span>}
             </div>
           </div>
         ))}
@@ -551,9 +556,9 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
       {/* ── Log ── */}
       <div className="ap-section">
-        <div className="ap-title">Log</div>
+        <div className="ap-title">{t("Log")}</div>
         <ul className="ap-log">
-          {state.log.slice(0, 25).map((line, i) => <li key={i}>{line}</li>)}
+          {state.log.slice(0, 25).map((line, i) => <li key={i}>{tLog(line)}</li>)}
         </ul>
       </div>
     </div>

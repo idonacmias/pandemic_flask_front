@@ -271,3 +271,6 @@
   border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
 }
 .settings-close:hover { border-color: var(--accent2); }
+
+.language-row { display: flex; gap: 10px; }
+.language-row .theme-option { flex: 1; text-align: center; }

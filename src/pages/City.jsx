@@ -1,6 +1,7 @@
 import DiseaseCube from "./DiseaseCube.jsx";
 import CityLabel from "./CityLabel.jsx";
 import { cityLayout } from "../lib/cityLayout.js";
+import { t, tn, getLanguage } from "../lib/i18n.js";
 import { Colors } from "./Colors.jsx";
 
 const WAY_NAMES = {
@@ -13,7 +14,8 @@ const WAY_NAMES = {
 };
 
 export function describeWays(ways) {
-  return ways.map((w) => `${WAY_NAMES[w.type] ?? w.type}${w.card ? ` (discard ${w.card})` : ""}`).join(" or ");
+  return ways.map((w) => t(WAY_NAMES[w.type] ?? w.type) + (w.card ? " " + t("(discard {card})", { card: tn(w.card) }) : ""))
+    .join(" " + t("or") + " ");
 }
 
 const CUBE_ORDER = ["Blue", "Yellow", "Black", "Red"];
@@ -21,13 +23,14 @@ const CUBE_ORDER = ["Blue", "Yellow", "Black", "Red"];
 // What a screen reader says for a city, e.g. "Paris, 2 blue cubes, research
 // station, Ann (Medic) here. Move here: direct flight (discard Paris)".
 export function describeCity({ name, disease, isResearchStation, pawns = [], reach }) {
-  const parts = [name];
+  const parts = [tn(name)];
   const cubes = CUBE_ORDER.filter((c) => (disease?.[c] ?? 0) > 0)
-    .map((c) => `${disease[c]} ${c.toLowerCase()} cube${disease[c] > 1 ? "s" : ""}`);
-  parts.push(cubes.length ? cubes.join(", ") : "no cubes");
-  if (isResearchStation) parts.push("research station");
-  if (pawns.length) parts.push(`${pawns.join(", ")} here`);
-  return parts.join(", ") + (reach ? `. Move here: ${describeWays(reach)}` : "");
+    .map((c) => t(disease[c] > 1 ? "{n} {color} cubes" : "1 {color} cube",
+                  { n: disease[c], color: getLanguage() === "en" ? c.toLowerCase() : tn(c) }));
+  parts.push(cubes.length ? cubes.join(", ") : t("no cubes"));
+  if (isResearchStation) parts.push(t("research station"));
+  if (pawns.length) parts.push(t("{names} here", { names: pawns.join(", ") }));
+  return parts.join(", ") + (reach ? ". " + t("Move here: {ways}", { ways: describeWays(reach) }) : "");
 }
 
 // How a city looks (filled dot, glowing ring, cell...) comes from the theme:
@@ -66,9 +69,9 @@ export default function City({ x, y, color, name, disease, pad, isResearchStatio
            aria-label={describeCity({ name, disease, isResearchStation, pawns, reach })}
            onKeyDown={keyDown}
            onFocus={onFocus}
-           title={reach ? `${name}: ${describeWays(reach)}` : name}
+           title={reach ? `${tn(name)}: ${describeWays(reach)}` : tn(name)}
            style={{ left: `${mx}%`, top: `${my}%`, "--c": Colors[color] }} />
-      {isResearchStation && <div className="station" aria-hidden="true" title="Research station" style={{ left: `${mx}%`, top: `${my}%` }} />}
+      {isResearchStation && <div className="station" aria-hidden="true" title={t("Research station")} style={{ left: `${mx}%`, top: `${my}%` }} />}
       {disease && <DiseaseCube cityX={mx} cityY={my} cityColor={color} disease={disease} side={layout.cubes} />}
       <CityLabel x={mx} y={my} name={name} reachable={!!reach} place={layout.label} />
     </div>

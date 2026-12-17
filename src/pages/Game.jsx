@@ -15,6 +15,7 @@ import TableSection from "./TableSection.jsx";
 import usePresence from "./usePresence.js";
 import { playSound, soundFor } from "../lib/sounds.js";
 import { useSettings } from "../context/SettingsContext";
+import { t, tLog } from "../lib/i18n.js";
 
 
 export default function Game() {
@@ -150,21 +151,21 @@ function GameBoard() {
     return (
       <div className="game-over">
         <div className={`game-over-box ${won ? "won" : "lost"}`}>
-          <h2>{won ? "Victory!" : "Defeat"}</h2>
-          <p>{state.result}</p>
+          <h2>{won ? t("Victory!") : t("Defeat")}</h2>
+          <p>{tLog(state.result)}</p>
           <p className="game-over-stats">
-            Turns: {state.turn_number} · Outbreaks: {state.outbreaks} · Cures: {
-              Object.values(state.cures).filter((c) => c !== "none").length}/4
+            {t("Turns: {turns} · Outbreaks: {outbreaks} · Cures: {cures}/4", { turns: state.turn_number, outbreaks: state.outbreaks,
+              cures: Object.values(state.cures).filter((c) => c !== "none").length })}
           </p>
-          {presence?.rematch && isPlayer && <p className="game-over-stats">A rematch room is open.</p>}
+          {presence?.rematch && isPlayer && <p className="game-over-stats">{t("A rematch room is open.")}</p>}
           <div className="game-over-actions">
             {isPlayer && (
               <button className="btn primary" onClick={() => socket.emit("rematch", { lobby_id: id })}>
-                {presence?.rematch ? "Join the rematch →" : "Play again"}
+                {presence?.rematch ? t("Join the rematch →") : t("Play again")}
               </button>
             )}
-            {isPlayer && <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>Watch the replay</button>}
-            <button className={`btn ${isPlayer ? "ghost" : "primary"}`} onClick={() => navigate("/lobbies")}>Back to lobbies</button>
+            {isPlayer && <button className="btn ghost" onClick={() => navigate(`/replay/${id}`)}>{t("Watch the replay")}</button>}
+            <button className={`btn ${isPlayer ? "ghost" : "primary"}`} onClick={() => navigate("/lobbies")}>{t("Back to lobbies")}</button>
           </div>
         </div>
       </div>
@@ -177,7 +178,7 @@ function GameBoard() {
         e.preventDefault();
         setPanelOpen(false);
         document.querySelector('.stage .city-node[tabindex="0"]')?.focus();
-      }}>Skip to the map</a>
+      }}>{t("Skip to the map")}</a>
       {state && <PanelToggle open={panelOpen} setOpen={setPanelOpen} alert={!!needsMe(state, actingId)} />}
       {state && (
         <ActionPanel
@@ -200,7 +201,7 @@ function GameBoard() {
       )}
       <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}
              onNewLines={(lines) => { const s = settings.soundEffects && soundFor(lines); if (s) playSound(s); }}>
-        {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{error}</div>}
+        {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{t(error)}</div>}
         {renderGameOver()}
       </Board>
       {user && <GameChat lobbyId={id} userId={user.id} />}

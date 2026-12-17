@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SocketProvider } from "./context/SocketContext";
 import { UserProvider } from "./context/UserContext";
-import { SettingsProvider } from "./context/SettingsContext";
+import { Fragment } from "react";
+import { SettingsProvider, useSettings } from "./context/SettingsContext";
 import Settings from "./pages/Settings";
 import ConnectionStatus from "./pages/ConnectionStatus";
 import Login from "./pages/Login";
@@ -14,6 +15,13 @@ import Join from "./pages/Join";
 import "./index2.css";
 import "./styles/themes.css";
 
+// Draw every page again when the language changes (their text comes from
+// lib/i18n.js t(), which reads the current language).
+function InLanguage({ children }) {
+  const { settings } = useSettings();
+  return <Fragment key={settings.language}>{children}</Fragment>;
+}
+
 export default function App() {
 
   return (
@@ -21,6 +29,7 @@ export default function App() {
       <SocketProvider>
         <UserProvider>
           <BrowserRouter>
+            <InLanguage>
             <Routes>
               <Route path="/" element={<Login />} />
               <Route path="/lobbies" element={<Lobbies />} />
@@ -32,8 +41,9 @@ export default function App() {
               <Route path="/shared/:token" element={<Replay />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
+            </InLanguage>
           </BrowserRouter>
-          <ConnectionStatus />
+          <InLanguage><ConnectionStatus /></InLanguage>
         </UserProvider>
       </SocketProvider>
       <Settings />

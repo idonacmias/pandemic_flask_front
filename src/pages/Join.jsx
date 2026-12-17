@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { loginPath } from "../lib/loginRedirect.js";
+import { t } from "../lib/i18n.js";
 
 // An invite link: /join/<room id>. Logs the visitor in first (the login page
 // sends them back here), then into the room - or to its game once it has
@@ -19,11 +20,11 @@ export default function Join() {
     fetch(`${SERVER_URL}/lobby/${id}`, { credentials: "include" })
       .then(async (r) => ({ ok: r.ok, data: await r.json() }))
       .then(({ ok, data }) => {
-        if (!ok) return setProblem(data.error ?? "This room no longer exists");
-        if (data.banned) return setProblem("The host removed you from this room.");
+        if (!ok) return setProblem(t(data.error ?? "This room no longer exists"));
+        if (data.banned) return setProblem(t("The host removed you from this room."));
         navigate(data.started ? `/game/${id}` : `/room/${id}`, { replace: true });
       })
-      .catch(() => setProblem("Could not reach the server"));
+      .catch(() => setProblem(t("Could not reach the server")));
   }, [user, id, navigate, location.pathname]);
 
   return (
@@ -31,7 +32,7 @@ export default function Join() {
       <div className="empty">
         {problem ? <>
           <p>{problem}</p>
-          <p><Link to="/lobbies">See the open rooms →</Link></p>
+          <p><Link to="/lobbies">{t("See the open rooms →")}</Link></p>
         </> : "Joining…"}
       </div>
     </div>

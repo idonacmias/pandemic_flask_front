@@ -1,3 +1,5 @@
+import { tn } from "../lib/i18n.js";
+
 // Styled by the theme: .city-label in styles/themes.css.
 // place: below (default) | above | left | right of the city (lib/cityLayout.js).
 const GAP = "var(--city-size) / 2";
@@ -15,7 +17,7 @@ export default function CityLabel({ x, y, name, reachable = false, place = "belo
   return (
     <div aria-hidden="true" className={`city-label${reachable ? " reachable" : ""}`} data-place={place}
          style={position(x, y, place)}>
-      {name}
+      {tn(name)}
     </div>
   );
 }

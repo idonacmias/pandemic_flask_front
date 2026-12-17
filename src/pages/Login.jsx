@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { safeNext } from "../lib/loginRedirect.js";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";
+import { t } from "../lib/i18n.js";
 
 export default function Login() {
   const { user, login } = useUser();
@@ -20,7 +21,7 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return setError("Please enter a name.");
+    if (!name.trim()) return setError(t("Please enter a name."));
     setError("");
     setLoading(true);
     try {
@@ -37,13 +38,13 @@ export default function Login() {
       <div className="card login-card">
         <div className="brand">
           <span className="brand-dot" />
-          <h1>Lobbies</h1>
+          <h1>{t("Lobbies")}</h1>
         </div>
-        <p className="subtitle">Enter your name to join the network.</p>
+        <p className="subtitle">{t("Enter your name to join the network.")}</p>
         <form onSubmit={handleSubmit}>
           <input
             className="input"
-            placeholder="Your name…"
+            placeholder={t("Your name…")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={32}

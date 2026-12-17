@@ -5,6 +5,7 @@ import InfectionDeck from "./InfectionDeck.jsx";
 import InfectionDiscardDeck from "./InfectionDiscardDeck.jsx";
 import PileViewer from "./PileViewer.jsx";
 import "../styles/Card.css";
+import { t } from "../lib/i18n.js";
 
 // All four decks in one row in the top-right corner of the map, the one area
 // no city reaches at any window size (the bottom-right holds Sydney).
@@ -34,17 +35,17 @@ export default function Decks({ game, revealDecks = false }) {
       </div>
 
       {open === "infection" && (
-        <PileViewer title="Infection discard pile" cards={infectionDiscard}
+        <PileViewer title={t("Infection discard pile")} cards={infectionDiscard}
                     removed={removed.filter((c) => c.type !== "event")} onClose={() => setOpen(null)} />
       )}
       {open === "infection-draw" && infectionDraw && (
-        <PileViewer title="Infection draw pile" cards={infectionDraw} onClose={() => setOpen(null)} />
+        <PileViewer title={t("Infection draw pile")} cards={infectionDraw} onClose={() => setOpen(null)} />
       )}
       {open === "player-draw" && playerDraw && (
-        <PileViewer title="Player draw pile" cards={playerDraw} onClose={() => setOpen(null)} />
+        <PileViewer title={t("Player draw pile")} cards={playerDraw} onClose={() => setOpen(null)} />
       )}
       {open === "player" && (
-        <PileViewer title="Player discard pile" cards={playerDiscard}
+        <PileViewer title={t("Player discard pile")} cards={playerDiscard}
                     removed={removed.filter((c) => c.type === "event")} onClose={() => setOpen(null)} />
       )}
     </>

@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { THEMES, useSettings } from "../context/SettingsContext";
+import { LANGUAGES, t } from "../lib/i18n.js";
 import { beep, askNotifyPermission } from "../lib/alerts.js";
 import { playSound } from "../lib/sounds.js";
 
 const notifyHelp = () =>
-  !("Notification" in window) ? "This browser has no notifications."
-  : Notification.permission === "denied" ? "Blocked for this site: allow notifications in the browser's site settings."
-  : "Only while this tab is in the background.";
+  !("Notification" in window) ? t("This browser has no notifications.")
+  : Notification.permission === "denied" ? t("Blocked for this site: allow notifications in the browser's site settings.")
+  : t("Only while this tab is in the background.");
 
 function GearIcon() {
   return (
@@ -31,7 +32,7 @@ export default function Settings() {
 
   return (
     <>
-      <button className="settings-fab" aria-label="Settings" title="Settings" onClick={() => setOpen(true)}>
+      <button className="settings-fab" aria-label={t("Settings")} title={t("Settings")} onClick={() => setOpen(true)}>
         <GearIcon />
       </button>
 
@@ -40,40 +41,52 @@ export default function Settings() {
           <div className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title"
                onClick={(e) => e.stopPropagation()}>
             <div className="settings-head">
-              <h2 id="settings-title">Settings</h2>
-              <button className="settings-close" aria-label="Close settings" onClick={() => setOpen(false)}>✕</button>
+              <h2 id="settings-title">{t("Settings")}</h2>
+              <button className="settings-close" aria-label={t("Close settings")} onClick={() => setOpen(false)}>✕</button>
             </div>
 
-            <div className="settings-section-title">Look</div>
+            <div>
+              <div className="settings-section-title">{t("Language")}</div>
+              <div className="language-row" role="group" aria-label={t("Language")}>
+                {LANGUAGES.map((l) => (
+                  <button key={l.id} lang={l.id} className={`theme-option ${settings.language === l.id ? "chosen" : ""}`}
+                          aria-pressed={settings.language === l.id} onClick={() => update({ language: l.id })}>
+                    <span className="theme-option-name">{l.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="settings-section-title">{t("Look")}</div>
             <div className="theme-grid">
-              {THEMES.map((t) => (
-                <button key={t.id}
-                        className={`theme-option ${settings.theme === t.id ? "chosen" : ""}`}
-                        aria-pressed={settings.theme === t.id}
-                        onClick={() => update({ theme: t.id })}>
+              {THEMES.map((theme) => (
+                <button key={theme.id}
+                        className={`theme-option ${settings.theme === theme.id ? "chosen" : ""}`}
+                        aria-pressed={settings.theme === theme.id}
+                        onClick={() => update({ theme: theme.id })}>
                   <span className="theme-swatches" aria-hidden="true">
-                    {t.swatches.map((c) => <span key={c} style={{ background: c }} />)}
+                    {theme.swatches.map((c) => <span key={c} style={{ background: c }} />)}
                   </span>
-                  <span className="theme-option-name">{t.name}</span>
-                  <span className="theme-option-desc">{t.desc}</span>
+                  <span className="theme-option-name">{t(theme.name)}</span>
+                  <span className="theme-option-desc">{t(theme.desc)}</span>
                 </button>
               ))}
             </div>
 
             <div>
-              <div className="settings-section-title">Options</div>
+              <div className="settings-section-title">{t("Options")}</div>
               <label className="toggle-row">
                 <span className="toggle-row-text">
-                  <b>Disease shapes</b>
-                  <span>Blue ■ Yellow ● Red ▲ Black ◆ — tells diseases apart without colour.</span>
+                  <b>{t("Disease shapes")}</b>
+                  <span>{t("Blue ■ Yellow ● Red ▲ Black ◆ — tells diseases apart without colour.")}</span>
                 </span>
                 <input type="checkbox" checked={settings.shapes}
                        onChange={(e) => update({ shapes: e.target.checked })} />
               </label>
               <label className="toggle-row">
                 <span className="toggle-row-text">
-                  <b>Reduce motion</b>
-                  <span>Turns off glows that pulse and other animations.</span>
+                  <b>{t("Reduce motion")}</b>
+                  <span>{t("Turns off glows that pulse and other animations.")}</span>
                 </span>
                 <input type="checkbox" checked={settings.reduceMotion}
                        onChange={(e) => update({ reduceMotion: e.target.checked })} />
@@ -81,11 +94,11 @@ export default function Settings() {
             </div>
 
             <div>
-              <div className="settings-section-title">Sounds</div>
+              <div className="settings-section-title">{t("Sounds")}</div>
               <label className="toggle-row">
                 <span className="toggle-row-text">
-                  <b>Game sound effects</b>
-                  <span>Moves, treating, infections, outbreaks, epidemics, cures, and the end of the game.</span>
+                  <b>{t("Game sound effects")}</b>
+                  <span>{t("Moves, treating, infections, outbreaks, epidemics, cures, and the end of the game.")}</span>
                 </span>
                 <input type="checkbox" checked={!!settings.soundEffects}
                        onChange={(e) => { update({ soundEffects: e.target.checked }); if (e.target.checked) playSound("cure"); }} />
@@ -93,18 +106,18 @@ export default function Settings() {
             </div>
 
             <div>
-              <div className="settings-section-title">When it's your turn</div>
+              <div className="settings-section-title">{t("When it's your turn")}</div>
               <label className="toggle-row">
                 <span className="toggle-row-text">
-                  <b>Play a sound</b>
-                  <span>Also when you must discard or the Dispatcher asks you. The tab title always shows it.</span>
+                  <b>{t("Play a sound")}</b>
+                  <span>{t("Also when you must discard or the Dispatcher asks you. The tab title always shows it.")}</span>
                 </span>
                 <input type="checkbox" checked={settings.turnSound}
                        onChange={(e) => { update({ turnSound: e.target.checked }); if (e.target.checked) beep(); }} />
               </label>
               <label className="toggle-row">
                 <span className="toggle-row-text">
-                  <b>Browser notification</b>
+                  <b>{t("Browser notification")}</b>
                   <span>{notifyHelp()}</span>
                 </span>
                 <input type="checkbox" checked={settings.turnNotify} disabled={!("Notification" in window)}

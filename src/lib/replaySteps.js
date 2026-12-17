@@ -1,4 +1,5 @@
 // Text for the replay page: what each step is called and which log lines it added.
+import { t, tLog } from "./i18n.js";
 
 export const EVENT_NAMES = {
   start_game: "Game set up",
@@ -20,10 +21,10 @@ export const EVENT_NAMES = {
 // One line for the list of steps: the step's first log line, which names the
 // player itself; otherwise "<player>: <event>".
 export function stepTitle(step, lines) {
-  const name = EVENT_NAMES[step.event] ?? step.event;
+  const name = t(EVENT_NAMES[step.event] ?? step.event);
   const first = lines[0];
   if (!first) return `${step.player}: ${name}`;
-  return first.includes(step.player) ? first : `${step.player}: ${first}`;
+  return first.includes(step.player) ? tLog(first) : `${step.player}: ${tLog(first)}`;
 }
 
 // The log lines a step added, oldest first (the log is newest first and capped).

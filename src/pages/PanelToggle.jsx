@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t } from "../lib/i18n.js";
 
 // On small screens (see "Small screens" in styles/Game.css) the side panel is
 // a drawer over the map: this button opens and closes it. Hidden on wide
@@ -17,9 +18,9 @@ export default function PanelToggle({ open, setOpen, label = "Actions", alert = 
       {open && <div className="panel-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
       <button type="button" className="panel-fab" aria-expanded={open} aria-controls="side-panel"
               onClick={() => setOpen(!open)}>
-        {open ? "✕ Map" : `☰ ${label}`}
+        {open ? t("✕ Map") : `☰ ${t(label)}`}
         {!open && alert && <span className="panel-fab-alert" />}
-        {!open && alert && <span className="sr-only"> (your turn to act)</span>}
+        {!open && alert && <span className="sr-only"> {t("(your turn to act)")}</span>}
       </button>
     </>
   );

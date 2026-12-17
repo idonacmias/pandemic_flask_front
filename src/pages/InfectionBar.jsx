@@ -1,4 +1,5 @@
 import "../styles/InfectionBar.css";
+import { t } from "../lib/i18n.js";
 
 const INFECTION_STEPS = [
   { step: 0, rate: 2 },
@@ -17,7 +18,8 @@ export default function InfectionBar({ level = 0 }) {
 
   return (
     <div className="infection-tracker" role="img"
-         aria-label={`Infection rate ${INFECTION_STEPS[infectionLevel]?.rate ?? "?"} (step ${infectionLevel + 1} of ${INFECTION_STEPS.length})`}>
+         aria-label={t("Infection rate {rate} (step {step} of {steps})",
+                       { rate: INFECTION_STEPS[infectionLevel]?.rate ?? "?", step: infectionLevel + 1, steps: INFECTION_STEPS.length })}>
       {INFECTION_STEPS.map(({ step, rate }) => {
         const isActive = infectionLevel === step;
         const isPassed = infectionLevel > step;

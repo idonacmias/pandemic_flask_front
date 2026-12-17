@@ -82,7 +82,8 @@ test("Hebrew: every log sentence of the server is translated", () => {
 test("Hebrew: placeholders are kept in every translation", () => {
   for (const [en, he] of Object.entries(HE)) {
     const want = (en.match(/\{\w+\}/g) ?? []).sort();
-    expect([en, (he.match(/\{\w+\}/g) ?? []).sort()]).toEqual([en, want]);
+    const got = (he.match(/\{\w+(?::\w+)?\}/g) ?? []).map((p) => p.replace(/:\w+/, "")).sort();   // {color:fp} is {color}
+    expect([en, got]).toEqual([en, want]);
   }
 });
 
@@ -90,11 +91,23 @@ test("Hebrew: the server's error messages", () => {
   setLanguage("he");
   expect(tError("no actions left")).toBe("לא נשארו פעולות");
   expect(tError("it is Bob's turn")).toBe("זה התור של Bob");
-  expect(tError("you need 5 Blue cards, you have 3")).toBe("צריך 5 קלפי כחול, יש לך 3");
+  expect(tError("you need 5 Blue cards, you have 3")).toBe("צריך 5 קלפים כחולים, יש לך 3");
   expect(tError("can't move Paris -> Tokyo: Tokyo is not adjacent to Paris; no Tokyo card in hand for a direct flight"))
     .toBe("אי אפשר לעבור מפריז לטוקיו: טוקיו לא שכנה לפריז; אין ביד את הקלף טוקיו לטיסה ישירה");
   expect(tError("Not everyone is ready: Bob, Cid")).toBe("לא כולם מוכנים: Bob, Cid");
   expect(tError("something new")).toBe("something new");
   setLanguage("en");
   expect(tError("no actions left")).toBe("no actions left");
+});
+
+test("Hebrew: colours agree with cubes and cards", () => {
+  setLanguage("he");
+  expect(t("{n} {color} cubes", { n: 3, color: tn("Yellow") })).toBe("3 קוביות צהובות");
+  expect(t("1 {color} cube", { color: "Red" })).toBe("קובייה אדומה אחת");
+  expect(tLog("Ann treats 2 Blue cube(s) in Paris")).toBe("Ann מטפל/ת ב-2 קוביות כחולות בפריז");
+  expect(tError("no Black cubes in Paris")).toBe("אין קוביות שחורות בפריז");
+  expect(t("Discover a cure for {color} here: you hold {n} {color} cards.", { color: tn("Blue"), n: 5 }))
+    .toBe("גלו כאן תרופה לכחול: יש לך 5 קלפים כחולים.");
+  setLanguage("en");
+  expect(t("{n} {color} cubes", { n: 3, color: "Yellow" })).toBe("3 Yellow cubes");
 });

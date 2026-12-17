@@ -9,7 +9,7 @@
 //
 // Components that show text call useT() (context/SettingsContext), so they
 // redraw when the language changes; t / tn / tLog read the current language.
-import { HE, HE_NAMES, HE_LOG, HE_ERRORS, HE_ERROR_TEXT } from "./i18n_he.js";
+import { HE, HE_NAMES, HE_LOG, HE_ERRORS, HE_ERROR_TEXT, HE_COLOR_FORMS } from "./i18n_he.js";
 
 export const LANGUAGES = [
   { id: "en", name: "English", dir: "ltr" },
@@ -25,7 +25,16 @@ export const getLanguage = () => current;
 export const textDir = () => LANGUAGES.find((l) => l.id === current).dir;
 
 const fill = (text, vars) =>
-  vars ? text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)) : text;
+  vars ? text.replace(/\{(\w+)(?::(\w+))?\}/g, (m, key, form) =>
+    (key in vars ? String(form ? colorForm(vars[key], form) : vars[key]) : m)) : text;
+
+// A colour as an adjective, in Hebrew: {color:fs} one feminine thing (a cube),
+// {color:fp} feminine things (cubes), {color:mp} masculine things (cards).
+// The colour may come in English or already translated; other values stay.
+export function colorForm(value, form) {
+  const forms = HE_COLOR_FORMS[value] ?? HE_COLOR_FORMS[HE_NAMES[value]];
+  return forms?.[form] ?? value;
+}
 
 export function t(text, vars) {
   return fill(current === "he" ? HE[text] ?? text : text, vars);

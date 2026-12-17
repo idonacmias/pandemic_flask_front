@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import Tutorial from "./Tutorial.jsx";
 
 const me = { id: "a", name: "Ann", role: "Medic", city: "Atlanta", hand: [] };
@@ -10,7 +10,7 @@ const state = {
 };
 const ctx = { state, me, current: me, myTurn: true, moves: {} };
 const show = () => render(
-  <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <MemoryRouter>
     <div className="ap-role-help">Medic help</div>
     <Tutorial lobbyId="g1" ctx={ctx} />
   </MemoryRouter>);

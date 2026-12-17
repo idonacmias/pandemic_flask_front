@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useUser } from "../context/UserContext";
 import { ROLE_HELP } from "../lib/roles.js";
 import { t, tn } from "../lib/i18n.js";

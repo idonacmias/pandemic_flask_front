@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import { StageProvider } from "../context/StageContext.jsx";
 import { SERVER_URL } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";

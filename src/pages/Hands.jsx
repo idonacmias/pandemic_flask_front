@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { loginPath } from "../lib/loginRedirect.js";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router";
 import { useSocket } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";

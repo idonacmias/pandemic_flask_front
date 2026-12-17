@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { loginPath } from "../lib/loginRedirect.js";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router";
 import { StageProvider } from "../context/StageContext.jsx";
 import { useSocket, SERVER_URL } from "../context/SocketContext.jsx";
 import GameSummary from "./GameSummary.jsx";

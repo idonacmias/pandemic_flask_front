@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { loadSeen, nextTip, saveSeen } from "../lib/tutorial.js";
 import { t, tn } from "../lib/i18n.js";
 import "../styles/Tutorial.css";

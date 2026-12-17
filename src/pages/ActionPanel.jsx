@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Colors } from "./Colors.jsx";
 import { groupHand } from "../lib/hand.js";
 import { ROLE_HELP } from "../lib/roles.js";

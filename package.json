@@ -6,7 +6,7 @@
     "@fontsource/rubik": "^5.3.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.22.0",
+    "react-router": "^7.18.8",
     "socket.io-client": "^4.7.4",
     "uuid": "^14.0.2"
   },

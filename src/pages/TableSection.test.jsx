@@ -1,5 +1,5 @@
 import { render, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import TableSection from "./TableSection.jsx";
 import ActionPanel from "./ActionPanel.jsx";
 import fixtures from "../lib/__fixtures__/patches.json";
@@ -44,7 +44,7 @@ test("an event card holder is told they can play it on someone else's turn", () 
   const other = state.players.find((p) => p.id !== state.players[state.current_player].id);
   other.hand.push({ name: "Airlift", type: "event", color: null, description: "" });
   const panel = (userId) => render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <ActionPanel state={state} userId={userId} lobbyId="L" send={() => {}} mapMode={{ type: "move" }}
                    setMapMode={() => {}} move={{ moveType: "", pawnId: "", card: "" }} setMove={() => {}}
                    undo={null} forecastCards={null} clearForecast={() => {}} />

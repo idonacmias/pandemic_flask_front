@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { loginPath } from "../lib/loginRedirect.js";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router";
 import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Lobbies.css";

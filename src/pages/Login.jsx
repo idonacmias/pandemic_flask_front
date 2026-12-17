@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { safeNext } from "../lib/loginRedirect.js";
 import { useUser } from "../context/UserContext";
 import "../styles/Login.css";

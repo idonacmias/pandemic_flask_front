@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { loginPath } from "../lib/loginRedirect.js";

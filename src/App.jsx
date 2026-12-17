@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { SocketProvider } from "./context/SocketContext";
 import { UserProvider } from "./context/UserContext";
 import { Fragment } from "react";

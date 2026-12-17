@@ -6,7 +6,7 @@ const UserContext = createContext(null);
 // Who is logged in comes from the server's session cookie (GET /me), so a
 // returning player is restored automatically - with the list of their games.
 export function UserProvider({ children }) {
-  const [user, setUser] = useState(null);     // { id, name, games: [...] }
+  const [user, setUser] = useState(null);     // { id, name, account, games: [...] }
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(() =>
@@ -18,19 +18,30 @@ export function UserProvider({ children }) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const login = async (name) => {
-    const r = await fetch(`${SERVER_URL}/login`, {
+  // POST to the server; throws the server's message on an error.
+  const post = async (path, body) => {
+    const r = await fetch(`${SERVER_URL}${path}`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify(body),
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error ?? "Login failed");
-    reconnectSocket();            // new handshake with the new cookie
+    return data;
+  };
+
+  // A new login: the socket reconnects (its handshake carries the cookie).
+  const loggedIn = async (data) => {
+    reconnectSocket();
     await refresh();
     return data;
   };
+
+  const login = async (name) => loggedIn(await post("/login", { name }));                 // as a guest
+  const loginAccount = async (name, password) => loggedIn(await post("/login", { name, password }));
+  const register = async (name, password) => loggedIn(await post("/register", { name, password }));
+  const changePassword = (old, next) => post("/account/password", { old, new: next });
 
   const logout = async () => {
     await fetch(`${SERVER_URL}/logout`, { method: "POST", credentials: "include" }).catch(() => {});
@@ -42,7 +53,7 @@ export function UserProvider({ children }) {
   if (loading) return <div className="page"><div className="empty">Loading…</div></div>;
 
   return (
-    <UserContext.Provider value={{ user, setUser, refresh, login, logout }}>
+    <UserContext.Provider value={{ user, setUser, refresh, login, loginAccount, register, changePassword, logout }}>
       {children}
     </UserContext.Provider>
   );

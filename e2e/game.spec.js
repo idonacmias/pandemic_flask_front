@@ -239,3 +239,47 @@ test("chat: names in the pawn's colour (spectators their own), even with the sam
   expect(annColors).toEqual(colors);
   await dan.locator(".chat-panel").screenshot({ path: "test-results/chat-colours.png" });
 });
+
+test("accounts: a guest keeps their games as an account, logs in on another device; names are protected", async ({ browser }) => {
+  const rina = await player(browser, "Rina");                  // a guest who plays a game
+  const bob = await player(browser, "Bob");
+  const id = await createRoom(rina, "Before the account");
+  await startGame(rina, [bob], id);
+
+  // she makes her guest profile an account, on her profile page
+  await rina.goto("/profile");
+  await expect(rina.getByText("You are playing as a guest.", { exact: false })).toBeVisible();
+  await rina.getByLabel("Password", { exact: true }).fill("rina-secret");
+  await rina.getByLabel("Password again").fill("rina-secret");
+  await rina.getByRole("button", { name: "Create account" }).click();
+  await expect(rina.getByText("Your account is ready", { exact: false })).toBeVisible();
+  await expect(rina.getByRole("button", { name: "Change password" })).toBeVisible();
+  await expect(rina.getByText("1 game in progress", { exact: false })).toBeVisible();   // her game is still hers
+
+  // another device: wrong password, then the right one; the same profile and game
+  const laptop = await (await browser.newContext()).newPage();
+  await laptop.goto("/");
+  await laptop.getByLabel("Name").fill("rina");
+  await laptop.getByLabel("Password").fill("not-it-at-all");
+  await laptop.getByRole("button", { name: "Log in →" }).click();
+  await expect(laptop.getByRole("alert")).toHaveText("Wrong name or password");
+  await laptop.getByLabel("Password").fill("rina-secret");
+  await laptop.getByRole("button", { name: "Log in →" }).click();
+  await expect(laptop).toHaveURL(/\/lobbies$/);
+  await expect(laptop.locator(".guest-tag")).toHaveCount(0);
+  await laptop.goto(`/game/${id}`);
+  await expect(laptop.locator(".ap-hand")).toBeVisible();          // her seat and hand, not watching
+  await expect(laptop.getByText("· you are watching")).toHaveCount(0);
+  await laptop.goto("/profile");
+  await expect(laptop.getByText("1 game in progress", { exact: false })).toBeVisible();
+
+  // a guest can't take her name
+  const copycat = await (await browser.newContext()).newPage();
+  await copycat.goto("/");
+  await copycat.getByRole("tab", { name: "Play as guest" }).click();
+  await copycat.getByPlaceholder("Your name…").fill("RINA");
+  await copycat.getByRole("button", { name: "Enter →" }).click();
+  await expect(copycat.getByRole("alert")).toHaveText("That name belongs to an account: log in, or choose another name");
+  await bob.goto("/lobbies");
+  await expect(bob.locator(".guest-tag")).toBeVisible();                   // Bob is still a guest
+});

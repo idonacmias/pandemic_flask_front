@@ -95,6 +95,7 @@ export default function Lobbies() {
         <div className="user-pill">
           <span className="dot online" />
           {user?.name}
+          {user && !user.account && <Link className="guest-tag" to="/profile" title={t("Create an account to keep this name")}>{t("guest")}</Link>}
           <Link className="btn ghost" to="/profile">{t("Profile")}</Link>
           <Link className="btn ghost" to="/highscores">{t("High scores")}</Link>
           <Link className="btn ghost" to="/how-to-play">{t("How to play")}</Link>

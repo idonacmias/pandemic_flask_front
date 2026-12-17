@@ -12,3 +12,12 @@
 }
 .subtitle { color: var(--muted); font-size: 14px; margin-top: -12px; }
 .login-card form { display: flex; flex-direction: column; gap: 12px; }
+
+/* Log in | Create account | Play as guest */
+.login-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; }
+.login-tabs button {
+  flex: 1; padding: 8px 6px; border: none; border-radius: 7px; cursor: pointer;
+  background: none; color: var(--muted); font: inherit; font-size: 13px;
+}
+.login-tabs button.active { background: var(--bg3); color: var(--text); font-weight: 600; }
+.login-tabs button:focus-visible { outline: 2px solid var(--accent); }

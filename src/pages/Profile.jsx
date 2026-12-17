@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useServerJson } from "../lib/useServerJson.js";
 import { useUser } from "../context/UserContext";
@@ -10,6 +11,67 @@ const TOTALS = [
   ["cubes_removed", "Cubes removed"], ["cures", "Cures discovered"], ["cards_shared", "Cards shared"],
   ["stations_built", "Stations built"], ["events_played", "Events played"], ["actions", "Actions"],
 ];
+
+// Your account: a guest turns their profile into an account (same name or
+// another, games kept); an account changes its password.
+function Account({ me }) {
+  const { register, changePassword } = useUser();
+  const [name, setName] = useState(me.name);
+  const [old, setOld] = useState("");
+  const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [note, setNote] = useState({ text: "", error: false });
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < 8) return setNote({ text: t("Password: at least {n} characters", { n: 8 }), error: true });
+    if (password !== repeat) return setNote({ text: t("The passwords are not the same."), error: true });
+    setBusy(true);
+    try {
+      if (me.account) {
+        await changePassword(old, password);
+        setNote({ text: t("Password changed."), error: false });
+      } else {
+        await register(name.trim(), password);
+        setNote({ text: t("Your account is ready: log in with it on any device."), error: false });
+      }
+      setOld(""); setPassword(""); setRepeat("");
+    } catch (err) {
+      setNote({ text: tError(err.message), error: true });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <section className="scores-account">
+      <h2>{t("Account")}</h2>
+      <p className="scores-muted">
+        {me.account ? t("Your name is yours alone: log in with your password on any device.")
+          : t("You are playing as a guest. Create an account to keep this name and play from any device: your games and statistics stay.")}
+      </p>
+      <form onSubmit={submit}>
+        {!me.account && (
+          <input className="input" aria-label={t("Name")} value={name} maxLength={32} autoComplete="username"
+                 onChange={(e) => setName(e.target.value)} />
+        )}
+        {me.account && (
+          <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Current password")}
+                 value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" />
+        )}
+        <input className="input" type="password" placeholder={t(me.account ? "New password…" : "Password…")}
+               aria-label={t(me.account ? "New password" : "Password")} value={password}
+               onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={200} />
+        <input className="input" type="password" placeholder={t("Password again…")} aria-label={t("Password again")}
+               value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" maxLength={200} />
+        <button className="btn primary" type="submit" disabled={busy}>
+          {t(me.account ? "Change password" : "Create account")}
+        </button>
+        {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
+      </form>
+    </section>
+  );
+}
 
 // A player's record (the server's /player/<id>): /profile is your own.
 export default function Profile() {
@@ -28,7 +90,7 @@ export default function Profile() {
           <>
             <h1>{mine ? t("Your profile") : p.name}</h1>
             <p className="scores-muted">
-              {mine && <>{p.name} · </>}{t("playing since {date}", { date: formatDate(p.since) })}
+              {mine && <>{p.name} · </>}{!(mine ? user.account : p.account) && <>{t("guest")} · </>}{t("playing since {date}", { date: formatDate(p.since) })}
               {p.playing > 0 && <> · {t(p.playing === 1 ? "1 game in progress" : "{n} games in progress", { n: p.playing })}</>}
             </p>
 
@@ -68,6 +130,8 @@ export default function Profile() {
                 </section>
               </div>
             )}
+
+            {mine && <Account me={{ ...p, account: user.account }} />}
 
             <h2>{t("Latest games")}</h2>
             {p.games.length === 0 && <p className="scores-muted">{t("No finished games yet.")}</p>}

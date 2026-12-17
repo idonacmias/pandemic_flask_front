@@ -1,11 +1,12 @@
 import { expect } from "@playwright/test";
 import { execFileSync } from "child_process";
 
-// A player in their own browser (own cookies), logged in, on the lobbies page.
+// A player in their own browser (own cookies), logged in as a guest, on the lobbies page.
 export async function player(browser, name) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto("/");
+  await page.getByRole("tab", { name: "Play as guest" }).click();
   await page.getByPlaceholder("Your name…").fill(name);
   await page.getByRole("button", { name: "Enter →" }).click();
   await expect(page).toHaveURL(/\/lobbies$/);

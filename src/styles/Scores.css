@@ -34,3 +34,8 @@
   .scores-table { display: block; overflow-x: auto; white-space: nowrap; }
   .scores-two { grid-template-columns: 1fr; }
 }
+
+/* your account (pages/Profile.jsx) */
+.scores-account form { display: grid; gap: 8px; max-width: 360px; }
+.scores-ok { color: var(--accent); margin: 0; }
+.scores-account .err { margin: 0; }

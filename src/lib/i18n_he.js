@@ -4,7 +4,7 @@
 export const HE_NAMES = {
   // cities
   "Algiers": "אלג'יר", "Atlanta": "אטלנטה", "Baghdad": "בגדד", "Bangkok": "בנגקוק",
-  "Beijing": "בייג'ינג", "Bogota": "בוגוטה", "Buenos Aires": "בואנוס איירס", "Cairo": "קהיר",
+  "Beijing": "בייג'ינג", "Bogota": "בוגוטה", "Buenos Aires": "בואנוס איירס", "Cairo": "קהיר", "Tel Aviv": "תל אביב",
   "Chennai": "צ'נאי", "Chicago": "שיקגו", "Delhi": "דלהי", "Essen": "אסן",
   "Ho Chi Minh City": "הו צ'י מין סיטי", "Hong Kong": "הונג קונג", "Istanbul": "איסטנבול",
   "Jakarta": "ג'קרטה", "Johannesburg": "יוהנסבורג", "Karachi": "קראצ'י", "Khartoum": "חרטום",

@@ -22,6 +22,7 @@ export const CITY_LAYOUT = {
   "Paris": { label: "below", cubes: "left" },
   "Riyadh": { label: "below", cubes: "above" },
   "San Francisco": { label: "left", cubes: "right" },
+  "Tel Aviv": { label: "below", cubes: "left" },
   "Sao Paolo": { label: "above", cubes: "right" },
   "Taipei": { label: "above", cubes: "right" },
   "st. Petersburg": { label: "above", cubes: "right" },
@@ -40,7 +41,8 @@ export const PAWN_SIDES = {
   "Beijing": ["left", "top", "bottom", "right"],
   "Bogota": ["left", "top", "right", "bottom"],
   "Buenos Aires": ["top", "left", "right", "bottom"],
-  "Cairo": ["top", "left", "right", "bottom"],
+  "Cairo": ["top", "left", "right", "bottom"],          // old games still have Cairo
+  "Tel Aviv": ["right", "left", "bottom", "top"],
   "Chennai": ["left", "right", "top", "bottom"],
   "Chicago": ["bottom", "left", "right", "top"],
   "Delhi": ["top", "left", "right", "bottom"],

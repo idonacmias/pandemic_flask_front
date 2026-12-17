@@ -101,6 +101,9 @@ export const HE_LOG = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  "Joining…": "מצטרף/ת…",
+  "Connecting…": "מתחבר…",
+  "Enter →": "כניסה ←",
   "Victory!": "ניצחון!",
   "Defeat": "הפסד",
   "Turns: {turns} · Outbreaks: {outbreaks} · Cures: {cures}/4": "תורות: {turns} · התפרצויות: {outbreaks} · תרופות: {cures}/4",

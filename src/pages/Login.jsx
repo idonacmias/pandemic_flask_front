@@ -52,7 +52,7 @@ export default function Login() {
           />
           {error && <p className="err">{error}</p>}
           <button className="btn primary" type="submit" disabled={loading}>
-            {loading ? "Connecting…" : "Enter →"}
+            {loading ? t("Connecting…") : t("Enter →")}
           </button>
         </form>
       </div>

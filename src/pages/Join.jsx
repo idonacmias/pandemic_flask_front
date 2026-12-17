@@ -33,7 +33,7 @@ export default function Join() {
         {problem ? <>
           <p>{problem}</p>
           <p><Link to="/lobbies">{t("See the open rooms →")}</Link></p>
-        </> : "Joining…"}
+        </> : t("Joining…")}
       </div>
     </div>
   );

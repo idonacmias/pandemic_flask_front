@@ -15,6 +15,7 @@ import Replay from "./pages/Replay";
 import Join from "./pages/Join";
 import "./index2.css";
 import "./styles/themes.css";
+import "./styles/hebrewFont.css";
 
 // Draw every page again when the language changes (their text comes from
 // lib/i18n.js t(), which reads the current language).

@@ -20,7 +20,7 @@
   --accent: #00e5a0; --accent2: #0099ff; --on-accent: #000000;
   --danger: #ff4757; --warning: #ffa502; --event: #c9a227;
   --radius: 10px; --panel-bg: rgba(13, 15, 17, .92);
-  --sans: 'DM Sans', sans-serif; --mono: 'Space Mono', monospace; --display: 'Space Mono', monospace;
+  --sans: 'Hebrew UI', 'DM Sans', sans-serif; --mono: 'Hebrew UI', 'Space Mono', monospace; --display: 'Hebrew UI', 'Space Mono', monospace;
 
   --map-bg: #FFFFFF;
   --route-color: #FFC0CB; --route-width: 5px; --city-size: 50px;
@@ -39,7 +39,7 @@
   --accent: #4DA3FF; --accent2: #4DA3FF; --on-accent: #06101F;
   --danger: #FF5A5F; --warning: #FFC94D; --event: #FFC94D;
   --radius: 6px; --panel-bg: rgba(11, 18, 32, .94);
-  --sans: 'JetBrains Mono', monospace; --mono: 'JetBrains Mono', monospace; --display: 'Space Grotesk', sans-serif;
+  --sans: 'Hebrew UI', 'JetBrains Mono', monospace; --mono: 'Hebrew UI', 'JetBrains Mono', monospace; --display: 'Hebrew UI', 'Space Grotesk', sans-serif;
 
   --map-bg:
     linear-gradient(rgba(77, 163, 255, .06) 1px, transparent 1px) 0 0 / 48px 48px,
@@ -47,7 +47,7 @@
     #0B1220;
   --route-color: #3B5A8F; --route-width: 1px; --city-size: 28px;
   --station: #E6EDF7; --station-border: #0B1220;
-  --label-bg: transparent; --label-color: #93A3BF; --label-font: 'JetBrains Mono', monospace;
+  --label-bg: transparent; --label-color: #93A3BF; --label-font: 'Hebrew UI', 'JetBrains Mono', monospace;
   --label-size: 10px; --label-weight: 600; --label-case: uppercase; --label-spacing: .12em; --label-style: normal;
 
   --d-blue: #4DA3FF; --d-yellow: #FFC94D; --d-red: #FF5A5F; --d-black: #D9DEE7;
@@ -61,7 +61,7 @@
   --accent: #A63A2B; --accent2: #2F5D8A; --on-accent: #FFF8EE;
   --danger: #A63A2B; --warning: #8A5A00; --event: #B07A12;
   --radius: 3px; --panel-bg: rgba(250, 244, 232, .96);
-  --sans: 'IBM Plex Mono', monospace; --mono: 'IBM Plex Mono', monospace; --display: 'Fraunces', serif;
+  --sans: 'Hebrew UI', 'IBM Plex Mono', monospace; --mono: 'Hebrew UI', 'IBM Plex Mono', monospace; --display: 'Hebrew UI', 'Fraunces', serif;
 
   --map-bg:
     linear-gradient(rgba(140, 123, 99, .14) 1px, transparent 1px) 0 0 / 120px 120px,
@@ -69,7 +69,7 @@
     #F1E8D8;
   --route-color: #8C7B63; --route-width: 2px; --city-size: 22px;
   --station: #2B2620; --station-border: #FAF4E8;
-  --label-bg: transparent; --label-color: #2B2620; --label-font: 'Fraunces', serif;
+  --label-bg: transparent; --label-color: #2B2620; --label-font: 'Hebrew UI', 'Fraunces', serif;
   --label-size: 15px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: italic;
 
   --d-blue: #2F5D8A; --d-yellow: #B07A12; --d-red: #A63A2B; --d-black: #2B2620;
@@ -83,12 +83,12 @@
   --accent: #111827; --accent2: #2563EB; --on-accent: #FFFFFF;
   --danger: #DC2626; --warning: #A16207; --event: #A16207;
   --radius: 10px; --panel-bg: rgba(255, 255, 255, .96);
-  --sans: 'Inter', sans-serif; --mono: 'IBM Plex Mono', monospace; --display: 'Inter', sans-serif;
+  --sans: 'Hebrew UI', 'Inter', sans-serif; --mono: 'Hebrew UI', 'IBM Plex Mono', monospace; --display: 'Hebrew UI', 'Inter', sans-serif;
 
   --map-bg: #F5F6F8;
   --route-color: #CDD3DB; --route-width: 2px; --city-size: 24px;
   --station: #111827; --station-border: #FFFFFF;
-  --label-bg: rgba(255, 255, 255, .85); --label-color: #111827; --label-font: 'Inter', sans-serif;
+  --label-bg: rgba(255, 255, 255, .85); --label-color: #111827; --label-font: 'Hebrew UI', 'Inter', sans-serif;
   --label-size: 12px; --label-weight: 500; --label-case: none; --label-spacing: 0; --label-style: normal;
 
   --d-blue: #2563EB; --d-yellow: #CA8A04; --d-red: #DC2626; --d-black: #111827;
@@ -102,12 +102,12 @@
   --accent: #E4FF5A; --accent2: #3FD1FF; --on-accent: #05181C;
   --danger: #FF5C93; --warning: #E4FF5A; --event: #E4FF5A;
   --radius: 18px; --panel-bg: rgba(5, 24, 28, .94);
-  --sans: 'Sora', sans-serif; --mono: 'Space Mono', monospace; --display: 'Sora', sans-serif;
+  --sans: 'Hebrew UI', 'Sora', sans-serif; --mono: 'Hebrew UI', 'Space Mono', monospace; --display: 'Hebrew UI', 'Sora', sans-serif;
 
   --map-bg: radial-gradient(ellipse 70% 65% at 50% 48%, #0B272C 0%, #071E22 60%, #05181C 100%);
   --route-color: #134950; --route-width: 5px; --city-size: 30px;
   --station: #E4FF5A; --station-border: #05181C;
-  --label-bg: transparent; --label-color: #8DB8B1; --label-font: 'Space Mono', monospace;
+  --label-bg: transparent; --label-color: #8DB8B1; --label-font: 'Hebrew UI', 'Space Mono', monospace;
   --label-size: 11px; --label-weight: 400; --label-case: none; --label-spacing: 0; --label-style: normal;
 
   --d-blue: #3FD1FF; --d-yellow: #E4FF5A; --d-red: #FF5C93; --d-black: #B79CFF;

@@ -12,8 +12,8 @@
   --muted: #6b7785;
   --danger: #ff4757;
   --radius: 10px;
-  --mono: 'Space Mono', monospace;
-  --sans: 'DM Sans', sans-serif;
+  --mono: 'Hebrew UI', 'Space Mono', monospace;
+  --sans: 'Hebrew UI', 'DM Sans', sans-serif;
 }
 
 /* ── Reset ────────────────────────────────────────────────────────────────── */

@@ -1,0 +1,27 @@
+/* Hebrew letters: the themes' fonts have none (the browser fell back to an
+   unreadable system font). 'Hebrew UI' covers only the Hebrew block, so it
+   goes first in every font list in themes.css: Hebrew text gets Rubik, Latin
+   letters and numbers keep the theme's font, and an English page never even
+   downloads it. (Rubik, SIL Open Font License, from @fontsource/rubik.) */
+@font-face {
+  font-family: 'Hebrew UI'; font-style: normal; font-display: swap; font-weight: 300 400;
+  src: url("@fontsource/rubik/files/rubik-hebrew-400-normal.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+  size-adjust: 112%;     /* Hebrew letters next to the Latin fonts: a touch larger */
+}
+@font-face {
+  font-family: 'Hebrew UI'; font-style: normal; font-display: swap; font-weight: 500 600;
+  src: url("@fontsource/rubik/files/rubik-hebrew-500-normal.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+  size-adjust: 112%;     /* Hebrew letters next to the Latin fonts: a touch larger */
+}
+@font-face {
+  font-family: 'Hebrew UI'; font-style: normal; font-display: swap; font-weight: 700 900;
+  src: url("@fontsource/rubik/files/rubik-hebrew-700-normal.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+  size-adjust: 112%;     /* Hebrew letters next to the Latin fonts: a touch larger */
+}
+
+/* Letter spacing and capitals are for Latin labels: Hebrew reads worse with them. */
+:root[lang="he"] { --label-spacing: 0; }
+:root[lang="he"] body * { letter-spacing: normal !important; }

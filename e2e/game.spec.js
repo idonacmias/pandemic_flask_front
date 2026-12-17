@@ -69,6 +69,11 @@ test("a spectator watches, switches to Hebrew (right to left), and the replay st
     return box.x + box.width / 2 < 700 ? "left" : "right";
   };
   expect([await side(".settings-fab"), await side(".chat-fab")]).toEqual(["right", "right"]);
+  const hebrewFont = () => dan.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.family.includes("Hebrew UI") && f.status === "loaded").length;
+  });
+  expect(await hebrewFont()).toBe(0);          // an English page doesn't download it
   await dan.getByRole("button", { name: "Settings" }).click();
   await dan.getByRole("button", { name: "עברית" }).click();
   await expect(dan.locator("html")).toHaveAttribute("dir", "rtl");
@@ -82,6 +87,7 @@ test("a spectator watches, switches to Hebrew (right to left), and the replay st
   await dan.keyboard.press("Escape");
   // the settings and chat buttons move to the reading side
   expect([await side(".settings-fab"), await side(".chat-fab")]).toEqual(["left", "left"]);
+  expect(await hebrewFont()).toBeGreaterThan(0);     // Hebrew text is drawn in the Hebrew font
   await dan.waitForTimeout(1000);
   await dan.screenshot({ path: "test-results/rtl-buttons.png" });
   await expect(dan.getByText("· את/ה צופה")).toBeVisible();

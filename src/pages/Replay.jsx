@@ -261,7 +261,7 @@ function ReplayView() {
                   <button className="ap-btn primary" onClick={copy}>{copied ? t("Copied ✓") : t("Copy link")}</button>
                   <button className="ap-btn ghost" onClick={() => setSharing(false)}>{t("Stop sharing")}</button>
                 </div>
-                <div className="ap-muted">{t("Anyone with the link can watch, without logging in.")}</div>
+                <div className="ap-muted">{t("Anyone with the link can watch, without logging in, until a year after the game ended (then the replay is deleted; the statistics stay).")}</div>
               </>
             ) : (
               <button className="ap-btn" onClick={() => setSharing(true)}>{t("Make a read-only link")}</button>

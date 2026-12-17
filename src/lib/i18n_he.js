@@ -217,6 +217,7 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  "Anyone with the link can watch, without logging in, until a year after the game ended (then the replay is deleted; the statistics stay).": "כל מי שיש לו את הקישור יכול לצפות, בלי להתחבר, עד שנה אחרי שהמשחק נגמר (אז השידור החוזר נמחק; הסטטיסטיקה נשארת).",
   "Log in": "כניסה",
   "Create account": "יצירת חשבון",
   "Play as guest": "משחק כאורח/ת",

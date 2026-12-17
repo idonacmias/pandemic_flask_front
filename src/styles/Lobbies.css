@@ -47,3 +47,4 @@
   border: 1px solid var(--danger); color: var(--text); background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 .room-private-inline { font-size: 11px; color: var(--muted); font-weight: 400; }
+.room-tutorial-inline { font-size: 11px; color: var(--accent); font-weight: 400; }

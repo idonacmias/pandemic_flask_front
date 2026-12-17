@@ -38,7 +38,7 @@ export default function CureTracker({ cures = {} }) {
   const said = ["Blue", "Red", "Yellow", "Black"]
     .map((c) => `${tn(c)} ${t(cures[c] === "none" || !cures[c] ? "not cured" : cures[c])}`).join(", ");
   return (
-    <div role="img" aria-label={t("Cures: {list}", { list: said })}>
+    <div className="cure-tracker" role="img" aria-label={t("Cures: {list}", { list: said })}>
       <SingleCureTracker color={"Blue"}   stage={stage("Blue")}   x={20} />
       <SingleCureTracker color={"Red"}    stage={stage("Red")}    x={30} />
       <SingleCureTracker color={"Yellow"} stage={stage("Yellow")} x={40} />

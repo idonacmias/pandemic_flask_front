@@ -153,6 +153,7 @@ export default function Room() {
           <span className="brand-dot" />
           <span>{room.name}</span>
           {room.private && <span className="room-private" title={t("Not in the public list: join by link only")}>{t("private")}</span>}
+          {room.tutorial && <span className="room-private room-tutorial" title={t("The game explains itself as you play: tips for new players")}>{t("tutorial")}</span>}
           {error && <span className="err" role="alert">{t(error)}</span>}
         </div>
         <div className="user-pill">

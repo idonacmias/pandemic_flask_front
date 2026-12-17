@@ -4,6 +4,7 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { StageProvider } from "../context/StageContext.jsx";
 import { useSocket, SERVER_URL } from "../context/SocketContext.jsx";
 import GameSummary from "./GameSummary.jsx";
+import Tutorial from "./Tutorial.jsx";
 import { useUser } from "../context/UserContext";
 import "../styles/Game.css";
 import Board from "./Board.jsx";
@@ -219,6 +220,12 @@ function GameBoard() {
              onNewLines={(lines) => { const s = settings.soundEffects && soundFor(lines); if (s) playSound(s); }}>
         {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{t(error)}</div>}
         {renderGameOver()}
+        {game?.tutorial && isPlayer && state.status === "playing" && (() => {
+          const me = state.players.find((p) => p.id === actingId);
+          const current = state.players[state.current_player];
+          return <Tutorial lobbyId={id} ctx={{ state, me, current, myTurn: current?.id === actingId,
+                                               moves: game.moves?.[actingId] ?? {} }} />;
+        })()}
       </Board>
       {user && <GameChat lobbyId={id} userId={user.id} />}
     </div>

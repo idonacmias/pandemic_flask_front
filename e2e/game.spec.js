@@ -99,3 +99,30 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   await ann.getByText("Game summary").click();
   await expect(ann.locator(".replay-summary .summary-team tbody tr")).toHaveCount(2);
 });
+
+test("a tutorial room: the game explains itself, and the rules page", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const id = await createRoom(ann, "Learning", { tutorial: true });
+  await expect(ann.locator(".room-tutorial")).toBeVisible();
+  await expect(bob.getByText("· tutorial")).toBeVisible();
+  await startGame(ann, [bob], id);
+
+  const mover = await whoseTurn([ann, bob]);
+  const tips = mover.locator(".tutorial-card");
+  await expect(tips.getByRole("heading", { name: "Welcome to Pandemic" })).toBeVisible();
+  await tips.getByRole("button", { name: "Got it" }).click();
+  await expect(tips.getByRole("heading", { name: /^Your role: / })).toBeVisible();
+  await expect(mover.locator(".ap-role-help")).toHaveClass(/tutorial-target/);
+  await tips.getByRole("button", { name: "Got it" }).click();
+  await expect(tips.getByRole("heading", { name: "Your turn: 4 actions" })).toBeVisible();
+  await mover.screenshot({ path: "test-results/tutorial.png" });
+  // the tips stay dismissed after a reload
+  await mover.reload();
+  await expect(mover.locator(".tutorial-card").getByRole("heading", { name: "Your turn: 4 actions" })).toBeVisible();
+
+  const rules = await mover.context().newPage();
+  await rules.goto("/how-to-play");
+  await expect(rules.getByRole("heading", { name: "How to play" })).toBeVisible();
+  await expect(rules.getByText("Quarantine Specialist")).toBeVisible();
+});

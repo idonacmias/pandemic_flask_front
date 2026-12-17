@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { loginPath } from "../lib/loginRedirect.js";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import "../styles/Lobbies.css";
@@ -18,6 +18,7 @@ export default function Lobbies() {
   const [newDifficulty, setDifficulty] = useState("5");
   const [maxPlayer, setMaxPlayer] = useState("4");
   const [multiRole, setMultiRole] = useState(false);
+  const [tutorial, setTutorial] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
   const notice = location.state?.notice;     // e.g. "The host removed you from ..."
   const [creating, setCreating] = useState(false);
@@ -70,6 +71,7 @@ export default function Lobbies() {
         max_player: max,
         multi_role: multiRole,
         private: isPrivate,
+        tutorial,
       });
   };
 
@@ -93,6 +95,7 @@ export default function Lobbies() {
         <div className="user-pill">
           <span className="dot online" />
           {user?.name}
+          <Link className="btn ghost" to="/how-to-play">{t("How to play")}</Link>
           <button className="btn ghost logout-btn" onClick={logout}>{t("Log out")}</button>
         </div>
       </header>
@@ -177,6 +180,10 @@ export default function Lobbies() {
                 onChange={(e) => setMultiRole(e.target.checked)}
               />
             </label>
+            <label title={t("The game explains itself as you play: tips for new players")}>
+              {t("tutorial (tips while you play)")}
+              <input type="checkbox" checked={tutorial} onChange={(e) => setTutorial(e.target.checked)} />
+            </label>
             <label title={t("Not in the list: people join with the room's invite link")}>
               {t("private (invite link only)")}
               <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
@@ -196,6 +203,7 @@ export default function Lobbies() {
                 <div className="lobby-info">
                   <span className="lobby-name">
                     {lob.name}{lob.private && <span className="room-private-inline"> {t("· private")}</span>}
+                    {lob.tutorial && <span className="room-tutorial-inline"> {t("· tutorial")}</span>}
                   </span>
                   <span className="lobby-meta">
                     {t("by")} <strong>{lob.creator_name}</strong>

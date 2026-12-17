@@ -1,0 +1,12 @@
+/* The rules page (pages/HowToPlay.jsx). */
+.rules-page { overflow-y: auto; height: 100vh; }
+.rules { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; line-height: 1.6; }
+.rules h1 { font-family: var(--display, var(--mono)); margin: 12px 0 8px; }
+.rules h2 { font-size: 15px; margin: 24px 0 6px; color: var(--accent); }
+.rules p, .rules li { color: var(--text); font-size: 14px; }
+.rules ul { padding-inline-start: 20px; margin: 4px 0; }
+.rules-back { color: var(--muted); font-size: 13px; }
+.rules-roles { display: grid; gap: 8px; margin: 0; }
+.rules-roles dt { font-weight: bold; }
+.rules-roles dd { margin: 0; color: var(--muted); font-size: 13px; }
+.rules-tip { margin-top: 28px; padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 10px; }

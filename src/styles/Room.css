@@ -100,3 +100,4 @@
   .members-panel { width: auto; min-width: 0; border-right: 0; border-bottom: 1px solid var(--border); }
   .chat-area { min-height: 60vh; }
 }
+.room-tutorial { color: var(--accent); border-color: var(--accent); margin-inline-start: 6px; }

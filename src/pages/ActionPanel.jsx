@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Colors } from "./Colors.jsx";
 import { groupHand } from "../lib/hand.js";
+import { ROLE_HELP } from "../lib/roles.js";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/ActionPanel.css";
 import { t, tn, tLog } from "../lib/i18n.js";
@@ -17,15 +18,6 @@ const MOVE_TYPES = [
   { value: "charter_flight",    label: "Charter flight" },
 ];
 
-const ROLE_HELP = {
-  "Dispatcher": "Move other pawns as your own (they must agree); move any pawn to a city with another pawn.",
-  "Medic": "Treat removes all cubes of a color; cured diseases are cleared where you stand.",
-  "Scientist": "Needs only 4 cards of a color to discover a cure.",
-  "Researcher": "May give any city card when sharing knowledge.",
-  "Operations Expert": "Build stations without a card; once a turn fly from a station anywhere by discarding any city card.",
-  "Contingency Planner": "Action: take an event from the discard pile and store it (played later, then removed).",
-  "Quarantine Specialist": "Stops cubes being placed in your city and its neighbours.",
-};
 
 // userId: whose seat the panel shows (normally the user; another player's
 // while covering for them). online: ids of the players who have the game
@@ -361,7 +353,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           <span className="ap-role-dot" style={{ background: ROLE_COLORS[me.role] }} />
           {t("{role} in {city}", { role: tn(me.role), city: tn(me.city) })}
         </div>
-        <div className="ap-muted">{t(ROLE_HELP[me.role])}</div>
+        <div className="ap-muted ap-role-help">{t(ROLE_HELP[me.role])}</div>
       </div>
 
       {renderRequest()}
@@ -400,7 +392,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           )}
 
           <div className="ap-title">{t("Treat disease")}</div>
-          <div className="ap-row wrap">
+          <div className="ap-row wrap ap-treat">
             {cubesHere.length === 0 && <span className="ap-muted">{t("No cubes here")}</span>}
             {cubesHere.map((color) => (
               <button key={color} className="ap-btn" onClick={() => send("treat_disease", { color })}>
@@ -418,7 +410,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
                   {stations.map((s) => <option key={s} value={s}>{tn(s)}</option>)}
                 </select>
               )}
-              <button className="ap-btn" onClick={buildStation}>
+              <button className="ap-btn ap-build" onClick={buildStation}>
                 {t(isOps ? "Build in {city}" : "Build in {city} (discard card)", { city: tn(me.city) })}
               </button>
             </>
@@ -426,7 +418,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
           {othersHere.length > 0 && (
             <>
-              <div className="ap-title">{t("Share knowledge")}</div>
+              <div className="ap-title ap-share">{t("Share knowledge")}</div>
               <select value={shareWith?.id} onChange={(e) => setShare({ ...share, playerId: e.target.value })}>
                 {othersHere.map((p) => <option key={p.id} value={p.id}>{p.name} ({tn(p.role)})</option>)}
               </select>
@@ -493,7 +485,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
       )}
 
       {/* ── Hand ── */}
-      <div className="ap-section">
+      <div className="ap-section ap-hand">
         <div className="ap-title">
           {t("Your hand ({n}/{max})", { n: me.hand.length, max: HAND_LIMIT })}
           <button className="ap-link" onClick={() => navigate(`/hands/${lobbyId}`)}>{t("all hands →")}</button>

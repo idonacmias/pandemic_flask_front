@@ -195,3 +195,33 @@ test("a tutorial room: the game explains itself, and the rules page", async ({ b
   await expect(rules.getByRole("heading", { name: "How to play" })).toBeVisible();
   await expect(rules.getByText("Quarantine Specialist")).toBeVisible();
 });
+
+test("chat: every person has their own colour, even with the same name", async ({ browser }) => {
+  const ann = await player(browser, "Sam");
+  const bob = await player(browser, "Sam");
+  const dan = await player(browser, "Dan");
+  const id = await createRoom(ann, "Two Sams");
+  await startGame(ann, [bob], id);
+  await dan.goto(`/game/${id}`);
+
+  const say = async (page, text) => {
+    if (!(await page.locator(".chat-panel").isVisible())) await page.getByRole("button", { name: /^Chat/ }).click();
+    await page.getByPlaceholder("Message…").fill(text);
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+  await say(ann, "hello from the first Sam");
+  await say(bob, "hello from the second Sam");
+  await say(dan, "hello from Dan");
+  await say(ann, "me again");
+
+  const names = dan.locator(".chat-list .chat-name");
+  await expect(names).toHaveCount(4);
+  const colors = await names.evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+  expect(colors[0]).toBe(colors[3]);                        // the same person: the same colour
+  expect(new Set(colors.slice(0, 3)).size).toBe(3);         // three people: three colours
+  await expect(dan.locator(".chat-list .chat-pawn")).toHaveCount(3);   // players have their pawn's colour beside
+  // and the same colours for Ann's view
+  const annColors = await ann.locator(".chat-list .chat-name").evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+  expect(annColors).toEqual(colors);
+  await dan.locator(".chat-panel").screenshot({ path: "test-results/chat-colours.png" });
+});

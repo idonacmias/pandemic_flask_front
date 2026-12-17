@@ -15,6 +15,8 @@
 
 /* ── Classic (the original look) ─────────────────────────────────────────── */
 :root, :root[data-theme="classic"] {
+  /* chat names (lib/chatColors.js) */
+  --chat-1: #FF7A7A; --chat-2: #FFB454; --chat-3: #FFE066; --chat-4: #7CE38B; --chat-5: #4DD4C6; --chat-6: #6FB5FF; --chat-7: #B99CFF; --chat-8: #FF8AD8;
   --bg: #0d0f11; --bg2: #13161a; --bg3: #1a1e24; --border: #262b33;
   --text: #e8ecf0; --muted: #8592a0;
   --accent: #00e5a0; --accent2: #0099ff; --on-accent: #000000;
@@ -37,6 +39,8 @@
 
 /* ── A · Situation Room ──────────────────────────────────────────────────── */
 :root[data-theme="situation"] {
+  /* chat names (lib/chatColors.js) */
+  --chat-1: #FF7A7A; --chat-2: #FFB454; --chat-3: #FFE066; --chat-4: #7CE38B; --chat-5: #4DD4C6; --chat-6: #6FB5FF; --chat-7: #B99CFF; --chat-8: #FF8AD8;
   --bg: #0B1220; --bg2: #121B2E; --bg3: #18233A; --border: #2A3A5C;
   --text: #E6EDF7; --muted: #93A3BF;
   --accent: #4DA3FF; --accent2: #4DA3FF; --on-accent: #06101F;
@@ -59,6 +63,8 @@
 
 /* ── B · Field Atlas ─────────────────────────────────────────────────────── */
 :root[data-theme="atlas"] {
+  /* chat names (lib/chatColors.js) */
+  --chat-1: #C62828; --chat-2: #B45309; --chat-3: #8A6D00; --chat-4: #2E7D32; --chat-5: #00796B; --chat-6: #1565C0; --chat-7: #6A3FC8; --chat-8: #AD1457;
   --bg: #F1E8D8; --bg2: #FAF4E8; --bg3: #F5EDDF; --border: #CDBEA3;
   --text: #2B2620; --muted: #64584A;
   --accent: #A63A2B; --accent2: #2F5D8A; --on-accent: #FFF8EE;
@@ -81,6 +87,8 @@
 
 /* ── C · Clinical Dashboard ──────────────────────────────────────────────── */
 :root[data-theme="clinical"] {
+  /* chat names (lib/chatColors.js) */
+  --chat-1: #C62828; --chat-2: #B45309; --chat-3: #8A6D00; --chat-4: #2E7D32; --chat-5: #00796B; --chat-6: #1565C0; --chat-7: #6A3FC8; --chat-8: #AD1457;
   --bg: #F5F6F8; --bg2: #FFFFFF; --bg3: #EEF0F3; --border: #D5DAE1;
   --text: #111827; --muted: #55606F;
   --accent: #111827; --accent2: #2563EB; --on-accent: #FFFFFF;
@@ -100,6 +108,8 @@
 
 /* ── D · Petri Dish ──────────────────────────────────────────────────────── */
 :root[data-theme="petri"] {
+  /* chat names (lib/chatColors.js) */
+  --chat-1: #FF7A7A; --chat-2: #FFB454; --chat-3: #FFE066; --chat-4: #7CE38B; --chat-5: #4DD4C6; --chat-6: #6FB5FF; --chat-7: #B99CFF; --chat-8: #FF8AD8;
   --bg: #05181C; --bg2: #0B272C; --bg3: #0F3036; --border: #1E4A50;
   --text: #DDF5F0; --muted: #8DB8B1;
   --accent: #E4FF5A; --accent2: #3FD1FF; --on-accent: #05181C;

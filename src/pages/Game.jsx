@@ -246,7 +246,7 @@ function GameBoard() {
                                                moves: game.moves?.[actingId] ?? {} }} />;
         })()}
       </Board>
-      {user && <GameChat lobbyId={id} userId={user.id} />}
+      {user && <GameChat lobbyId={id} userId={user.id} players={state?.players} />}
       <Confirm ask={ask} onClose={closeAsk} onStopAsking={() => updateSettings({ warnings: false })} />
     </div>
   );

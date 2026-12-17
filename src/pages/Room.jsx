@@ -6,6 +6,7 @@ import { useUser } from "../context/UserContext";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/Room.css";
 import { t, tn, tError } from "../lib/i18n.js";
+import { chatColors, chatStyle } from "../lib/chatColors.js";
 
 // The waiting room: members, their roles, ready check, chat, invite link.
 // The host (creator) starts the game once everyone else is ready, and can
@@ -103,6 +104,7 @@ export default function Room() {
 
   // Roles: pick one before the game starts ("" = random). Without the lobby's
   // "multi role" option a role someone else picked can't be chosen.
+  const colors = chatColors(room.members.map((m) => m.id), messages.map((m) => m.user_id));
   const myRole = room.members.find((m) => m.id === user?.id)?.role ?? "";
   const takenBy = (role) => room.members.find((m) => m.id !== user?.id && m.role === role);
   const chooseRole = (role) => socket.emit("choose_role", { lobby_id: id, role });
@@ -232,7 +234,7 @@ export default function Room() {
               const isMe = msg.user_id === user?.id;
               return (
                 <div key={i} className={`msg ${isMe ? "msg-me" : "msg-other"}`}>
-                  {!isMe && <span className="msg-author">{msg.user_name}</span>}
+                  {!isMe && <span className="msg-author" style={chatStyle(colors[msg.user_id])}>{msg.user_name}</span>}
                   <div className="msg-bubble">{msg.text}</div>
                 </div>
               );

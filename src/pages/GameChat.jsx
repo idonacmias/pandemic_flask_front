@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useSocket } from "../context/SocketContext";
-import { t, tError } from "../lib/i18n.js";
+import { t, tn, tError } from "../lib/i18n.js";
+import { chatColors, chatStyle } from "../lib/chatColors.js";
+import { ROLE_COLORS } from "./Players.jsx";
 
 // The chat of the game's room: a button over the map (with the number of
-// unread messages) that opens a small panel.
-export default function GameChat({ lobbyId, userId }) {
+// unread messages) that opens a small panel. players: the game's players
+// (their names get their own colour, and their pawn's colour beside it).
+export default function GameChat({ lobbyId, userId, players = [] }) {
   const socket = useSocket();
   const [messages, setMessages] = useState([]);
   const [open, setOpen] = useState(false);
@@ -45,6 +48,8 @@ export default function GameChat({ lobbyId, userId }) {
     return () => clearTimeout(t);
   }, [error]);
 
+  const colors = chatColors(players.map((p) => p.id), messages.map((m) => m.user_id));
+
   const send = (e) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -71,11 +76,16 @@ export default function GameChat({ lobbyId, userId }) {
           </div>
           <ul className="chat-list" ref={listRef}>
             {messages.length === 0 && <li className="chat-empty">{t("No messages yet.")}</li>}
-            {messages.map((m, i) => (
-              <li key={i} className={m.user_id === userId ? "mine" : ""}>
-                <span className="chat-name">{m.user_name}</span> {m.text}
-              </li>
-            ))}
+            {messages.map((m, i) => {
+              const seat = players.find((p) => p.id === m.user_id);
+              return (
+                <li key={i} className={m.user_id === userId ? "mine" : ""}>
+                  {seat && <span className="chat-pawn" style={{ background: ROLE_COLORS[seat.role] }}
+                                 title={tn(seat.role)} aria-hidden="true" />}
+                  <span className="chat-name" style={chatStyle(colors[m.user_id])}>{m.user_name}</span> {m.text}
+                </li>
+              );
+            })}
           </ul>
           {error && <div className="chat-error">{tError(error)}</div>}
           <form className="chat-form" onSubmit={send}>

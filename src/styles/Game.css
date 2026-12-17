@@ -142,20 +142,20 @@
 
 /* ── Chat over the map ── */
 .chat-fab {
-  position: fixed; right: 16px; bottom: 72px; z-index: 300;
+  position: fixed; inset-inline-end: 16px; bottom: 72px; z-index: 300;
   width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); background: var(--bg2); color: var(--text); cursor: pointer;
 }
 .chat-fab:hover { border-color: var(--accent2); color: var(--accent2); }
 .chat-badge {
-  position: absolute; top: -4px; right: -4px;
+  position: absolute; top: -4px; inset-inline-end: -4px;
   min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
   border-radius: 9px; background: var(--danger); color: #fff;
   font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
 }
 .chat-panel {
-  position: fixed; right: 72px; bottom: 16px; z-index: 300;
+  position: fixed; inset-inline-end: 72px; bottom: 16px; z-index: 300;
   width: 300px; height: 360px;
   display: flex; flex-direction: column;
   background: var(--panel-bg, var(--bg2)); color: var(--text);
@@ -167,7 +167,7 @@
 .chat-list { list-style: none; margin: 0; padding: 8px 10px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .chat-list li { overflow-wrap: anywhere; }
 .chat-list li.mine .chat-name { color: var(--accent); }
-.chat-name { font-weight: 700; margin-right: 4px; }
+.chat-name { font-weight: 700; margin-inline-end: 4px; }
 .chat-empty { color: var(--muted); }
 .chat-error { padding: 0 10px 6px; color: var(--danger); font-size: 12px; }
 .chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
@@ -211,7 +211,7 @@
 
   .game-layout .action-panel {
     position: fixed;
-    top: 0; left: 0; bottom: 0;
+    top: 0; inset-inline-start: 0; bottom: 0;
     width: min(320px, 88vw);
     height: auto;
     z-index: 350;
@@ -219,6 +219,7 @@
     transition: transform .2s ease;
     box-shadow: 4px 0 24px rgba(0, 0, 0, .4);
   }
+  [dir="rtl"] .game-layout .action-panel { transform: translateX(105%); box-shadow: -4px 0 24px rgba(0, 0, 0, .4); }
   .game-layout.panel-open .action-panel { transform: none; }
 
   .panel-backdrop {
@@ -228,7 +229,7 @@
   }
   .panel-fab {
     display: flex; align-items: center; gap: 6px;
-    position: fixed; left: 12px; bottom: 16px; z-index: 360;
+    position: fixed; inset-inline-start: 12px; bottom: 16px; z-index: 360;
     min-height: 44px; padding: 0 16px; border-radius: 22px;
     border: 1px solid var(--border); background: var(--bg2); color: var(--text);
     font: 600 14px var(--sans); cursor: pointer;
@@ -244,5 +245,13 @@
   .game-over { position: fixed; z-index: 370; }
   .game-over-box { padding: 24px; margin: 16px; }
 
-  .chat-panel { left: 8px; right: 8px; width: auto; bottom: 124px; height: min(360px, 55vh); }
+  .chat-panel { inset-inline: 8px; width: auto; bottom: 124px; height: min(360px, 55vh); }
+}
+
+/* Hebrew: the chat and settings buttons are on the left, where the map has
+   its outbreak track (the map itself doesn't flip): keep clear of it. */
+@media (min-width: 701px) {
+  [dir="rtl"] .chat-fab { inset-inline-end: 100px; bottom: 16px; }
+  [dir="rtl"] .game-layout ~ .settings-fab { inset-inline-end: 100px; bottom: 16px; margin-inline-end: 54px; }
+  [dir="rtl"] .chat-panel { inset-inline-end: 100px; bottom: 72px; }
 }

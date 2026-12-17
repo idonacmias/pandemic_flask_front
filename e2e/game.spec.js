@@ -64,10 +64,26 @@ test("a spectator watches, switches to Hebrew (right to left), and the replay st
   await expect(dan.getByText("· you are watching")).toBeVisible();
   await expect(ann.getByText("Watching: Dan")).toBeVisible();
 
+  const side = async (selector) => {        // which half of the screen a button is on
+    const box = await dan.locator(selector).boundingBox();
+    return box.x + box.width / 2 < 700 ? "left" : "right";
+  };
+  expect([await side(".settings-fab"), await side(".chat-fab")]).toEqual(["right", "right"]);
   await dan.getByRole("button", { name: "Settings" }).click();
   await dan.getByRole("button", { name: "עברית" }).click();
   await expect(dan.locator("html")).toHaveAttribute("dir", "rtl");
+  // the open settings panel switches at once
+  await expect(dan.locator("#settings-title")).toHaveText("הגדרות");
+  await expect(dan.getByText("צלילי משחק")).toBeVisible();
+  await dan.getByRole("button", { name: "English" }).click();
+  await expect(dan.locator("#settings-title")).toHaveText("Settings");
+  await dan.getByRole("button", { name: "עברית" }).click();
+  await expect(dan.locator("#settings-title")).toHaveText("הגדרות");
   await dan.keyboard.press("Escape");
+  // the settings and chat buttons move to the reading side
+  expect([await side(".settings-fab"), await side(".chat-fab")]).toEqual(["left", "left"]);
+  await dan.waitForTimeout(1000);
+  await dan.screenshot({ path: "test-results/rtl-buttons.png" });
   await expect(dan.getByText("· את/ה צופה")).toBeVisible();
   // the map keeps its geography
   expect(await dan.locator(".stage").evaluate((el) => getComputedStyle(el).direction)).toBe("ltr");

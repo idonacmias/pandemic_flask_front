@@ -5,7 +5,7 @@
 /* Members sidebar */
 .members-panel {
   width: 220px; min-width: 220px; padding: 20px 16px;
-  border-right: 1px solid var(--border); background: var(--bg2);
+  border-inline-end: 1px solid var(--border); background: var(--bg2);
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
 }
 .members-panel h3 {
@@ -60,20 +60,20 @@
 /* Role choice */
 .member-item { flex-wrap: wrap; }
 .member-role {
-  width: 100%; margin-left: 16px; font-size: 11px; color: var(--muted);
-  border-left: 3px solid var(--border); padding-left: 6px;
+  width: 100%; margin-inline-start: 16px; font-size: 11px; color: var(--muted);
+  border-inline-start: 3px solid var(--border); padding-inline-start: 6px;
 }
 .role-list { display: flex; flex-direction: column; gap: 4px; }
 .role-option {
   width: 100%; display: flex; align-items: center; gap: 8px;
-  padding: 6px 10px; border-radius: 8px; font-size: 13px; text-align: left;
+  padding: 6px 10px; border-radius: 8px; font-size: 13px; text-align: start;
   background: var(--bg3); color: var(--text); border: 1px solid var(--border); cursor: pointer;
 }
 .role-option:hover:not(:disabled) { border-color: var(--accent); }
 .role-option.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .role-option:disabled { opacity: .45; cursor: not-allowed; }
 .role-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--bg); flex-shrink: 0; }
-.role-owner { margin-left: auto; font-size: 10px; color: var(--muted); }
+.role-owner { margin-inline-start: auto; font-size: 10px; color: var(--muted); }
 
 /* Ready check, removing players, invite link */
 .ready-tag {
@@ -97,7 +97,7 @@
 
 @media (max-width: 700px) {
   .room-layout { flex-direction: column; height: auto; }
-  .members-panel { width: auto; min-width: 0; border-right: 0; border-bottom: 1px solid var(--border); }
+  .members-panel { width: auto; min-width: 0; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .chat-area { min-height: 60vh; }
 }
 .room-tutorial { color: var(--accent); border-color: var(--accent); margin-inline-start: 6px; }

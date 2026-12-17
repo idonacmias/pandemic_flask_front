@@ -33,7 +33,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--border); color: var(--muted);
   border-radius: 999px; font-size: 11px; padding: 1px 8px;
-  font-family: var(--mono); margin-left: 6px;
+  font-family: var(--mono); margin-inline-start: 6px;
 }
 
 .err { color: var(--danger); font-size: 13px; margin-top: 6px; }
@@ -137,7 +137,7 @@ a { color: inherit; text-decoration: none; }
 /* Members sidebar */
 .members-panel {
   width: 220px; min-width: 220px; padding: 20px 16px;
-  border-right: 1px solid var(--border); background: var(--bg2);
+  border-inline-end: 1px solid var(--border); background: var(--bg2);
   display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
 }
 .members-panel h3 { font-family: var(--mono); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
@@ -201,7 +201,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* "Skip to the map": the first thing Tab reaches, shown only then. */
-.skip-link { position: fixed; left: 8px; top: -60px; z-index: 500; padding: 8px 14px; border-radius: 8px;
+.skip-link { position: fixed; inset-inline-start: 8px; top: -60px; z-index: 500; padding: 8px 14px; border-radius: 8px;
   background: var(--bg2); color: var(--text); border: 1px solid var(--border); font: 600 14px var(--sans); }
 .skip-link:focus { top: 8px; }
 

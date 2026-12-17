@@ -66,6 +66,10 @@ export function SettingsProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   }, [settings]);
 
+  // The language, before anything below draws itself: t() reads it while
+  // rendering (in the effect above it would come one render too late).
+  setLanguage(settings.language);
+
   const update = (patch) => setSettings((prev) => ({ ...prev, ...patch }));
 
   return (

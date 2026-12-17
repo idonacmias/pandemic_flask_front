@@ -24,12 +24,12 @@
 .replay-steps li { border-radius: 4px; color: var(--muted); }
 .replay-steps li button {
   display: flex; gap: 6px; width: 100%; padding: 3px 4px;
-  background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
 .replay-steps li:hover { background: var(--bg3); color: var(--text); }
 .replay-steps li.current { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
 .replay-steps li.undo .replay-step-text { font-style: italic; }
-.replay-n { width: 26px; flex-shrink: 0; text-align: right; font-family: var(--mono); }
+.replay-n { width: 26px; flex-shrink: 0; text-align: end; font-family: var(--mono); }
 .replay-step-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .replay-message {
@@ -46,7 +46,7 @@
 }
 
 /* Slider with marks: epidemics, outbreaks, cures (click one to jump there) */
-.replay-track { position: relative; padding-top: 12px; }
+.replay-track { position: relative; padding-top: 12px; direction: ltr; }   /* time runs left to right, marks too */
 .replay-track input[type="range"] { display: block; margin: 0; }
 .replay-marks { position: absolute; top: 0; left: 8px; right: 8px; height: 12px; }
 .replay-mark {

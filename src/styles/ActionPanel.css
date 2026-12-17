@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 8px;
   background: var(--panel-bg);
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   color: var(--text);
   font-size: 12px;
   line-height: 1.4;
@@ -33,7 +33,7 @@
 }
 .ap-turn { display: flex; align-items: center; gap: 6px; }
 .ap-you {
-  margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 999px;
+  margin-inline-start: auto; font-size: 10px; padding: 1px 6px; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); font-weight: 700;
 }
 .ap-phase { font-weight: 600; color: var(--accent); }
@@ -53,7 +53,7 @@
   flex-shrink: 0; display: inline-block;
 }
 .ap-cube {
-  display: inline-block; width: 9px; height: 9px; margin-right: 3px;
+  display: inline-block; width: 9px; height: 9px; margin-inline-end: 3px;
   border: 1px solid var(--border); background: var(--c); vertical-align: middle;
 }
 
@@ -86,14 +86,14 @@
   border: 1px solid transparent; cursor: default;
 }
 .ap-card-pick {
-  background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer;
 }
 .ap-card.event { border-color: var(--event); }
 .ap-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ap-card-dot { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--border); flex-shrink: 0; }
 
 .ap-other { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.ap-other-hand { display: flex; flex-wrap: wrap; gap: 3px; width: 100%; padding-left: 18px; }
+.ap-other-hand { display: flex; flex-wrap: wrap; gap: 3px; width: 100%; padding-inline-start: 18px; }
 .ap-mini {
   font-size: 10px; padding: 0 4px; border-radius: 4px;
   border: 1px solid var(--event); color: var(--muted);
@@ -138,7 +138,7 @@
   padding: 6px 8px; border-radius: 6px; border: 1px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.ap-cover .ap-btn { margin-left: auto; }
+.ap-cover .ap-btn { margin-inline-start: auto; }
 .ap-away { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
 .ap-away-buttons { display: flex; gap: 4px; width: 100%; }
 .ap-away-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }

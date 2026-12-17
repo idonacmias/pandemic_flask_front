@@ -1,5 +1,6 @@
 import DiseaseCube from "./DiseaseCube.jsx";
 import CityLabel from "./CityLabel.jsx";
+import { cityLayout } from "../lib/cityLayout.js";
 import { Colors } from "./Colors.jsx";
 
 const WAY_NAMES = {
@@ -38,6 +39,7 @@ export function describeCity({ name, disease, isResearchStation, pawns = [], rea
 export default function City({ x, y, color, name, disease, pad, isResearchStation = false, onClick,
                                reach = null, flash = false, pawns = [], tabbable = false,
                                nodeRef, onKeyDown, onFocus }) {
+  const layout = cityLayout(name);      // where its name and cubes go
   const mx = pad + (x / 100) * (100 - pad * 2);
   const my = pad + (y / 100) * (100 - pad * 2);
 
@@ -67,8 +69,8 @@ export default function City({ x, y, color, name, disease, pad, isResearchStatio
            title={reach ? `${name}: ${describeWays(reach)}` : name}
            style={{ left: `${mx}%`, top: `${my}%`, "--c": Colors[color] }} />
       {isResearchStation && <div className="station" aria-hidden="true" title="Research station" style={{ left: `${mx}%`, top: `${my}%` }} />}
-      {disease && <DiseaseCube cityX={mx} cityY={my} cityColor={color} disease={disease} />}
-      <CityLabel x={mx} y={my} name={name} reachable={!!reach} />
+      {disease && <DiseaseCube cityX={mx} cityY={my} cityColor={color} disease={disease} side={layout.cubes} />}
+      <CityLabel x={mx} y={my} name={name} reachable={!!reach} place={layout.label} />
     </div>
   );
 }

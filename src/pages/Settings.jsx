@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { THEMES, useSettings } from "../context/SettingsContext";
 import { beep, askNotifyPermission } from "../lib/alerts.js";
+import { playSound } from "../lib/sounds.js";
 
 const notifyHelp = () =>
   !("Notification" in window) ? "This browser has no notifications."
@@ -76,6 +77,18 @@ export default function Settings() {
                 </span>
                 <input type="checkbox" checked={settings.reduceMotion}
                        onChange={(e) => update({ reduceMotion: e.target.checked })} />
+              </label>
+            </div>
+
+            <div>
+              <div className="settings-section-title">Sounds</div>
+              <label className="toggle-row">
+                <span className="toggle-row-text">
+                  <b>Game sound effects</b>
+                  <span>Moves, treating, infections, outbreaks, epidemics, cures, and the end of the game.</span>
+                </span>
+                <input type="checkbox" checked={!!settings.soundEffects}
+                       onChange={(e) => { update({ soundEffects: e.target.checked }); if (e.target.checked) playSound("cure"); }} />
               </label>
             </div>
 

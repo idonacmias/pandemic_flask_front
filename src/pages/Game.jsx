@@ -13,6 +13,8 @@ import useGameSync from "./useGameSync.js";
 import ActionPanel from "./ActionPanel.jsx";
 import TableSection from "./TableSection.jsx";
 import usePresence from "./usePresence.js";
+import { playSound, soundFor } from "../lib/sounds.js";
+import { useSettings } from "../context/SettingsContext";
 
 
 export default function Game() {
@@ -32,6 +34,7 @@ function GameBoard() {
 
   const game = useGameSync(socket, id);
   const presence = usePresence(socket, id);
+  const { settings } = useSettings();
   // Covering: playing the turns of a player who is away (commands carry
   // as_player); stops by itself when they come back.
   const [coverFor, setCoverFor] = useState(null);
@@ -195,7 +198,8 @@ function GameBoard() {
                         coverFor={coverFor} setCoverFor={setCoverFor} send={send} />
         </ActionPanel>
       )}
-      <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}>
+      <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}
+             onNewLines={(lines) => { const s = settings.soundEffects && soundFor(lines); if (s) playSound(s); }}>
         {error && <div className="game-toast" role="alert" onClick={() => setError("")}>{error}</div>}
         {renderGameOver()}
       </Board>

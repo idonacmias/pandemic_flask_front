@@ -17,3 +17,25 @@ test("step titles name the player once", () => {
   expect(stepTitle({ player: "Ann", event: "infect_cities" }, ["Paris is infected"])).toBe("Ann: Paris is infected");
   expect(stepTitle({ player: "Ann", event: "pass_turn" }, [])).toBe("Ann: End actions, draw");
 });
+
+import { turnStarts, jumpTurn, markers } from "./replaySteps.js";
+
+test("turns: where they start, and jumping between them", () => {
+  const states = [1, 1, 1, 2, 2, 3, 3, 3].map((turn_number) => ({ turn_number }));
+  const starts = turnStarts(states);
+  expect(starts).toEqual([0, 3, 5]);
+  expect(jumpTurn(starts, 1, 1, 7)).toBe(3);
+  expect(jumpTurn(starts, 5, 1, 7)).toBe(7);      // last turn: to the end
+  expect(jumpTurn(starts, 4, -1, 7)).toBe(3);     // to this turn's start
+  expect(jumpTurn(starts, 3, -1, 7)).toBe(0);     // already there: the turn before
+});
+
+test("epidemics, outbreaks and cures are marked", () => {
+  const lines = [[], ["Ann: A -> B (driving)"], ["OUTBREAK of Red in Seoul (1/8)", "OUTBREAK of Red in Tokyo (2/8)"],
+                 ["EPIDEMIC in Lima! Infection rate is now 2"], ["Bob discovers the cure for Blue!"]];
+  expect(markers(lines)).toEqual([
+    { index: 2, kind: "outbreak", text: "OUTBREAK of Red in Seoul (1/8)" },
+    { index: 3, kind: "epidemic", text: "EPIDEMIC in Lima! Infection rate is now 2" },
+    { index: 4, kind: "cure", text: "Bob discovers the cure for Blue!" },
+  ]);
+});

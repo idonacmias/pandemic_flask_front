@@ -34,3 +34,30 @@ export function newLines(prev, cur) {
   const at = prev.log.length ? cur.log.indexOf(prev.log[0]) : cur.log.length;
   return (at < 0 ? cur.log.slice(0, 1) : cur.log.slice(0, at)).slice().reverse();
 }
+
+// Where each turn starts: the indexes of `states` whose turn number differs
+// from the state before (0, the setup, included).
+export function turnStarts(states) {
+  return states.map((s, i) => i).filter((i) => i === 0 || states[i].turn_number !== states[i - 1].turn_number);
+}
+
+// The index to jump to from `index`: the next turn's start (dir 1), or this
+// turn's start - or the previous turn's when already there (dir -1).
+export function jumpTurn(starts, index, dir, last) {
+  if (dir > 0) return starts.find((i) => i > index) ?? last;
+  return [...starts].reverse().find((i) => i < index) ?? 0;
+}
+
+// What to mark on the slider: [{index, kind, text}] for epidemics, outbreaks
+// and cures, from the lines each step added (stepLines[i] = lines of step i).
+const MARKS = [[/^EPIDEMIC/, "epidemic"], [/^OUTBREAK/, "outbreak"], [/discovers the cure/, "cure"]];
+export function markers(stepLines) {
+  const out = [];
+  stepLines.forEach((lines, index) => {
+    for (const [pattern, kind] of MARKS) {
+      const line = lines.find((l) => pattern.test(l));
+      if (line) out.push({ index, kind, text: line });
+    }
+  });
+  return out;
+}

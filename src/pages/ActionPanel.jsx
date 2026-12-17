@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Colors } from "./Colors.jsx";
+import { groupHand } from "../lib/hand.js";
 import { ROLE_COLORS } from "./Players.jsx";
 import "../styles/ActionPanel.css";
 
@@ -492,15 +493,6 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           Your hand ({me.hand.length}/{HAND_LIMIT})
           <button className="ap-link" onClick={() => navigate(`/hands/${lobbyId}`)}>all hands →</button>
         </div>
-        {Object.keys(myProgress).length > 0 && (
-          <div className="ap-cure-progress" title="Cards of each colour toward a cure">
-            {Object.entries(myProgress).map(([color, [have, need]]) => (
-              <span key={color} className={have >= need ? "ready" : ""}>
-                <span className="ap-cube" data-disease={color} style={{ "--c": Colors[color] }} /> {have}/{need}
-              </span>
-            ))}
-          </div>
-        )}
         {readyColors.length > 0 && !myCity.isResearchStation && (
           <div className="ap-hint">
             Enough cards to cure {readyColors.join(" and ")} — go to a research station
@@ -514,7 +506,22 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           Over the hand limit: discard{eventsAllowed ? " or play an event" : ""}.
         </div>}
         {me.hand.length === 0 && <span className="ap-muted">No cards</span>}
-        {me.hand.map((card) => renderCard(card))}
+        {groupHand(me.hand, state.cures, neededForCure).map((g) => (
+          <div key={g.key} className="ap-hand-group">
+            <div className={`ap-hand-head ${g.color && g.cure === "none" && g.have >= g.need ? "ready" : ""}`}>
+              {g.color
+                ? <>
+                    <span className="ap-cube" data-disease={g.color} style={{ "--c": Colors[g.color] }} />
+                    <span className="ap-grow">{g.color}</span>
+                    <span title={g.cure === "none" ? "Cards of this colour toward a cure" : ""}>
+                      {g.cure === "none" ? `${g.have}/${g.need}${g.have >= g.need ? " · cure ready" : ""}` : g.cure}
+                    </span>
+                  </>
+                : <span className="ap-grow">Events</span>}
+            </div>
+            {g.cards.map((card) => renderCard(card))}
+          </div>
+        ))}
         {me.stored_event && renderCard(me.stored_event, true)}
       </div>
 

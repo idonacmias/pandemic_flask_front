@@ -4,7 +4,7 @@ import { StageProvider } from "../context/StageContext.jsx";
 import { SERVER_URL } from "../context/SocketContext.jsx";
 import { useUser } from "../context/UserContext";
 import { applyPatch } from "../lib/patch.js";
-import { EVENT_NAMES, newLines, stepTitle } from "../lib/replaySteps.js";
+import { EVENT_NAMES, newLines, stepTitle, turnStarts, jumpTurn, markers } from "../lib/replaySteps.js";
 import Board from "./Board.jsx";
 import "../styles/Game.css";
 import PanelToggle from "./PanelToggle.jsx";
@@ -77,6 +77,8 @@ function ReplayView() {
 
   const last = states.length - 1;
   const state = states[index];
+  const starts = useMemo(() => turnStarts(states), [states]);
+  const goTurn = (dir) => { setPlaying(false); setIndex((i) => jumpTurn(starts, i, dir, last)); };
 
   // Autoplay
   useEffect(() => {
@@ -90,7 +92,11 @@ function ReplayView() {
   useEffect(() => {
     const onKey = (e) => {
       if (["INPUT", "SELECT"].includes(e.target.tagName) && e.key !== " ") return;
-      if (e.key === "ArrowRight") { setPlaying(false); setIndex((i) => Math.min(i + 1, last)); }
+      if (e.shiftKey && (e.key === "ArrowRight" || e.key === "ArrowLeft") || e.key === "PageDown" || e.key === "PageUp") {
+        e.preventDefault();
+        goTurn(e.key === "ArrowRight" || e.key === "PageDown" ? 1 : -1);
+      }
+      else if (e.key === "ArrowRight") { setPlaying(false); setIndex((i) => Math.min(i + 1, last)); }
       else if (e.key === "ArrowLeft") { setPlaying(false); setIndex((i) => Math.max(i - 1, 0)); }
       else if (e.key === "Home") { setPlaying(false); setIndex(0); }
       else if (e.key === "End") { setPlaying(false); setIndex(last); }
@@ -99,7 +105,7 @@ function ReplayView() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [last]);
+  }, [last, starts]);
 
   // Keep the current step visible in the list
   useEffect(() => {
@@ -111,6 +117,7 @@ function ReplayView() {
     () => states.map((s, i) => newLines(states[i - 1], s)),
     [states]
   );
+  const marks = useMemo(() => markers(stepLines), [stepLines]);
 
   if (error) {
     return (
@@ -151,15 +158,32 @@ function ReplayView() {
         <div className="ap-section replay-controls">
           <div className="replay-buttons">
             <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(0); }} title="Start (Home)">⏮</button>
+            <button className="ap-btn" onClick={() => goTurn(-1)} title="Previous turn (Shift+←)" aria-label="Previous turn">⏪</button>
             <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.max(index - 1, 0)); }} title="Back (←)">◀</button>
             <button className="ap-btn primary" onClick={play} title="Play / pause (space)">{playing ? "❚❚" : "▶"}</button>
-            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.min(index + 1, last)); }} title="Forward (→)">▶▶</button>
+            <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(Math.min(index + 1, last)); }} title="Forward (→)">▶</button>
+            <button className="ap-btn" onClick={() => goTurn(1)} title="Next turn (Shift+→)" aria-label="Next turn">⏩</button>
             <button className="ap-btn" onClick={() => { setPlaying(false); setIndex(last); }} title="End (End)">⏭</button>
           </div>
-          <input type="range" min={0} max={last} value={index} aria-label="Step"
-                 onChange={(e) => { setPlaying(false); setIndex(Number(e.target.value)); }} />
+          <div className="replay-track">
+            <div className="replay-marks">
+              {marks.map((m) => (
+                <button key={`${m.index}-${m.kind}`} className={`replay-mark ${m.kind}`}
+                        style={{ left: `${last ? (m.index / last) * 100 : 0}%` }}
+                        title={`Step ${m.index}: ${m.text}`} aria-label={`Step ${m.index}: ${m.text}`}
+                        onClick={() => { setPlaying(false); setIndex(m.index); }} />
+              ))}
+            </div>
+            <input type="range" min={0} max={last} value={index} aria-label="Step"
+                   onChange={(e) => { setPlaying(false); setIndex(Number(e.target.value)); }} />
+          </div>
+          <div className="replay-legend" aria-hidden="true">
+            <span><i className="replay-mark epidemic" /> epidemic</span>
+            <span><i className="replay-mark outbreak" /> outbreak</span>
+            <span><i className="replay-mark cure" /> cure</span>
+          </div>
           <div className="replay-meta">
-            <span>Step {index} / {last}</span>
+            <span>Step {index} / {last} · turn {state.turn_number}</span>
             <label>
               Speed{" "}
               <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>

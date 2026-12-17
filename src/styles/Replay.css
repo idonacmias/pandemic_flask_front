@@ -44,3 +44,18 @@
   font: 11px var(--mono); color: var(--text); background: var(--bg3);
   border: 1px solid var(--border); border-radius: 4px;
 }
+
+/* Slider with marks: epidemics, outbreaks, cures (click one to jump there) */
+.replay-track { position: relative; padding-top: 12px; }
+.replay-track input[type="range"] { display: block; margin: 0; }
+.replay-marks { position: absolute; top: 0; left: 8px; right: 8px; height: 12px; }
+.replay-mark {
+  position: absolute; top: 1px; width: 6px; height: 10px; padding: 0; margin-left: -3px;
+  border: 0; border-radius: 2px; cursor: pointer; background: var(--muted);
+}
+.replay-mark.epidemic { background: var(--danger); }
+.replay-mark.outbreak { background: #ff9f43; height: 7px; top: 3px; }
+.replay-mark.cure { background: var(--accent); }
+.replay-mark:hover, .replay-mark:focus-visible { transform: scaleY(1.4); }
+.replay-legend { display: flex; gap: 10px; font-size: 10px; color: var(--muted); }
+.replay-legend .replay-mark { position: static; display: inline-block; vertical-align: middle; margin: 0 2px 0 0; cursor: default; }

@@ -9,5 +9,6 @@
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text);   /* visible on any map */
   transform: translate(-50%, -50%);
   z-index: 5;
-  transition: left 0.3s ease, top 0.3s ease;
+  /* moving: slide along to the new city (none with "reduce motion") */
+  transition: left 0.7s cubic-bezier(.45, 0, .2, 1), top 0.7s cubic-bezier(.45, 0, .2, 1);
 }

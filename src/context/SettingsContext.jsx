@@ -22,7 +22,7 @@ const STORAGE_KEY = "pandemic-settings";
 
 function defaults() {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  return { theme: "situation", shapes: false, reduceMotion: !!reduce, turnSound: false, turnNotify: false };
+  return { theme: "situation", shapes: false, reduceMotion: !!reduce, turnSound: false, turnNotify: false, soundEffects: false };
 }
 
 function load() {

@@ -151,3 +151,12 @@
   font-size: 12px;
 }
 .ap-away .ap-grow { white-space: normal; }
+
+/* The hand, grouped by colour */
+.ap-hand-group { display: flex; flex-direction: column; gap: 3px; }
+.ap-hand-group + .ap-hand-group { margin-top: 6px; }
+.ap-hand-head {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted);
+}
+.ap-hand-head.ready { color: var(--accent); font-weight: 700; }

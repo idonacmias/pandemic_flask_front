@@ -43,7 +43,10 @@ function changes(prev, cur) {
 }
 
 // reachable: {city: [{type, card}]} - cities to highlight as move targets.
-export default function Board({ state, onCityClick, reachable = null, revealDecks = false, children }) {
+// onNewLines(lines): called with the log lines each new state added (sounds).
+export default function Board({ state, onCityClick, reachable = null, revealDecks = false, onNewLines, children }) {
+  const onNewLinesRef = useRef(onNewLines);
+  onNewLinesRef.current = onNewLines;
   const { stageRef } = useStage();
   const citiesData = state?.cities;
   const routes = state?.routes;
@@ -60,7 +63,10 @@ export default function Board({ state, onCityClick, reachable = null, revealDeck
     if (Object.keys(prev.cities).length !== Object.keys(state.cities).length) return;
     const { infected, banners: lines, fresh } = changes(prev, state);
     const timers = [];
-    if (fresh.length) setAnnounce(fresh.slice(-4).join(". "));
+    if (fresh.length) {
+      setAnnounce(fresh.slice(-4).join(". "));
+      onNewLinesRef.current?.(fresh);
+    }
     if (infected.size) {
       setFlash(infected);
       timers.push(setTimeout(() => setFlash(new Set()), FLASH_MS));

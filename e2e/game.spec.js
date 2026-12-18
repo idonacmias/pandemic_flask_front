@@ -124,7 +124,7 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   const id = await createRoom(ann, "To the end");
   await startGame(ann, [bob], id);
 
-  const final = await playToTheEnd([ann, bob], id, "http://localhost:5099");
+  const final = await playToTheEnd([ann, bob], id);
   for (const page of [ann, bob]) {
     await expect(page.getByRole("heading", { name: "Defeat" })).toBeVisible();
     await expect(page.getByText("Outbreaks per turn")).toBeVisible();

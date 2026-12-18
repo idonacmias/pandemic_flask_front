@@ -53,13 +53,19 @@ export async function whoseTurn(pages) {
 // Play the game to its end from outside the browser, as the players whose
 // pages these are (their login cookies): every turn drive somewhere, end the
 // actions, discard when asked, infect. Without cures the game is lost.
-export async function playToTheEnd(pages, id, backend) {
+// The backend, for talking to it from the tests: in production mode
+// (E2E_PROD) it is at /api on the pages' own address (playwright.config.js).
+const ORIGIN = "http://localhost:5099";
+export const BACKEND = process.env.E2E_PROD ? `${ORIGIN}/api` : ORIGIN;
+
+export async function playToTheEnd(pages, id, backend = BACKEND) {
   const { io } = await import("socket.io-client");
   const sockets = {};
+  const path = `${new URL(backend).pathname.replace(/\/$/, "")}/socket.io`;
   for (const page of pages) {
     const cookie = (await page.context().cookies(backend)).map((c) => `${c.name}=${c.value}`).join("; ");
     const me = await (await fetch(`${backend}/me`, { headers: { cookie } })).json();
-    const socket = io(backend, { transports: ["websocket"], extraHeaders: { cookie } });
+    const socket = io(new URL(backend).origin, { path, transports: ["websocket"], extraHeaders: { cookie } });
     await new Promise((resolve) => socket.on("connect", resolve));
     sockets[me.id] = socket;
   }

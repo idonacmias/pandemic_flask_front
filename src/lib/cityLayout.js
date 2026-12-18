@@ -35,7 +35,7 @@ export const cityLayout = (name) => CITY_LAYOUT[name] ?? { label: "below", cubes
 // (three themes, three window sizes). Cities not listed: top, right, bottom, left.
 export const PAWN_SIDES = {
   "Algiers": ["right", "top", "left", "bottom"],
-  "Atlanta": ["right", "top", "left", "bottom"],
+  "Atlanta": ["top", "left", "right", "bottom"],
   "Baghdad": ["top", "bottom", "right", "left"],
   "Bangkok": ["top", "right", "left", "bottom"],
   "Beijing": ["left", "top", "bottom", "right"],

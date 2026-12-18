@@ -88,18 +88,25 @@ export async function playToTheEnd(pages, id, backend) {
 }
 
 // Make a finished game a won one with this score, straight in the test
-// database (E2E_DB): a real win would take a whole scripted strategy. Its
-// statistics are kept, only the result and the score change.
+// database (SQLite or PostgreSQL, through the backend's own SQLAlchemy): a
+// real win would take a whole scripted strategy. Its statistics are kept,
+// only the result and the score change.
 export function markWon(id, score) {
-  execFileSync("python3", ["-c", `
-import json, sqlite3, sys
-db = sqlite3.connect(sys.argv[1]); gid, score = sys.argv[2], int(sys.argv[3])
-(stats,) = db.execute("select stats from game_stats where lobby_id = ?", (gid,)).fetchone()
-stats = json.loads(stats); stats.update(status="won", score=score, score_parts=[{"label": "the win", "points": score}], score_factor=None, score_version=2)
-db.execute("update game_stats set status = 'won', score = ?, stats = ? where lobby_id = ?", (score, json.dumps(stats), gid))
-db.execute("update game_records set status = 'won' where lobby_id = ?", (gid,))
-db.commit()
-`, process.env.E2E_DB, id, String(score)]);
+  const url = process.env.E2E_DATABASE_URL || `sqlite:///${process.env.E2E_DB}`;
+  execFileSync("uv", ["run", "python", "-c", `
+import sys
+from sqlalchemy import MetaData, Table, create_engine
+from db import database_url
+engine = create_engine(database_url(sys.argv[1])); gid, score = sys.argv[2], int(sys.argv[3])
+tables = MetaData()
+stats_table = Table("game_stats", tables, autoload_with=engine)
+records = Table("game_records", tables, autoload_with=engine)
+with engine.begin() as db:
+    stats = dict(db.execute(stats_table.select().where(stats_table.c.lobby_id == gid)).one().stats)
+    stats.update(status="won", score=score, score_parts=[{"label": "the win", "points": score}], score_factor=None, score_version=2)
+    db.execute(stats_table.update().where(stats_table.c.lobby_id == gid).values(status="won", score=score, stats=stats))
+    db.execute(records.update().where(records.c.lobby_id == gid).values(status="won"))
+`, url, id, String(score)], { cwd: path.resolve(process.env.BACKEND_DIR ?? "../back") });
 }
 
 // The newest link of this kind ("confirm-email" | "reset-password") in an

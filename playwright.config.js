@@ -6,6 +6,8 @@
 //   E2E_CHROME=1  use the installed Google Chrome instead of Playwright's
 //   E2E_PROD=1    as in production (npm run e2e:prod): the backend under
 //                 gunicorn, the frontend reaching it at /api on its own address
+//   E2E_DATABASE_URL  another database for the backend, e.g. an empty
+//                 PostgreSQL one (default: a throwaway SQLite file)
 import { defineConfig, devices } from "@playwright/test";
 import os from "os";
 import path from "path";
@@ -43,7 +45,7 @@ export default defineConfig({
       cwd: backendDir,
       url: `http://127.0.0.1:${BACK_PORT}/lobbies`,
       // SMTP_USER empty: test mode (emails go to the log), whatever back/.env says
-      env: { DATABASE_URL: `sqlite:///${db}`, FRONTEND_ORIGINS: `http://localhost:${FRONT_PORT}`, SMTP_USER: "",
+      env: { DATABASE_URL: process.env.E2E_DATABASE_URL || `sqlite:///${db}`, FRONTEND_ORIGINS: `http://localhost:${FRONT_PORT}`, SMTP_USER: "",
              PYTHONUNBUFFERED: "1",     // its log is read by the tests (the emails' links)
              ...(PROD ? { PORT: String(BACK_PORT), TRUST_PROXY: "1" } : {}) },
       reuseExistingServer: false,

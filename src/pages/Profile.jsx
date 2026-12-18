@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useServerJson } from "../lib/useServerJson.js";
 import { useUser } from "../context/UserContext";
+import { GoogleMark } from "./Login.jsx";
 import { formatDuration } from "./GameSummary.jsx";
 import { Team, difficultyName, formatDate } from "./HighScores.jsx";
 import { t, tn, tError } from "../lib/i18n.js";
@@ -13,9 +14,12 @@ const TOTALS = [
 ];
 
 // Your account: a guest turns their profile into an account (same name or
-// another, games kept); an account changes its password.
+// another, games kept); an account changes its password, or adds one if it
+// logs in with Google only; Google can be connected.
 function Account({ me }) {
-  const { register, changePassword } = useUser();
+  const { register, changePassword, refresh, loginWithGoogle } = useUser();
+  const google = useServerJson("/auth/google").data?.enabled;
+  const adding = me.account && !me.password;           // (logs in with Google only)
   const [name, setName] = useState(me.name);
   const [old, setOld] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +35,8 @@ function Account({ me }) {
     try {
       if (me.account) {
         await changePassword(old, password);
-        setNote({ text: t("Password changed."), error: false });
+        setNote({ text: t(adding ? "Password added: you can log in with your name too." : "Password changed."), error: false });
+        if (adding) await refresh();
       } else {
         await register(name.trim(), password);
         setNote({ text: t("Your account is ready: log in with it on any device."), error: false });
@@ -47,7 +52,8 @@ function Account({ me }) {
     <section className="scores-account">
       <h2>{t("Account")}</h2>
       <p className="scores-muted">
-        {me.account ? t("Your name is yours alone: log in with your password on any device.")
+        {adding ? t("You log in with Google. Add a password to log in with your name too.")
+          : me.account ? t("Your name is yours alone: log in with your password on any device.")
           : t("You are playing as a guest. Create an account to keep this name and play from any device: your games and statistics stay.")}
       </p>
       <form onSubmit={submit}>
@@ -55,7 +61,7 @@ function Account({ me }) {
           <input className="input" aria-label={t("Name")} value={name} maxLength={32} autoComplete="username"
                  onChange={(e) => setName(e.target.value)} />
         )}
-        {me.account && (
+        {me.account && !adding && (
           <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Current password")}
                  value={old} onChange={(e) => setOld(e.target.value)} autoComplete="current-password" />
         )}
@@ -65,10 +71,22 @@ function Account({ me }) {
         <input className="input" type="password" placeholder={t("Password again…")} aria-label={t("Password again")}
                value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" maxLength={200} />
         <button className="btn primary" type="submit" disabled={busy}>
-          {t(me.account ? "Change password" : "Create account")}
+          {t(adding ? "Add a password" : me.account ? "Change password" : "Create account")}
         </button>
         {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
       </form>
+      {me.google && <p className="scores-muted">{t("Google is connected: you can log in with it.")}</p>}
+      {google && !me.google && (
+        <>
+          <p className="scores-muted">
+            {t(me.account ? "Or log in with Google too: connect your Google account."
+              : "Or use your Google account: you become an account named after it, and your games and statistics stay.")}
+          </p>
+          <button type="button" className="btn google-btn" onClick={() => loginWithGoogle("/profile")}>
+            <GoogleMark />{t(me.account ? "Connect Google" : "Continue with Google")}
+          </button>
+        </>
+      )}
     </section>
   );
 }
@@ -86,7 +104,7 @@ function EmailBox({ user }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const { sent_to } = await setEmail(email.trim(), password);
+      const { sent_to } = await setEmail(email.trim(), user.password ? password : "");
       setNote({ text: t("We sent a link to {email}: open it to confirm the address (check the spam folder too).", { email: sent_to }), error: false });
       setAddress(""); setPassword("");
     } catch (err) {
@@ -106,8 +124,10 @@ function EmailBox({ user }) {
         <input className="input" type="email" placeholder={t(user.email ? "A new email…" : "Your email…")}
                aria-label={t("Email")} value={email} onChange={(e) => setAddress(e.target.value)}
                autoComplete="email" maxLength={254} required />
-        <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Password for the email")}
-               value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        {user.password && (
+          <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Password for the email")}
+                 value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        )}
         <button className="btn primary" type="submit" disabled={busy}>{t("Send a confirmation link")}</button>
         {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
       </form>
@@ -173,7 +193,7 @@ export default function Profile() {
               </div>
             )}
 
-            {mine && <Account me={{ ...p, account: user.account }} />}
+            {mine && <Account me={{ ...p, account: user.account, password: user.password, google: user.google }} />}
             {mine && user.account && <EmailBox user={user} />}
 
             <h2>{t("Latest games")}</h2>

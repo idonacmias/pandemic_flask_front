@@ -25,3 +25,13 @@
   color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; }
 .login-link:hover { color: var(--text); }
 .login-ok { color: var(--accent); font-size: 13px; line-height: 1.5; margin: 0; }
+
+/* ── or: Continue with Google ── */
+.login-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: -4px 0; }
+.login-or::before, .login-or::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+.google-btn { /* Google's own colours for its button, whatever the theme */
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #fff; color: #1f1f1f; border: 1px solid #747775; font-weight: 500;
+}
+.google-btn:hover { background: #f2f2f2; }
+.google-mark { width: 18px; height: 18px; flex: none; }

@@ -168,6 +168,13 @@ export const HE_ERROR_TEXT = {
   "That name is taken": "השם הזה תפוס", "The server is not answering: try again in a minute": "השרת לא עונה: נסו שוב בעוד דקה", "Login failed": "הכניסה נכשלה", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
   "That name belongs to an account: log in, or choose another name": "השם הזה שייך לחשבון: היכנסו אליו, או בחרו שם אחר",
   "Guests have no password: create an account": "לאורחים אין סיסמה: צרו חשבון",
+  // Log in with Google
+  "This account logs in with Google": "החשבון הזה נכנס עם Google",
+  "Google login isn't set up on this server": "הכניסה עם Google לא מוגדרת בשרת הזה",
+  "The Google login took too long: try again": "הכניסה עם Google לקחה יותר מדי זמן: נסו שוב",
+  "Google login was cancelled": "הכניסה עם Google בוטלה",
+  "Google login didn't work: try again": "הכניסה עם Google לא הצליחה: נסו שוב",
+  "That Google account is connected to another account: try again": "חשבון ה-Google הזה מחובר לחשבון אחר: נסו שוב",
   "This link has expired: ask for a new one": "פג תוקף הקישור: בקשו קישור חדש",
   "That doesn't look like an email address": "זו לא נראית כמו כתובת אימייל",
   "That email belongs to another account": "האימייל הזה שייך לחשבון אחר",
@@ -220,6 +227,15 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  // Log in with Google
+  "Continue with Google": "המשך עם Google", "Connect Google": "חיבור ל-Google",
+  "Back to the game →": "חזרה למשחק ←",
+  "You log in with Google. Add a password to log in with your name too.": "אתם נכנסים עם Google. הוסיפו סיסמה כדי להיכנס גם עם השם שלכם.",
+  "Add a password": "הוספת סיסמה",
+  "Password added: you can log in with your name too.": "הסיסמה נוספה: אפשר להיכנס גם עם השם שלכם.",
+  "Google is connected: you can log in with it.": "Google מחובר: אפשר להיכנס איתו.",
+  "Or log in with Google too: connect your Google account.": "או היכנסו גם עם Google: חברו את חשבון ה-Google שלכם.",
+  "Or use your Google account: you become an account named after it, and your games and statistics stay.": "או השתמשו בחשבון ה-Google שלכם: תקבלו חשבון בשם שלו, והמשחקים והסטטיסטיקות שלכם נשארים.",
   "Please enter your name or email.": "נא להזין שם או אימייל.",
   "Forgot your password? Give your name or email: if your account has a confirmed email, we send it a link to choose a new password.": "שכחתם את הסיסמה? הזינו את השם או האימייל: אם לחשבון יש אימייל מאושר, נשלח אליו קישור לבחירת סיסמה חדשה.",
   "Send the link →": "שליחת הקישור ←",

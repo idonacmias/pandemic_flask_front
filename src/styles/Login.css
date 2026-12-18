@@ -21,3 +21,7 @@
 }
 .login-tabs button.active { background: var(--bg3); color: var(--text); font-weight: 600; }
 .login-tabs button:focus-visible { outline: 2px solid var(--accent); }
+.login-link { align-self: center; background: none; border: none; padding: 2px; cursor: pointer;
+  color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; }
+.login-link:hover { color: var(--text); }
+.login-ok { color: var(--accent); font-size: 13px; line-height: 1.5; margin: 0; }

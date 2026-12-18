@@ -73,6 +73,48 @@ function Account({ me }) {
   );
 }
 
+// Your email (accounts): where a forgotten password's reset link goes.
+// A new address counts once confirmed (the link sent to it).
+function EmailBox({ user }) {
+  const { setEmail } = useUser();
+  const [email, setAddress] = useState("");
+  const [password, setPassword] = useState("");
+  const [note, setNote] = useState({ text: "", error: false });
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { sent_to } = await setEmail(email.trim(), password);
+      setNote({ text: t("We sent a link to {email}: open it to confirm the address (check the spam folder too).", { email: sent_to }), error: false });
+      setAddress(""); setPassword("");
+    } catch (err) {
+      setNote({ text: tError(err.message), error: true });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <section className="scores-account">
+      <h2>{t("Email")}</h2>
+      <p className="scores-muted">
+        {user.email ? t("Your email: {email}. A forgotten password can be reset through it.", { email: user.email })
+          : t("No email yet: add one, so you can reset your password if you forget it.")}
+      </p>
+      <form onSubmit={submit}>
+        <input className="input" type="email" placeholder={t(user.email ? "A new email…" : "Your email…")}
+               aria-label={t("Email")} value={email} onChange={(e) => setAddress(e.target.value)}
+               autoComplete="email" maxLength={254} required />
+        <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Password for the email")}
+               value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        <button className="btn primary" type="submit" disabled={busy}>{t("Send a confirmation link")}</button>
+        {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
+      </form>
+    </section>
+  );
+}
+
 // A player's record (the server's /player/<id>): /profile is your own.
 export default function Profile() {
   const { id = "me" } = useParams();
@@ -132,6 +174,7 @@ export default function Profile() {
             )}
 
             {mine && <Account me={{ ...p, account: user.account }} />}
+            {mine && user.account && <EmailBox user={user} />}
 
             <h2>{t("Latest games")}</h2>
             {p.games.length === 0 && <p className="scores-muted">{t("No finished games yet.")}</p>}

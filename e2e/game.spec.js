@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { player, createRoom, startGame, whoseTurn, playToTheEnd, markWon } from "./helpers.js";
+import { player, createRoom, startGame, whoseTurn, playToTheEnd, markWon, mailLink } from "./helpers.js";
 
 test("two players: invite, ready check, start, move, the other sees it, undo", async ({ browser }) => {
   const ann = await player(browser, "Ann");
@@ -282,4 +282,46 @@ test("accounts: a guest keeps their games as an account, logs in on another devi
   await expect(copycat.getByRole("alert")).toHaveText("That name belongs to an account: log in, or choose another name");
   await bob.goto("/lobbies");
   await expect(bob.locator(".guest-tag")).toBeVisible();                   // Bob is still a guest
+});
+
+test("email: confirm an address, forget the password, reset it from the link", async ({ browser }) => {
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto("/");
+  await phone.getByRole("tab", { name: "Create account" }).click();
+  await phone.getByLabel("Name").fill("Hila");
+  await phone.getByLabel("Password", { exact: true }).fill("hila-first");
+  await phone.getByLabel("Password again").fill("hila-first");
+  await phone.getByLabel("Email (optional)").fill("hila@example.com");
+  await phone.getByRole("button", { name: "Create account →" }).click();
+  await expect(phone).toHaveURL(/\/lobbies$/);
+
+  await phone.goto(await mailLink("confirm-email"));               // the link in the email
+  await expect(phone.getByRole("status")).toContainText("hila@example.com is confirmed");
+  await phone.goto("/profile");
+  await expect(phone.getByText("Your email: hila@example.com", { exact: false })).toBeVisible();
+
+  // another browser: forgot, by email
+  const laptop = await (await browser.newContext()).newPage();
+  await laptop.goto("/");
+  await laptop.getByRole("button", { name: "Forgot your password?" }).click();
+  await laptop.getByLabel("Name or email").fill("HILA@example.com");
+  await laptop.getByRole("button", { name: "Send the link →" }).click();
+  await expect(laptop.getByRole("status")).toContainText("a link is on its way");
+  await laptop.goto(await mailLink("reset-password"));
+  await laptop.getByLabel("New password").fill("hila-second");
+  await laptop.getByLabel("Password again").fill("hila-second");
+  await laptop.getByRole("button", { name: "Save the new password →" }).click();
+  await expect(laptop).toHaveURL(/\/lobbies$/);
+  await expect(laptop.locator(".user-pill")).toContainText("Hila");
+
+  // the phone was logged out; the old password no longer works, the new one does
+  await phone.goto("/lobbies");
+  await expect(phone).toHaveURL(/\/(\?.*)?$/);
+  await phone.getByLabel("Name").fill("Hila");
+  await phone.getByLabel("Password").fill("hila-first");
+  await phone.getByRole("button", { name: "Log in →" }).click();
+  await expect(phone.getByRole("alert")).toHaveText("Wrong name or password");
+  await phone.getByLabel("Password").fill("hila-second");
+  await phone.getByRole("button", { name: "Log in →" }).click();
+  await expect(phone).toHaveURL(/\/lobbies$/);
 });

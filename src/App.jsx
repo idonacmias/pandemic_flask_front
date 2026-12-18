@@ -7,6 +7,7 @@ import Settings from "./pages/Settings";
 import HowToPlay from "./pages/HowToPlay.jsx";
 import HighScores from "./pages/HighScores.jsx";
 import Profile from "./pages/Profile.jsx";
+import { ConfirmEmail, ResetPassword } from "./pages/EmailLink.jsx";
 import ConnectionStatus from "./pages/ConnectionStatus";
 import Login from "./pages/Login";
 import Lobbies from "./pages/Lobbies";
@@ -46,6 +47,8 @@ export default function App() {
               <Route path="/highscores" element={<HighScores />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/player/:id" element={<Profile />} />
+              <Route path="/confirm-email" element={<ConfirmEmail />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/shared/:token" element={<Replay />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>

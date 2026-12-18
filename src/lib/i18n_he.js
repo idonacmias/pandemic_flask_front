@@ -168,6 +168,9 @@ export const HE_ERROR_TEXT = {
   "That name is taken": "השם הזה תפוס", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
   "That name belongs to an account: log in, or choose another name": "השם הזה שייך לחשבון: היכנסו אליו, או בחרו שם אחר",
   "Guests have no password: create an account": "לאורחים אין סיסמה: צרו חשבון",
+  "This link has expired: ask for a new one": "פג תוקף הקישור: בקשו קישור חדש",
+  "That doesn't look like an email address": "זו לא נראית כמו כתובת אימייל",
+  "That email belongs to another account": "האימייל הזה שייך לחשבון אחר",
 };
 
 export const HE_ERRORS = [
@@ -217,6 +220,31 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  "Please enter your name or email.": "נא להזין שם או אימייל.",
+  "Forgot your password? Give your name or email: if your account has a confirmed email, we send it a link to choose a new password.": "שכחתם את הסיסמה? הזינו את השם או האימייל: אם לחשבון יש אימייל מאושר, נשלח אליו קישור לבחירת סיסמה חדשה.",
+  "Send the link →": "שליחת הקישור ←",
+  "Your name or email…": "השם או האימייל שלכם…",
+  "Name or email": "שם או אימייל",
+  "Email (optional)…": "אימייל (לא חובה)…",
+  "Email (optional)": "אימייל (לא חובה)",
+  "Only to reset a forgotten password. We send a link to confirm it.": "רק לאיפוס סיסמה שנשכחה. נשלח קישור לאישור הכתובת.",
+  "If an account has this name or email, a link is on its way. Check your inbox (and the spam folder): the link works for an hour.": "אם יש חשבון עם השם או האימייל הזה, קישור בדרך. בדקו את תיבת הדואר (וגם את תיקיית הספאם): הקישור עובד שעה.",
+  "Forgot your password?": "שכחתם את הסיסמה?",
+  "← Back to log in": "→ חזרה לכניסה",
+  "Email": "אימייל",
+  "Confirming…": "מאשר…",
+  "{email} is confirmed: a forgotten password can be reset through it.": "{email} אושר: דרכו אפשר לאפס סיסמה שנשכחה.",
+  "To your profile →": "לפרופיל שלכם ←",
+  "To the game →": "למשחק ←",
+  "Choose a new password. Every device logged in to your account is logged out.": "בחרו סיסמה חדשה. כל המכשירים המחוברים לחשבון שלכם יתנתקו.",
+  "Save the new password →": "שמירת הסיסמה החדשה ←",
+  "We sent a link to {email}: open it to confirm the address (check the spam folder too).": "שלחנו קישור ל-{email}: פתחו אותו כדי לאשר את הכתובת (בדקו גם בספאם).",
+  "Your email: {email}. A forgotten password can be reset through it.": "האימייל שלכם: {email}. דרכו אפשר לאפס סיסמה שנשכחה.",
+  "No email yet: add one, so you can reset your password if you forget it.": "עוד אין אימייל: הוסיפו אחד, כדי שתוכלו לאפס את הסיסמה אם תשכחו אותה.",
+  "A new email…": "אימייל חדש…",
+  "Your email…": "האימייל שלכם…",
+  "Password for the email": "סיסמה לשינוי האימייל",
+  "Send a confirmation link": "שליחת קישור אישור",
   "Anyone with the link can watch, without logging in, until a year after the game ended (then the replay is deleted; the statistics stay).": "כל מי שיש לו את הקישור יכול לצפות, בלי להתחבר, עד שנה אחרי שהמשחק נגמר (אז השידור החוזר נמחק; הסטטיסטיקה נשארת).",
   "Log in": "כניסה",
   "Create account": "יצירת חשבון",

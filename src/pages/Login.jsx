@@ -14,7 +14,7 @@ const PASSWORD_MIN = 8;
 
 // Log in to an account, create one, or play as a guest (name only).
 export default function Login() {
-  const { user, login, loginAccount, register } = useUser();
+  const { user, login, loginAccount, register, forgotPassword } = useUser();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));     // back to an invite link, etc.
@@ -22,6 +22,8 @@ export default function Login() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);          // forgot: the reset link is on its way
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,11 +32,17 @@ export default function Login() {
     if (user) navigate(next);
   }, [user, navigate, next]);
 
-  const switchTo = (m) => { setMode(m); setError(""); setPassword(""); setRepeat(""); };
+  const switchTo = (m) => { setMode(m); setError(""); setPassword(""); setRepeat(""); setSent(false); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return setError(t("Please enter a name."));
+    if (!name.trim()) return setError(t(mode === "forgot" ? "Please enter your name or email." : "Please enter a name."));
+    if (mode === "forgot") {
+      setLoading(true);
+      try { await forgotPassword(name.trim()); setSent(true); } catch (err) { setError(err.message); }
+      setLoading(false);
+      return;
+    }
     if (mode !== "guest" && !password) return setError(t("Please enter a password."));
     if (mode === "register" && password.length < PASSWORD_MIN) {
       return setError(t("Password: at least {n} characters", { n: PASSWORD_MIN }));
@@ -45,7 +53,7 @@ export default function Login() {
     try {
       if (mode === "guest") await login(name.trim());
       else if (mode === "login") await loginAccount(name.trim(), password);
-      else await register(name.trim(), password);
+      else await register(name.trim(), password, email.trim());
       navigate(next);
     } catch (err) {
       setError(err.message);
@@ -57,8 +65,9 @@ export default function Login() {
     login: "Log in with your name and password.",
     register: "Your name is yours alone, and your games follow you to any device.",
     guest: "Just a name: no password. You can create an account later and keep your games.",
+    forgot: "Forgot your password? Give your name or email: if your account has a confirmed email, we send it a link to choose a new password.",
   }[mode];
-  const submit = { login: "Log in →", register: "Create account →", guest: "Enter →" }[mode];
+  const submit = { login: "Log in →", register: "Create account →", guest: "Enter →", forgot: "Send the link →" }[mode];
 
   return (
     <div className="page login-page">
@@ -69,8 +78,9 @@ export default function Login() {
         </div>
         <div className="login-tabs" role="tablist">
           {MODES.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={mode === id}
-                    className={mode === id ? "active" : ""} onClick={() => switchTo(id)}>
+            <button key={id} type="button" role="tab" aria-selected={mode === id || (mode === "forgot" && id === "login")}
+                    className={mode === id || (mode === "forgot" && id === "login") ? "active" : ""}
+                    onClick={() => switchTo(id)}>
               {t(label)}
             </button>
           ))}
@@ -79,15 +89,15 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
           <input
             className="input"
-            placeholder={t("Your name…")}
-            aria-label={t("Name")}
+            placeholder={t(mode === "forgot" ? "Your name or email…" : "Your name…")}
+            aria-label={t(mode === "forgot" ? "Name or email" : "Name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={32}
             autoComplete={mode === "guest" ? "nickname" : "username"}
             autoFocus
           />
-          {mode !== "guest" && (
+          {(mode === "login" || mode === "register") && (
             <input
               className="input" type="password"
               placeholder={t("Password…")}
@@ -109,10 +119,33 @@ export default function Login() {
               autoComplete="new-password"
             />
           )}
+          {mode === "register" && (
+            <input
+              className="input" type="email"
+              placeholder={t("Email (optional)…")}
+              aria-label={t("Email (optional)")}
+              title={t("Only to reset a forgotten password. We send a link to confirm it.")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              maxLength={254}
+              autoComplete="email"
+            />
+          )}
           {error && <p className="err" role="alert">{tError(error)}</p>}
+          {sent && (
+            <p className="login-ok" role="status">
+              {t("If an account has this name or email, a link is on its way. Check your inbox (and the spam folder): the link works for an hour.")}
+            </p>
+          )}
           <button className="btn primary" type="submit" disabled={loading}>
             {loading ? t("Connecting…") : t(submit)}
           </button>
+          {mode === "login" && (
+            <button type="button" className="login-link" onClick={() => switchTo("forgot")}>{t("Forgot your password?")}</button>
+          )}
+          {mode === "forgot" && (
+            <button type="button" className="login-link" onClick={() => switchTo("login")}>{t("← Back to log in")}</button>
+          )}
         </form>
       </div>
     </div>

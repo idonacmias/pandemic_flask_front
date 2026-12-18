@@ -1,5 +1,7 @@
 import { expect } from "@playwright/test";
 import { execFileSync } from "child_process";
+import fs from "fs";
+import path from "path";
 
 // A player in their own browser (own cookies), logged in as a guest, on the lobbies page.
 export async function player(browser, name) {
@@ -98,4 +100,16 @@ db.execute("update game_stats set status = 'won', score = ?, stats = ? where lob
 db.execute("update game_records set status = 'won' where lobby_id = ?", (gid,))
 db.commit()
 `, process.env.E2E_DB, id, String(score)]);
+}
+
+// The newest link of this kind ("confirm-email" | "reset-password") in an
+// email the backend "sent": in test mode emails are printed in its log.
+export async function mailLink(kind) {
+  const log = path.resolve("e2e-backend.log");
+  for (let i = 0; i < 50; i++) {
+    const links = fs.readFileSync(log, "utf8").match(new RegExp(`http://\\S+/${kind}\\?code=[\\w%-]+`, "g"));
+    if (links) return new URL(links.at(-1)).pathname + new URL(links.at(-1)).search;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`no ${kind} link in the backend's log`);
 }

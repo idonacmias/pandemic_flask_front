@@ -6,7 +6,7 @@ const UserContext = createContext(null);
 // Who is logged in comes from the server's session cookie (GET /me), so a
 // returning player is restored automatically - with the list of their games.
 export function UserProvider({ children }) {
-  const [user, setUser] = useState(null);     // { id, name, account, games: [...] }
+  const [user, setUser] = useState(null);     // { id, name, account, email, games: [...] }
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(() =>
@@ -38,10 +38,17 @@ export function UserProvider({ children }) {
     return data;
   };
 
+  const lang = () => document.documentElement.lang || "en";       // the emails come in this language
   const login = async (name) => loggedIn(await post("/login", { name }));                 // as a guest
   const loginAccount = async (name, password) => loggedIn(await post("/login", { name, password }));
-  const register = async (name, password) => loggedIn(await post("/register", { name, password }));
+  const register = async (name, password, email = "") =>
+    loggedIn(await post("/register", { name, password, email, lang: lang() }));
   const changePassword = (old, next) => post("/account/password", { old, new: next });
+  // Email: a confirmation link to a new address; "forgot my password"; the links.
+  const setEmail = (email, password) => post("/account/email", { email, password, lang: lang() });
+  const forgotPassword = (name) => post("/password/forgot", { name, lang: lang() });
+  const confirmEmail = async (code) => { const data = await post("/account/email/confirm", { code }); await refresh(); return data; };
+  const resetPassword = async (code, password) => loggedIn(await post("/password/reset", { code, password }));
 
   const logout = async () => {
     await fetch(`${SERVER_URL}/logout`, { method: "POST", credentials: "include" }).catch(() => {});
@@ -53,7 +60,8 @@ export function UserProvider({ children }) {
   if (loading) return <div className="page"><div className="empty">Loading…</div></div>;
 
   return (
-    <UserContext.Provider value={{ user, setUser, refresh, login, loginAccount, register, changePassword, logout }}>
+    <UserContext.Provider value={{ user, setUser, refresh, login, loginAccount, register, changePassword,
+                                  setEmail, forgotPassword, confirmEmail, resetPassword, logout }}>
       {children}
     </UserContext.Provider>
   );

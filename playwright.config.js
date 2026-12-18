@@ -36,7 +36,9 @@ export default defineConfig({
       command: `uv run python -c "from app import app, socketio; socketio.run(app, host='127.0.0.1', port=${BACK_PORT}, allow_unsafe_werkzeug=True)" > "${backendLog}" 2>&1`,
       cwd: backendDir,
       url: `http://127.0.0.1:${BACK_PORT}/lobbies`,
-      env: { DATABASE_URL: `sqlite:///${db}`, FRONTEND_ORIGINS: `http://localhost:${FRONT_PORT}` },
+      // SMTP_USER empty: test mode (emails go to the log), whatever back/.env says
+      env: { DATABASE_URL: `sqlite:///${db}`, FRONTEND_ORIGINS: `http://localhost:${FRONT_PORT}`, SMTP_USER: "",
+             PYTHONUNBUFFERED: "1" },   // its log is read by the tests (the emails' links)
       reuseExistingServer: false,
       timeout: 120_000,
     },

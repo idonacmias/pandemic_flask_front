@@ -32,7 +32,10 @@ export default function Room() {
   useEffect(() => {
     if (!socket || !user) return;
 
-    socket.emit("join_lobby", { lobby_id: id });
+    // join the room now, and again after every reconnect (a new connection
+    // is in no room: without this the page would stop hearing the others)
+    const join = () => socket.emit("join_lobby", { lobby_id: id });
+    join();
 
     const onRoomState = (data) => {
       if (data.id !== id) return;
@@ -58,6 +61,7 @@ export default function Room() {
       else if (/removed|full|Invalid lobby/.test(msg)) navigate("/lobbies", { state: { notice: tError(msg) } });
     };
 
+    socket.on("connect", join);
     socket.on("room_state", onRoomState);
     socket.on("chat_history", onHistory);
     socket.on("new_message", onMessage);
@@ -67,6 +71,7 @@ export default function Room() {
     socket.on("game_error", onError);
     socket.on("error", onJoinError);
     return () => {
+      socket.off("connect", join);
       socket.off("room_state", onRoomState);
       socket.off("chat_history", onHistory);
       socket.off("new_message", onMessage);

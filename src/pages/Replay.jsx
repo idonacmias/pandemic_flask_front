@@ -42,7 +42,7 @@ function ReplayView() {
   useEffect(() => {
     fetch(token ? `${SERVER_URL}/shared/${token}` : `${SERVER_URL}/replay/${id}`, { credentials: "include" })
       .then(async (r) => {
-        const body = await r.json();
+        const body = await r.json().catch(() => ({ error: "The server is not answering: try again in a minute" }));
         if (!r.ok) throw new Error(body.error || `error ${r.status}`);
         setData(body);
       })
@@ -56,7 +56,7 @@ function ReplayView() {
     setShareError("");
     try {
       const r = await fetch(`${SERVER_URL}/replay/${id}/share`, { method: on ? "POST" : "DELETE", credentials: "include" });
-      const body = await r.json();
+      const body = await r.json().catch(() => ({ error: "The server is not answering: try again in a minute" }));
       if (!r.ok) throw new Error(body.error || `error ${r.status}`);
       setData((d) => ({ ...d, share_token: body.share_token }));
     } catch (e) {

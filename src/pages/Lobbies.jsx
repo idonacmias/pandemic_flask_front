@@ -39,7 +39,7 @@ export default function Lobbies() {
     if (!socket) return;
 
     // Fetch current lobbies via REST on mount
-    fetch(`${SERVER_URL}/lobbies`)
+    fetch(`${SERVER_URL}/lobbies`, { credentials: "include" })     // (your private rooms too)
       .then((r) => r.json())
       .then(setLobbies)
       .catch(() => {});

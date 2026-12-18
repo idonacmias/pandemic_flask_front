@@ -27,13 +27,22 @@ export function stepTitle(step, lines) {
   return first.includes(step.player) ? tLog(first) : `${step.player}: ${tLog(first)}`;
 }
 
-// The log lines a step added, oldest first (the log is newest first and capped).
+// The log lines a step added, oldest first (the log is newest first and
+// capped). A step puts k new lines on top: the smallest k after which the
+// rest of the log is the previous log (as much of it as the cap left), so a
+// new line that repeats the previous newest one still counts as new.
 // An undo rewinds the log to before the undone action and adds one line, so
-// the previous newest line is gone: then only the newest line is new.
+// nothing matches: then only the newest line is new.
 export function newLines(prev, cur) {
   if (!prev) return cur.log.slice().reverse();
-  const at = prev.log.length ? cur.log.indexOf(prev.log[0]) : cur.log.length;
-  return (at < 0 ? cur.log.slice(0, 1) : cur.log.slice(0, at)).slice().reverse();
+  if (!prev.log.length) return cur.log.slice().reverse();
+  for (let k = 0; k < cur.log.length; k++) {
+    const overlap = Math.min(prev.log.length, cur.log.length - k);
+    let same = true;
+    for (let j = 0; j < overlap && same; j++) same = cur.log[k + j] === prev.log[j];
+    if (same) return cur.log.slice(0, k).reverse();
+  }
+  return cur.log.slice(0, 1);
 }
 
 // Where each turn starts: the indexes of `states` whose turn number differs

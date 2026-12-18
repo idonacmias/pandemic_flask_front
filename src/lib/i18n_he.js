@@ -165,7 +165,7 @@ export const HE_ERROR_TEXT = {
   "This room no longer exists": "החדר הזה כבר לא קיים",
   // accounts
   "Wrong name or password": "שם או סיסמה שגויים", "Wrong password": "סיסמה שגויה",
-  "That name is taken": "השם הזה תפוס", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
+  "That name is taken": "השם הזה תפוס", "The server is not answering: try again in a minute": "השרת לא עונה: נסו שוב בעוד דקה", "Login failed": "הכניסה נכשלה", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
   "That name belongs to an account: log in, or choose another name": "השם הזה שייך לחשבון: היכנסו אליו, או בחרו שם אחר",
   "Guests have no password: create an account": "לאורחים אין סיסמה: צרו חשבון",
   "This link has expired: ask for a new one": "פג תוקף הקישור: בקשו קישור חדש",

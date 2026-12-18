@@ -10,7 +10,7 @@ export function useServerJson(path) {
     setResult({ data: null, error: "" });
     fetch(`${SERVER_URL}${path}`, { credentials: "include" })
       .then(async (r) => {
-        const body = await r.json();
+        const body = await r.json().catch(() => ({ error: "The server is not answering: try again in a minute" }));
         if (!r.ok) throw new Error(body.error || `error ${r.status}`);
         if (!gone) setResult({ data: body, error: "" });
       })

@@ -26,8 +26,9 @@ export function UserProvider({ children }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error ?? "Login failed");
+    // (not JSON: a proxy's error page, e.g. while the server wakes up)
+    const data = await r.json().catch(() => ({ error: "The server is not answering: try again in a minute" }));
+    if (!r.ok || data.error) throw new Error(data.error ?? "Login failed");
     return data;
   };
 

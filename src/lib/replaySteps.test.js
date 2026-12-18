@@ -39,3 +39,15 @@ test("epidemics, outbreaks and cures are marked", () => {
     { index: 4, kind: "cure", text: "Bob discovers the cure for Blue!" },
   ]);
 });
+
+test("a new line that repeats the previous newest one is still new", () => {
+  const prev = { log: ["Ann treats 1 Red cube(s) in Lagos", "Ann: Cairo -> Lagos (driving)"] };
+  const cur = { log: ["Ann treats 1 Red cube(s) in Lagos", ...prev.log] };
+  expect(newLines(prev, cur)).toEqual(["Ann treats 1 Red cube(s) in Lagos"]);
+});
+
+test("a capped log: the oldest lines fall off the end", () => {
+  const prev = { log: ["c", "b", "a"] };
+  const cur = { log: ["e", "d", "c"] };        // two new lines, the cap dropped two
+  expect(newLines(prev, cur)).toEqual(["d", "e"]);
+});

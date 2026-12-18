@@ -12,6 +12,14 @@ const MODES = [
   ["guest", "Play as guest"],
 ];
 const PASSWORD_MIN = 8;
+// What the server says when Google sends the player back without a login
+// (only these: the address is anyone's to write, so other text isn't shown).
+const GOOGLE_ERRORS = [
+  "Google login isn't set up on this server", "The Google login took too long: try again",
+  "Google login was cancelled", "Google login didn't work: try again",
+  "That Google account is connected to another account", "This link has expired: ask for a new one",
+  "This link doesn't work (any more)",
+];
 
 // Log in to an account, create one, or play as a guest (name only).
 export default function Login() {
@@ -19,7 +27,8 @@ export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));     // back to an invite link, etc.
-  const googleError = params.get("google_error");  // back from Google without a login
+  const googleError = params.get("google_error") === null ? null    // back from Google without a login
+    : GOOGLE_ERRORS.find((e) => e === params.get("google_error")) ?? "Google login didn't work: try again";
   const google = useServerJson("/auth/google").data?.enabled;
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");

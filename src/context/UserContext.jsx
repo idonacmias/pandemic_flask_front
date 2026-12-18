@@ -50,10 +50,13 @@ export function UserProvider({ children }) {
   const forgotPassword = (name) => post("/password/forgot", { name, lang: lang() });
   const confirmEmail = async (code) => { const data = await post("/account/email/confirm", { code }); await refresh(); return data; };
   const resetPassword = async (code, password) => loggedIn(await post("/password/reset", { code, password }));
-  // "Continue with Google": the whole page goes to Google and comes back to `next`.
-  const loginWithGoogle = (next) => {
-    window.location.assign(`${SERVER_URL}/auth/google/start?next=${encodeURIComponent(next)}&lang=${lang()}`);
+  // "Continue with Google": the whole page goes to Google and comes back to
+  // `next`. link: a code from connectGoogle (the profile's "Connect Google").
+  const loginWithGoogle = (next, link = "") => {
+    window.location.assign(`${SERVER_URL}/auth/google/start?next=${encodeURIComponent(next)}&lang=${lang()}`
+      + `&link=${encodeURIComponent(link)}`);
   };
+  const connectGoogle = async (password) => loginWithGoogle("/profile", (await post("/account/google", { password })).code);
 
   const logout = async () => {
     await fetch(`${SERVER_URL}/logout`, { method: "POST", credentials: "include" }).catch(() => {});
@@ -66,7 +69,7 @@ export function UserProvider({ children }) {
 
   return (
     <UserContext.Provider value={{ user, setUser, refresh, login, loginAccount, register, changePassword,
-                                  setEmail, forgotPassword, confirmEmail, resetPassword, loginWithGoogle, logout }}>
+                                  setEmail, forgotPassword, confirmEmail, resetPassword, loginWithGoogle, connectGoogle, logout }}>
       {children}
     </UserContext.Provider>
   );

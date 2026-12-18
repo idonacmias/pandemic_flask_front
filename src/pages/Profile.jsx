@@ -17,7 +17,7 @@ const TOTALS = [
 // another, games kept); an account changes its password, or adds one if it
 // logs in with Google only; Google can be connected.
 function Account({ me }) {
-  const { register, changePassword, refresh, loginWithGoogle } = useUser();
+  const { register, changePassword, refresh, loginWithGoogle, connectGoogle } = useUser();
   const google = useServerJson("/auth/google").data?.enabled;
   const adding = me.account && !me.password;           // (logs in with Google only)
   const [name, setName] = useState(me.name);
@@ -26,6 +26,15 @@ function Account({ me }) {
   const [repeat, setRepeat] = useState("");
   const [note, setNote] = useState({ text: "", error: false });
   const [busy, setBusy] = useState(false);
+  const [connecting, setConnecting] = useState(false);     // "Connect Google": asks for the password first
+  const [googlePassword, setGooglePassword] = useState("");
+  const [googleNote, setGoogleNote] = useState("");
+
+  const connect = async (e) => {
+    e.preventDefault();
+    setGoogleNote("");
+    try { await connectGoogle(googlePassword); } catch (err) { setGoogleNote(tError(err.message)); }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -43,7 +52,7 @@ function Account({ me }) {
       }
       setOld(""); setPassword(""); setRepeat("");
     } catch (err) {
-      setNote({ text: tError(err.message), error: true });
+      setNote({ text: tError(err.message), error: true, again: err.message === AGAIN });
     }
     setBusy(false);
   };
@@ -74,6 +83,7 @@ function Account({ me }) {
           {t(adding ? "Add a password" : me.account ? "Change password" : "Create account")}
         </button>
         {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
+        {note.again && <AgainWithGoogle />}
       </form>
       {me.google && <p className="scores-muted">{t("Google is connected: you can log in with it.")}</p>}
       {google && !me.google && (
@@ -82,12 +92,34 @@ function Account({ me }) {
             {t(me.account ? "Or log in with Google too: connect your Google account."
               : "Or use your Google account: you become an account named after it, and your games and statistics stay.")}
           </p>
-          <button type="button" className="btn google-btn" onClick={() => loginWithGoogle("/profile")}>
-            <GoogleMark />{t(me.account ? "Connect Google" : "Continue with Google")}
-          </button>
+          {me.account && connecting ? (
+            <form onSubmit={connect}>
+              <input className="input" type="password" placeholder={t("Current password…")} aria-label={t("Password to connect Google")}
+                     value={googlePassword} onChange={(e) => setGooglePassword(e.target.value)} autoComplete="current-password" required autoFocus />
+              <button type="submit" className="btn google-btn"><GoogleMark />{t("Connect Google")}</button>
+              {googleNote && <p className="err" role="alert">{googleNote}</p>}
+            </form>
+          ) : (
+            <button type="button" className="btn google-btn"
+                    onClick={() => (me.account ? setConnecting(true) : loginWithGoogle("/profile"))}>
+              <GoogleMark />{t(me.account ? "Connect Google" : "Continue with Google")}
+            </button>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+// An account without a password changes its password or email only just
+// after logging in with Google (the server says so otherwise): this does it.
+const AGAIN = "For safety, log in with Google again first";
+function AgainWithGoogle() {
+  const { loginWithGoogle } = useUser();
+  return (
+    <button type="button" className="btn google-btn" onClick={() => loginWithGoogle("/profile")}>
+      <GoogleMark />{t("Log in with Google again")}
+    </button>
   );
 }
 
@@ -108,7 +140,7 @@ function EmailBox({ user }) {
       setNote({ text: t("We sent a link to {email}: open it to confirm the address (check the spam folder too).", { email: sent_to }), error: false });
       setAddress(""); setPassword("");
     } catch (err) {
-      setNote({ text: tError(err.message), error: true });
+      setNote({ text: tError(err.message), error: true, again: err.message === AGAIN });
     }
     setBusy(false);
   };
@@ -130,6 +162,7 @@ function EmailBox({ user }) {
         )}
         <button className="btn primary" type="submit" disabled={busy}>{t("Send a confirmation link")}</button>
         {note.text && <p className={note.error ? "err" : "scores-ok"} role={note.error ? "alert" : "status"}>{note.text}</p>}
+        {note.again && <AgainWithGoogle />}
       </form>
     </section>
   );

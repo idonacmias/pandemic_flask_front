@@ -8,6 +8,8 @@ const UserContext = createContext(null);
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);     // { id, name, account, email, games: [...] }
   const [loading, setLoading] = useState(true);
+  const [welcome, setWelcome] = useState(null);  // { name, email }: a new account (pages/Welcome.jsx)
+  const closeWelcome = useCallback(() => setWelcome(null), []);
 
   const refresh = useCallback(() =>
     fetch(`${SERVER_URL}/me`, { credentials: "include" })
@@ -42,8 +44,11 @@ export function UserProvider({ children }) {
   const lang = () => document.documentElement.lang || "en";       // the emails come in this language
   const login = async (name) => loggedIn(await post("/login", { name }));                 // as a guest
   const loginAccount = async (name, password) => loggedIn(await post("/login", { name, password }));
-  const register = async (name, password, email = "") =>
-    loggedIn(await post("/register", { name, password, email, lang: lang() }));
+  const register = async (name, password, email = "") => {
+    const data = await loggedIn(await post("/register", { name, password, email, lang: lang() }));
+    setWelcome({ name: data.name ?? name, email });
+    return data;
+  };
   const changePassword = (old, next) => post("/account/password", { old, new: next });
   // Email: a confirmation link to a new address; "forgot my password"; the links.
   const setEmail = (email, password) => post("/account/email", { email, password, lang: lang() });
@@ -61,6 +66,7 @@ export function UserProvider({ children }) {
   const logout = async () => {
     await fetch(`${SERVER_URL}/logout`, { method: "POST", credentials: "include" }).catch(() => {});
     setUser(null);
+    setWelcome(null);
     reconnectSocket();
   };
 
@@ -69,7 +75,8 @@ export function UserProvider({ children }) {
 
   return (
     <UserContext.Provider value={{ user, setUser, refresh, login, loginAccount, register, changePassword,
-                                  setEmail, forgotPassword, confirmEmail, resetPassword, loginWithGoogle, connectGoogle, logout }}>
+                                  setEmail, forgotPassword, confirmEmail, resetPassword, loginWithGoogle, connectGoogle, logout,
+                                  welcome, closeWelcome }}>
       {children}
     </UserContext.Provider>
   );

@@ -252,6 +252,9 @@ test("accounts: a guest keeps their games as an account, logs in on another devi
   await rina.getByLabel("Password", { exact: true }).fill("rina-secret");
   await rina.getByLabel("Password again").fill("rina-secret");
   await rina.getByRole("button", { name: "Create account" }).click();
+  await expect(rina.getByRole("dialog")).toContainText("Welcome, Rina!");
+  await rina.getByRole("button", { name: "Let's play →" }).click();
+  await expect(rina.getByRole("dialog")).toHaveCount(0);
   await expect(rina.getByText("Your account is ready", { exact: false })).toBeVisible();
   await expect(rina.getByRole("button", { name: "Change password" })).toBeVisible();
   await expect(rina.getByText("1 game in progress", { exact: false })).toBeVisible();   // her game is still hers
@@ -294,6 +297,11 @@ test("email: confirm an address, forget the password, reset it from the link", a
   await phone.getByLabel("Email (optional)").fill("hila@example.com");
   await phone.getByRole("button", { name: "Create account →" }).click();
   await expect(phone).toHaveURL(/\/lobbies$/);
+  const welcome = phone.getByRole("dialog");                        // the welcome, and where the link went
+  await expect(welcome).toContainText("Welcome, Hila!");
+  await expect(welcome).toContainText("We sent a confirmation link to hila@example.com");
+  await phone.getByRole("button", { name: "Let's play →" }).click();
+  await expect(welcome).toHaveCount(0);
 
   await phone.goto(await mailLink("confirm-email"));               // the link in the email
   await expect(phone.getByRole("status")).toContainText("hila@example.com is confirmed");

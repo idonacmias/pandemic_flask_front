@@ -19,3 +19,5 @@
   background: none; border: none; cursor: pointer;
   color: var(--muted); font-size: 12px; text-decoration: underline;
 }
+.welcome-title { margin: 0 0 10px; font-size: 1.3rem; color: var(--accent); }
+.confirm-buttons .btn { width: auto; padding-inline: 16px; }

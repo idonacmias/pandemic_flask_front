@@ -229,6 +229,11 @@ export const HE_ERRORS = [
 
 // The interface. Filled page by page; anything missing stays English.
 export const HE = {
+  // Welcome, after creating an account
+  "Welcome, {name}!": "ברוכים הבאים, {name}!",
+  "Your name is yours now, and your games follow you to any device.": "השם שלכם שמור לכם, והמשחקים שלכם יעברו איתכם לכל מכשיר.",
+  "We sent a confirmation link to {email}. Open it to confirm the address.": "שלחנו קישור אישור אל {email}. פתחו אותו כדי לאשר את הכתובת.",
+  "Let's play →": "בואו נשחק ←",
   // Log in with Google
   "Continue with Google": "המשך עם Google", "Connect Google": "חיבור ל-Google",
   "Back to the game →": "חזרה למשחק ←",

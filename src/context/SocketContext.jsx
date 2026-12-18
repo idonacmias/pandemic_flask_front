@@ -1,15 +1,19 @@
 import { createContext, useContext } from "react";
 import { io } from "socket.io-client";
 
-// Set VITE_SERVER_URL (at build time) to run against another backend.
+// VITE_SERVER_URL (at build time) says where the backend is: an address
+// ("http://localhost:5000", the default) or a path on this site's own
+// address ("/api", in production: deploy/Caddyfile sends /api/* to it).
 export const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
+const SAME_SITE = SERVER_URL.startsWith("/");
 
 const SocketContext = createContext(null);
 
 // Create socket ONCE outside the component, at module level.
 // withCredentials: the session cookie goes with the handshake, and the server
 // logs the socket in from it.
-const socket = io(SERVER_URL, { transports: ["websocket"], withCredentials: true });
+const options = { transports: ["websocket"], withCredentials: true };
+const socket = SAME_SITE ? io({ ...options, path: `${SERVER_URL}/socket.io` }) : io(SERVER_URL, options);
 
 // The cookie is read at the handshake, so after logging in / out over HTTP the
 // socket reconnects to pick up the new cookie.

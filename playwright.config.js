@@ -4,6 +4,8 @@
 //
 //   BACKEND_DIR   where the backend repo is (default ../back)
 //   E2E_CHROME=1  use the installed Google Chrome instead of Playwright's
+//   E2E_PROD=1    as in production (npm run e2e:prod): the backend under
+//                 gunicorn, the frontend reaching it at /api on its own address
 import { defineConfig, devices } from "@playwright/test";
 import os from "os";
 import path from "path";
@@ -13,6 +15,10 @@ const backendDir = path.resolve(process.env.BACKEND_DIR ?? "../back");
 // E2E_DB: set here, in the runner, so the test workers (other processes) know it too
 const db = (process.env.E2E_DB ??= path.join(os.tmpdir(), `pandemic-e2e-${process.pid}.db`));
 const backendLog = path.resolve("e2e-backend.log");     // the backend's output, for when a test fails
+const PROD = !!process.env.E2E_PROD;
+const backendCommand = PROD
+  ? `uv run gunicorn -c gunicorn.conf.py app:app`
+  : `uv run python -c "from app import app, socketio; socketio.run(app, host='127.0.0.1', port=${BACK_PORT}, allow_unsafe_werkzeug=True)"`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -33,19 +39,21 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `uv run python -c "from app import app, socketio; socketio.run(app, host='127.0.0.1', port=${BACK_PORT}, allow_unsafe_werkzeug=True)" > "${backendLog}" 2>&1`,
+      command: `${backendCommand} > "${backendLog}" 2>&1`,
       cwd: backendDir,
       url: `http://127.0.0.1:${BACK_PORT}/lobbies`,
       // SMTP_USER empty: test mode (emails go to the log), whatever back/.env says
       env: { DATABASE_URL: `sqlite:///${db}`, FRONTEND_ORIGINS: `http://localhost:${FRONT_PORT}`, SMTP_USER: "",
-             PYTHONUNBUFFERED: "1" },   // its log is read by the tests (the emails' links)
+             PYTHONUNBUFFERED: "1",     // its log is read by the tests (the emails' links)
+             ...(PROD ? { PORT: String(BACK_PORT), TRUST_PROXY: "1" } : {}) },
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
       command: `npx vite build --outDir e2e-build --emptyOutDir && npx vite preview --outDir e2e-build --port ${FRONT_PORT} --strictPort`,
       url: `http://localhost:${FRONT_PORT}`,
-      env: { VITE_SERVER_URL: `http://localhost:${BACK_PORT}` },
+      env: PROD ? { VITE_SERVER_URL: "/api", API_PROXY: `http://127.0.0.1:${BACK_PORT}` }
+                : { VITE_SERVER_URL: `http://localhost:${BACK_PORT}` },
       reuseExistingServer: false,
       timeout: 120_000,
     },

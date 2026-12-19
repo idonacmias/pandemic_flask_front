@@ -16,6 +16,12 @@ const SocketContext = createContext(null);
 const options = { transports: ["websocket"], withCredentials: true, autoConnect: false };
 const socket = SAME_SITE ? io({ ...options, path: `${SERVER_URL}/socket.io` }) : io(SERVER_URL, options);
 
+// While waiting for a place in a full server, each try says so: after a restart
+// those who were in go first (the server's lib/capacity.py).
+export function sayWaiting(waiting) {
+  socket.io.opts.query = waiting ? { waiting: 1 } : {};
+}
+
 // The cookie is read at the handshake, so after logging in / out over HTTP the
 // socket reconnects to pick up the new cookie.
 export function reconnectSocket() {

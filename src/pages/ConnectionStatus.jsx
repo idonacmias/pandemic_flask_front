@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SERVER_URL, connectSocket, useSocket } from "../context/SocketContext";
+import { SERVER_URL, connectSocket, sayWaiting, useSocket } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import { t, tError } from "../lib/i18n.js";
 import "../styles/Confirm.css";
@@ -28,17 +28,19 @@ export default function ConnectionStatus() {
     if (!user) return;
     let timer = null, gone = false;
     const lost = () => {
-      clearTimeout(timer);
+      if (timer) return;                  // (each failed try comes here: it must not start the wait again)
       timer = setTimeout(async () => {
+        timer = null;
         const why = await fetch(`${SERVER_URL}/connection`, { credentials: "include" })
           .then((r) => r.json()).catch(() => null);
         if (gone || socket.connected) return;
         if (why?.error === "Not logged in") refresh();       // (the login ended: back to the login page)
+        if (BOXES[why?.error]) sayWaiting(true);             // (until it gets in)
         setRefused(why?.error ? why : null);
         setDown(true);
       }, DELAY_MS);
     };
-    const back = () => { clearTimeout(timer); setDown(false); setRefused(null); setRead(false); setAway(false); };
+    const back = () => { clearTimeout(timer); timer = null; sayWaiting(false); setDown(false); setRefused(null); setRead(false); setAway(false); };
     const given = () => setAway(true);
     if (!socket.connected) lost();
     socket.on("connect", back);

@@ -40,6 +40,12 @@ test("high scores: ranked games, private rooms unnamed, filters ask the server a
   expect(answers.at(-1)).toContain("bracket=classic");
   fireEvent.click(screen.getByRole("tab", { name: "Unlimited undo" }));
   await waitFor(() => expect(answers.at(-1)).toMatch(/bracket=unlimited_undo&difficulty=6$/));
+  // and a list for every team size
+  expect(screen.getAllByRole("tab").map((x) => x.textContent).slice(3)).toEqual(["All players", "1 player", "2 players", "3 players", "4 players"]);
+  fireEvent.click(screen.getByRole("tab", { name: "1 player" }));
+  await waitFor(() => expect(answers.at(-1)).toMatch(/bracket=unlimited_undo&players=1&difficulty=6$/));
+  fireEvent.click(screen.getByRole("tab", { name: "All players" }));
+  await waitFor(() => expect(answers.at(-1)).not.toContain("players="));
   expect(screen.getByRole("tab", { name: "Classic" })).toHaveAttribute("aria-selected", "false");
 });
 

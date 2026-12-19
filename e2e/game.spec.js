@@ -187,6 +187,10 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   await expect(cid.getByText("No won games yet. Be the first!")).toBeVisible();
   await cid.getByRole("tab", { name: "Classic" }).click();
   await expect(row).toContainText("1234");
+  await cid.getByRole("tab", { name: "3 players" }).click();
+  await expect(cid.getByText("No won games with these settings yet. Be the first!")).toBeVisible();
+  await cid.getByRole("tab", { name: "2 players" }).click();
+  await expect(row).toContainText("1234");
   await row.getByRole("link", { name: "Replay" }).click();
   await expect(cid).toHaveURL(new RegExp(`/replay/${id}$`));
   await expect(cid.getByText("Game summary")).toBeVisible();

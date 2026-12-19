@@ -18,6 +18,7 @@
 .scores-filters .chosen select { border-color: var(--accent); }
 .scores-brackets { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
 .scores-brackets button { padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.scores-brackets.small button { padding: 5px 12px; font-size: 13px; }
 .scores-brackets button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
 .scores-badge { display: block; color: var(--muted); font-size: 11px; }
 

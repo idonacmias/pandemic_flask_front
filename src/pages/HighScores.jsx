@@ -29,19 +29,15 @@ const BRACKETS = [
   ["multi_role", "Same role twice", "Normal undo, and players may have the same role."],
   ["unlimited_undo", "Unlimited undo", "Any move can be taken back, as often as you like: these games only compete with each other."],
 ];
-// Inside a bracket: [name in the query, label, [[value, text], ...]]
-const FILTERS = [
-  ["difficulty", "Difficulty", [4, 5, 6].map((d) => [d, DIFFICULTY[d]])],
-  ["players", "Players", [2, 3, 4].map((n) => [n, String(n)])],
-];
+// Each has a list for every team size too (more players: harder to win). "" = all.
+const TEAM_SIZES = [["", "All players"], ["1", "1 player"], ["2", "2 players"], ["3", "3 players"], ["4", "4 players"]];
 const BADGES = [["multi_role", "same role twice"], ["tutorial", "tutorial"]];
 
 export default function HighScores() {
   const [bracket, setBracket] = useState("classic");
-  const [chosen, setChosen] = useState({});            // filter -> value, only the chosen ones
-  const choose = (name, value) => setChosen(({ [name]: _, ...rest }) => (value === "" ? rest : { ...rest, [name]: value }));
-  const filtered = Object.keys(chosen).length > 0;
-  const query = new URLSearchParams({ limit: 50, bracket, ...chosen });
+  const [players, setPlayers] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const query = new URLSearchParams({ limit: 50, bracket, ...(players && { players }), ...(difficulty && { difficulty }) });
   const { data, error } = useServerJson(`/highscores?${query}`);
 
   return (
@@ -55,20 +51,23 @@ export default function HighScores() {
           ))}
         </div>
         <p className="scores-muted">{t(BRACKETS.find(([name]) => name === bracket)[2])}</p>
-        <div className="scores-filters">
-          {FILTERS.map(([name, label, values]) => (
-            <label key={name} className={name in chosen ? "chosen" : ""}>{t(label)}
-              <select value={chosen[name] ?? ""} onChange={(e) => choose(name, e.target.value)}>
-                <option value="">{t("all")}</option>
-                {values.map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
-              </select>
-            </label>
+        <div className="scores-brackets small" role="tablist" aria-label={t("Players")}>
+          {TEAM_SIZES.map(([n, label]) => (
+            <button key={n} role="tab" aria-selected={players === n} onClick={() => setPlayers(n)}>{t(label)}</button>
           ))}
+        </div>
+        <div className="scores-filters">
+          <label className={difficulty ? "chosen" : ""}>{t("Difficulty")}
+            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+              <option value="">{t("all")}</option>
+              {[4, 5, 6].map((d) => <option key={d} value={d}>{difficultyName(d)}</option>)}
+            </select>
+          </label>
         </div>
 
         {error && <p className="err">{tError(error)}</p>}
         {!data && !error && <p className="scores-muted">{t("Loading…")}</p>}
-        {data && data.games.length === 0 && <p className="scores-muted">{filtered ? t("No won games with these settings yet. Be the first!") : t("No won games yet. Be the first!")}</p>}
+        {data && data.games.length === 0 && <p className="scores-muted">{players || difficulty ? t("No won games with these settings yet. Be the first!") : t("No won games yet. Be the first!")}</p>}
         {data && data.games.length > 0 && (
           <table className="scores-table">
             <thead>

@@ -11,9 +11,14 @@
 .scores .summary-tiles { margin-top: 16px; }
 .scores-small { font-size: 1rem !important; }
 
-.scores-filters { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 16px; }
-.scores-filters label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.scores-filters select { width: auto; }
+.scores-filters { display: flex; align-items: end; gap: 12px 16px; flex-wrap: wrap; margin: 12px 0 16px; }
+.scores-filters label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.scores-filters select { width: auto; min-width: 110px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); color: var(--text); font: inherit; }
+.scores-filters .chosen { color: var(--accent); }
+.scores-filters .chosen select { border-color: var(--accent); }
+.scores-all { padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.scores-all[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.scores-badge { display: block; color: var(--muted); font-size: 11px; }
 
 .scores-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .scores-table th { font-weight: normal; color: var(--muted); font-size: 11px; text-align: start; }

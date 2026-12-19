@@ -180,8 +180,13 @@ test("the end of a game: statistics on the game-over screen and with the replay"
   await expect(row).toContainText("To the end");
   await expect(row.getByRole("link", { name: "Ann" })).toBeVisible();
   await cid.getByLabel("Difficulty").selectOption({ label: "Heroic" });
-  await expect(cid.getByText("No won games yet. Be the first!")).toBeVisible();
-  await cid.getByLabel("Difficulty").selectOption({ label: "all" });
+  await expect(cid.getByText("No won games with these settings yet. Be the first!")).toBeVisible();
+  await cid.getByRole("button", { name: "All scores" }).click();
+  await expect(row).toContainText("1234");
+  await cid.getByLabel("Undo").selectOption({ label: "unlimited" });
+  await expect(cid.getByText("No won games with these settings yet. Be the first!")).toBeVisible();
+  await cid.getByLabel("Undo").selectOption({ label: "normal" });
+  await expect(row).toContainText("1234");
   await row.getByRole("link", { name: "Replay" }).click();
   await expect(cid).toHaveURL(new RegExp(`/replay/${id}$`));
   await expect(cid.getByText("Game summary")).toBeVisible();

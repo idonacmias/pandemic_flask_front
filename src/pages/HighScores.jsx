@@ -23,11 +23,23 @@ export function Team({ team }) {
   );
 }
 
-// The best won games (the server's /highscores), by difficulty and team size.
+// Every setting has its own lists; "all" of every one is the list of all scores.
+// [name in the query, label, [[value, text], ...]]
+const FILTERS = [
+  ["difficulty", "Difficulty", [4, 5, 6].map((d) => [d, DIFFICULTY[d]])],
+  ["players", "Players", [2, 3, 4].map((n) => [n, String(n)])],
+  ["multi_role", "Same role twice", [[0, "not allowed"], [1, "allowed"]]],
+  ["unlimited_undo", "Undo", [[0, "normal"], [1, "unlimited"]]],
+  ["tutorial", "Tutorial", [[0, "without"], [1, "with"]]],
+];
+const BADGES = [["multi_role", "same role twice"], ["unlimited_undo", "unlimited undo"], ["tutorial", "tutorial"]];
+
+// The best won games (the server's /highscores): all, or those of some settings.
 export default function HighScores() {
-  const [difficulty, setDifficulty] = useState("");
-  const [players, setPlayers] = useState("");
-  const query = new URLSearchParams({ limit: 50, ...(difficulty && { difficulty }), ...(players && { players }) });
+  const [chosen, setChosen] = useState({});            // setting -> value, only the chosen ones
+  const choose = (name, value) => setChosen(({ [name]: _, ...rest }) => (value === "" ? rest : { ...rest, [name]: value }));
+  const all = Object.keys(chosen).length === 0;
+  const query = new URLSearchParams({ limit: 50, ...chosen });
   const { data, error } = useServerJson(`/highscores?${query}`);
 
   return (
@@ -36,23 +48,20 @@ export default function HighScores() {
         <Link className="rules-back" to="/lobbies">{t("← Back")}</Link>
         <h1>{t("High scores")}</h1>
         <div className="scores-filters">
-          <label>{t("Difficulty")}
-            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              <option value="">{t("all")}</option>
-              {[4, 5, 6].map((d) => <option key={d} value={d}>{difficultyName(d)}</option>)}
-            </select>
-          </label>
-          <label>{t("Players")}
-            <select value={players} onChange={(e) => setPlayers(e.target.value)}>
-              <option value="">{t("all")}</option>
-              {[2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </label>
+          <button className="scores-all" aria-pressed={all} onClick={() => setChosen({})}>{t("All scores")}</button>
+          {FILTERS.map(([name, label, values]) => (
+            <label key={name} className={name in chosen ? "chosen" : ""}>{t(label)}
+              <select value={chosen[name] ?? ""} onChange={(e) => choose(name, e.target.value)}>
+                <option value="">{t("all")}</option>
+                {values.map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
+              </select>
+            </label>
+          ))}
         </div>
 
         {error && <p className="err">{tError(error)}</p>}
         {!data && !error && <p className="scores-muted">{t("Loading…")}</p>}
-        {data && data.games.length === 0 && <p className="scores-muted">{t("No won games yet. Be the first!")}</p>}
+        {data && data.games.length === 0 && <p className="scores-muted">{all ? t("No won games yet. Be the first!") : t("No won games with these settings yet. Be the first!")}</p>}
         {data && data.games.length > 0 && (
           <table className="scores-table">
             <thead>
@@ -68,7 +77,10 @@ export default function HighScores() {
                   <td className="scores-rank">{g.rank}</td>
                   <td className="scores-score">{g.score}</td>
                   <td><Team team={g.team} /></td>
-                  <td>{g.name ?? <span className="scores-muted">{t("private room")}</span>}</td>
+                  <td>
+                    {g.name ?? <span className="scores-muted">{t("private room")}</span>}
+                    {BADGES.filter(([name]) => g[name]).map(([name, text]) => <span key={name} className="scores-badge">{t(text)}</span>)}
+                  </td>
                   <td>{difficultyName(g.difficulty)}</td>
                   <td>{g.turns}</td>
                   <td>{g.outbreaks}</td>

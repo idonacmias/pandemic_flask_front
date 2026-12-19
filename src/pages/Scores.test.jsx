@@ -16,7 +16,7 @@ beforeEach(() => {
   globalThis.fetch = vi.fn(async (url) => {
     answers.push(url);
     const body = url.includes("/highscores")
-      ? { games: [game(), game({ lobby_id: "g2", rank: 2, score: 700, name: null, private: true, replay: false })] }
+      ? { games: [game(), game({ lobby_id: "g2", unlimited_undo: true, rank: 2, score: 700, name: null, private: true, replay: false })] }
       : { id: "a", name: "Ann", since: "2026-11-01T00:00:00+00:00", played: 3, won: 2, lost: 1, playing: 1,
           best: { score: 900, lobby_id: "g1" }, roles: [["Medic", 2], ["Scientist", 1]],
           by_difficulty: { 6: { played: 3, won: 2 } },
@@ -30,11 +30,20 @@ test("high scores: ranked games, private rooms unnamed, filters ask the server a
   render(<MemoryRouter><HighScores /></MemoryRouter>);
   expect(await screen.findByText("900")).toBeInTheDocument();
   expect(screen.getByText("private room")).toBeInTheDocument();
+  expect(screen.getAllByText("unlimited undo")).toHaveLength(1);
   expect(screen.getAllByRole("link", { name: "Replay" })).toHaveLength(1);
   expect(screen.getAllByRole("link", { name: "Bob" })[0]).toHaveAttribute("href", "/player/b");
   expect(screen.getAllByText("1 h 1 min")).toHaveLength(2);
   fireEvent.change(screen.getByLabelText("Difficulty"), { target: { value: "6" } });
   await waitFor(() => expect(answers.at(-1)).toContain("difficulty=6"));
+  // a list for every setting, on top of each other; "All scores" goes back
+  fireEvent.change(screen.getByLabelText("Undo"), { target: { value: "0" } });
+  await waitFor(() => expect(answers.at(-1)).toMatch(/difficulty=6&unlimited_undo=0$/));
+  fireEvent.change(screen.getByLabelText("Difficulty"), { target: { value: "" } });
+  await waitFor(() => expect(answers.at(-1)).toMatch(/limit=50&unlimited_undo=0$/));
+  fireEvent.click(screen.getByRole("button", { name: "All scores" }));
+  await waitFor(() => expect(answers.at(-1)).toMatch(/limit=50$/));
+  expect(screen.getByLabelText("Undo")).toHaveValue("");
 });
 
 test("profile: the record, totals and latest games", async () => {

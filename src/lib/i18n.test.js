@@ -1,53 +1,14 @@
+import { execFileSync } from "child_process";
+import fs from "fs";
+import path from "path";
 import { setLanguage, t, tn, tLog, tError, textDir } from "./i18n.js";
 import { HE } from "./i18n_he.js";
+import SERVER from "./__fixtures__/server_sentences.json";
 
 afterEach(() => setLanguage("en"));
 
-// One example of every sentence the server writes in the log (back/lib/game_logic.py, lib/undo.py).
-const SERVER_LINES = [
-  "Paris starts with 3 Blue cube(s)",
-  "Roles: Ann is the Medic, Bob is the Quarantine Specialist",
-  "Ann goes first",
-  "GAME LOST: 8 outbreaks: the world panics",
-  "GAME LOST: ran out of Red disease cubes",
-  "GAME LOST: the player deck ran out: time is up",
-  "GAME WON: all four diseases are cured!",
-  "Paris: Blue is eradicated, no cube placed",
-  "Paris is protected, no Blue cube placed",
-  "OUTBREAK of Blue in Paris (3/8)",
-  "Blue disease is ERADICATED",
-  "Medic clears 2 Blue cube(s) in Paris",
-  "Ann asks Bob to move to Paris (direct flight)",
-  "Ann: Atlanta -> Chicago (driving)",
-  "Ann: Atlanta -> Paris (direct flight, discarding Paris)",
-  "Ann moves Bob: Atlanta -> Chicago (to pawn)",
-  "Dan takes over Bob's seat (Medic)",
-  "Bob declines the Dispatcher's move",
-  "Ann withdraws the Dispatcher's move",
-  "Bob agrees",
-  "Ann builds a research station in Paris",
-  "research station removed from Atlanta",
-  "Ann treats 1 Blue cube(s) in Paris",
-  "Ann gives Paris to Bob",
-  "Ann discovers the cure for Blue!",
-  "Ann stores Airlift",
-  "Ann ends their actions",
-  "Ann must discard down to 7 cards",
-  "Two epidemics in a row! Event cards may be played before the second one",
-  "Ann draws Ho Chi Minh City",
-  "EPIDEMIC in Lagos! Infection rate is now 3",
-  "One Quiet Night: no infections",
-  "Lagos is infected with Yellow",
-  "--- Bob's turn (Quarantine Specialist) ---",
-  "Ann discards Paris",
-  "Airlift: Bob flies to Tokyo",
-  "Government Grant: research station in Tokyo",
-  "One Quiet Night: the next infect step is skipped",
-  "Resilient Population: Lagos is removed from the game",
-  "Forecast: the top of the infection deck is rearranged",
-  "Ann plays Forecast",
-  "↶ Ann undid: Ann: Atlanta -> Chicago (driving)",
-];
+// One example of every sentence the server can show, found in its source by
+// back/tools/server_sentences.py (which says how to write this file again).
 
 test("English is the default and leaves everything as it is", () => {
   expect(t("Your hand ({n}/{max})", { n: 3, max: 7 })).toBe("Your hand (3/7)");
@@ -65,16 +26,32 @@ test("Hebrew: interface, names and right to left", () => {
   expect(t("not translated at all")).toBe("not translated at all");
 });
 
-test("Hebrew: every log sentence of the server is translated", () => {
+// What is left in English (names of players don't count)
+const english = (text) => text.replace(/Ann|Bob|Gmail|Google|Enter/g, "").match(/[a-z]{4,}/gi);
+
+test.each(SERVER.log)("Hebrew, in the log: %s", (line) => {
   setLanguage("he");
-  for (const line of SERVER_LINES) {
-    const out = tLog(line);
-    expect([line, out]).not.toEqual([line, line]);
-    expect([line, /[a-z]{4,}/i.test(out.replace(/Ann|Bob|Dan|Enter|Home|End|Shift/g, ""))]).toEqual([line, false]);
-  }
-  // the reason is a server error message, which stays English
-  expect(tLog("the Dispatcher's move is no longer possible: Bob is not there"))
-    .toBe("בקשת המתאם כבר לא אפשרית: Bob is not there");
+  expect(tLog(line)).toMatch(/[א-ת]/);
+  expect(english(tLog(line))).toBeNull();
+});
+
+test.each(SERVER.error)("Hebrew, a message: %s", (line) => {
+  setLanguage("he");
+  expect(tError(line)).toMatch(/[א-ת]/);
+  expect(english(tError(line))).toBeNull();
+});
+
+// Where the backend is next to this folder (on a developer's computer)
+const BACK = path.resolve(import.meta.dirname, "../../../back");
+test.skipIf(!fs.existsSync(`${BACK}/.venv/bin/python`))("the list of the server's sentences is up to date", () => {
+  const now = execFileSync(`${BACK}/.venv/bin/python`, [`${BACK}/tools/server_sentences.py`], { encoding: "utf-8" });
+  expect(SERVER).toEqual(JSON.parse(now));
+});
+
+test("Hebrew: how log lines read", () => {
+  setLanguage("he");
+  expect(tLog("the Dispatcher's move is no longer possible: no Paris card in hand for a direct flight"))
+    .toMatch(/^בקשת המתאם כבר לא אפשרית: אין ביד/);
   expect(tLog("Ann: Atlanta -> Paris (direct flight, discarding Paris)")).toBe("Ann: אטלנטה ← פריז (טיסה ישירה, משליך/ה פריז)");
   expect(tLog("Ann moves Bob: Atlanta -> Chicago (to pawn)")).toBe("Ann מזיז/ה את Bob: אטלנטה ← שיקגו (אל כלי אחר)");
 });

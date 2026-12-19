@@ -51,7 +51,7 @@ export function tLog(line) {
   if (current !== "he" || typeof line !== "string") return line;
   for (const [pattern, make] of HE_LOG) {
     const m = line.match(pattern);
-    if (m) return make(m.slice(1), { tn, tLog });
+    if (m) return make(m.slice(1), { tn, tLog, tError });
   }
   return line;
 }

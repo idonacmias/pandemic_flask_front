@@ -578,7 +578,7 @@ export const HE = {
   "World map": "מפת העולם",
   "Log out": "התנתקות",
   "That message can't be read": "אי אפשר לקרוא את ההודעה הזו",
-  "Something went wrong: that move was not made": "משהו השתבש: המהלך לא בוצע",
+  "Something went wrong, but what you did was saved": "משהו השתבש, אבל מה שעשיתם נשמר",
   "Something went wrong: nothing was changed": "משהו השתבש: שום דבר לא השתנה",
   "The players removed you from this game": "השחקנים הוציאו אתכם מהמשחק הזה",
   "Only the players can see this game": "רק השחקנים יכולים לראות את המשחק הזה",

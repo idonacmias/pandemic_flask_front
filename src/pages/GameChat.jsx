@@ -92,7 +92,7 @@ export default function GameChat({ lobbyId, userId, players = [] }) {
           {error && <div className="chat-error">{tError(error)}</div>}
           <form className="chat-form" onSubmit={send}>
             <input className="input" value={text} onChange={(e) => setText(e.target.value)}
-                   placeholder={t("Message…")} maxLength={500} autoFocus />
+                   placeholder={t("Message…")} maxLength={200} autoFocus />
             <button className="ap-btn primary" type="submit">{t("Send")}</button>
           </form>
         </div>

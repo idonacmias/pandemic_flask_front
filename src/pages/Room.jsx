@@ -255,7 +255,7 @@ export default function Room() {
               aria-label={t("Message")}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              maxLength={500}
+              maxLength={200}
             />
             <button className="btn primary" type="submit">{t("Send")}</button>
           </form>

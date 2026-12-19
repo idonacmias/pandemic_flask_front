@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { SERVER_URL, reconnectSocket } from "./SocketContext";
+import { SERVER_URL, connectSocket, reconnectSocket } from "./SocketContext";
 
 const UserContext = createContext(null);
 
@@ -14,7 +14,7 @@ export function UserProvider({ children }) {
   const refresh = useCallback(() =>
     fetch(`${SERVER_URL}/me`, { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => setUser(data))
+      .then((data) => { setUser(data); if (data) connectSocket(); })
       .catch(() => setUser(null))
       .finally(() => setLoading(false)), []);
 

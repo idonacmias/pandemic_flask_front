@@ -4,9 +4,14 @@
 .lobbies-header h2 { font-family: var(--mono); font-size: 1.3rem; }
 
 .create-form {
-  display: flex; gap: 10px; margin-bottom: 24px;
+  display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin-bottom: 24px;
   animation: slideDown .2s ease;
 }
+/* the name on its own line, then the choices, then a line of checkboxes */
+.create-form > .input { flex: 1 1 100%; }
+.create-form > .form-field { flex: 1 1 45%; min-width: 200px; }
+.create-form > label:not(.form-field) { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; font-size: 14px; }
+.create-form > .btn { margin-inline-start: auto; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; } }
 
 .lobby-list { display: flex; flex-direction: column; gap: 10px; }
@@ -34,7 +39,6 @@
 @media (max-width: 600px) {
   .lobbies-main { padding: 20px 16px; }
   .lobbies-header { flex-wrap: wrap; gap: 12px; }
-  .create-form { flex-wrap: wrap; }
   .lobby-item { flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
   .lobby-info { flex: 1 1 100%; }
   .lobby-actions { flex: 1 1 100%; }

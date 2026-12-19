@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Colors } from "./Colors.jsx";
 import { groupHand } from "../lib/hand.js";
@@ -20,11 +20,45 @@ const MOVE_TYPES = [
 ];
 
 
+// Forecast was just played (the card is gone, there is no cancelling): its
+// player puts the top 6 infection cards in the order they want. The server
+// sends the cards to them alone, when asked; also after a page refresh.
+function ForecastDialog({ cards, clear, send }) {
+  const [order, setOrder] = useState(null);       // null: not moved yet
+  const ask = useRef({ clear, send });
+  useEffect(() => {
+    const { clear: forget, send: emit } = ask.current;
+    forget();
+    emit("forecast_peek");
+    return forget;
+  }, []);
+  const names = order ?? cards?.map((c) => c.name);
+  const swap = (i, j) => {
+    const next = [...names];
+    [next[i], next[j]] = [next[j], next[i]];
+    setOrder(next);
+  };
+  return (
+    <div className="ap-section ap-dialog ap-forecast">
+      <div className="ap-title">{tn("Forecast")}</div>
+      <p className="ap-muted">{names ? t("Top of the infection deck first (only you see these):") : t("Looking at the infection deck…")}</p>
+      {(names ?? []).map((name, i) => (
+        <div key={name} className="ap-row">
+          <span className="ap-grow">{i + 1}. {tn(name)}</span>
+          <button className="ap-btn small" disabled={i === 0} aria-label={t("Move {city} up", { city: tn(name) })} onClick={() => swap(i, i - 1)}>↑</button>
+          <button className="ap-btn small" disabled={i === names.length - 1} aria-label={t("Move {city} down", { city: tn(name) })} onClick={() => swap(i, i + 1)}>↓</button>
+        </div>
+      ))}
+      <button className="ap-btn primary" disabled={!names} onClick={() => send("arrange_forecast", { order: names })}>{t("Confirm")}</button>
+    </div>
+  );
+}
+
 // userId: whose seat the panel shows (normally the user; another player's
 // while covering for them). online: ids of the players who have the game
 // open (null: not known yet). children: shown at the top (TableSection).
 export default function ActionPanel({ state, userId, lobbyId, send, mapMode, setMapMode, move, setMove,
-                                     undo, forecastCards, clearForecast, online = null,
+                                     undo, unlimitedUndo = false, forecastCards, clearForecast, online = null,
                                      askFirst = (text, onYes) => onYes(), children }) {
   const navigate = useNavigate();
   const [share, setShare] = useState({ playerId: "", card: "", direction: "give" });
@@ -33,15 +67,9 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   const [eventDialog, setEventDialog] = useState(null);   // { card, ... }
   const [showHints, setShowHints] = useState(false);
 
-  // Forecast: the server sends the top 6 infection cards to us alone; put them in the dialog.
-  useEffect(() => {
-    if (eventDialog?.card === "Forecast" && !eventDialog.order && forecastCards) {
-      setEventDialog((d) => ({ ...d, order: forecastCards.map((c) => c.name) }));
-    }
-  }, [forecastCards, eventDialog]);
-
-  // Undo: the server says whose action can be taken back next (lib/undo.py).
-  const canUndo = undo?.player_id === userId;
+  // Undo: the server says whose action can be taken back next (lib/undo.py);
+  // anyone: the room has unlimited undo, any player may.
+  const canUndo = !!undo && (undo.player_id === userId || (!!undo.anyone && state.players.some((p) => p.id === userId)));
   useEffect(() => {
     if (!canUndo) return;
     const onKey = (e) => {
@@ -59,10 +87,12 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   const current = state.players[state.current_player];
   const myTurn = current?.id === userId;
   const playing = state.status === "playing";
-  const canAct = playing && myTurn && state.phase === "actions";
-  const mustDiscard = playing && state.phase === "discard" && state.pending_discard === userId;
+  // Forecast was played: everything waits for its player to arrange the cards.
+  const forecaster = playing ? state.players.find((p) => p.id === state.pending_forecast) : undefined;
+  const canAct = playing && !forecaster && myTurn && state.phase === "actions";
+  const mustDiscard = playing && !forecaster && state.phase === "discard" && state.pending_discard === userId;
   // Events: during the action phase, or between two epidemics drawn in a row - never after drawing.
-  const eventsAllowed = playing && (
+  const eventsAllowed = playing && !forecaster && (
     state.phase === "actions" || state.phase === "epidemic_pause" ||
     (state.phase === "discard" && state.resume_phase === "actions"));
   const pendingPlayer = state.players.find((p) => p.id === state.pending_discard);
@@ -71,6 +101,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
   // ── Phase line ─────────────────────────────────────────────────────────────
   const phaseText = () => {
     if (!playing) return state.status === "won" ? t("Game won!") : t("Game lost");
+    if (forecaster) return t("{name} is arranging the Forecast cards", { name: forecaster.name });
     if (state.phase === "discard") return t("{name} must discard to {n}", { name: pendingPlayer?.name, n: HAND_LIMIT });
     if (state.phase === "epidemic_pause") return t("{name}: second epidemic coming!", { name: current.name });
     if (state.phase === "infect") return state.one_quiet_night ? t("{name}: infect cities (quiet night)", { name: current.name })
@@ -161,13 +192,8 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
 
   // ── Events ─────────────────────────────────────────────────────────────────
   const playEvent = (card) => {
-    if (card === "One Quiet Night") { send("play_event", { card }); return; }
-    if (card === "Forecast") {
-      clearForecast();
-      send("forecast_peek");        // the deck is secret: ask for our private look
-      setEventDialog({ card, order: null });
-      return;
-    }
+    // Forecast: the card is used up now; then ForecastDialog shows the cards
+    if (card === "One Quiet Night" || card === "Forecast") { send("play_event", { card }); return; }
     if (card === "Resilient Population") {
       setEventDialog({ card, choice: state.discard_infection_cards[0]?.name ?? "" });
       return;
@@ -179,14 +205,6 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
     }
   };
 
-  const moveForecast = (i, delta) => {
-    const order = [...eventDialog.order];
-    const j = i + delta;
-    if (j < 0 || j >= order.length) return;
-    [order[i], order[j]] = [order[j], order[i]];
-    setEventDialog({ ...eventDialog, order });
-  };
-
   const renderEventDialog = () => {
     if (!eventDialog) return null;
     const close = () => setEventDialog(null);
@@ -194,20 +212,6 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
     return (
       <div className="ap-section ap-dialog">
         <div className="ap-title">{tn(card)}</div>
-        {card === "Forecast" && (
-          <>
-            <p className="ap-muted">{eventDialog.order ? t("Top of the infection deck first (only you see these):") : t("Looking at the infection deck…")}</p>
-            {(eventDialog.order ?? []).map((name, i) => (
-              <div key={name} className="ap-row">
-                <span className="ap-grow">{i + 1}. {tn(name)}</span>
-                <button className="ap-btn small" onClick={() => moveForecast(i, -1)}>↑</button>
-                <button className="ap-btn small" onClick={() => moveForecast(i, 1)}>↓</button>
-              </div>
-            ))}
-            <button className="ap-btn primary" disabled={!eventDialog.order}
-                    onClick={() => { send("play_event", { card, order: eventDialog.order }); close(); }}>{t("Confirm")}</button>
-          </>
-        )}
         {card === "Resilient Population" && (
           <>
             <select value={eventDialog.choice} onChange={(e) => setEventDialog({ ...eventDialog, choice: e.target.value })}>
@@ -365,6 +369,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
         <button className="ap-btn" disabled={!canUndo} onClick={() => send("undo")}
                 title={canUndo ? `${t("Undo")}: ${tLog(undo.label)} (Ctrl+Z)`
                   : undo ? t("Only the player who did the last action can undo it")
+                  : unlimitedUndo ? t("Nothing to undo")
                   : t("Nothing to undo - only actions since cards were last drawn")}>
           {t("↶ Undo")}
         </button>
@@ -412,6 +417,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
           <button className="ap-btn" onClick={() => setMapMode({ type: "move" })}>{t("Cancel")}</button>
         </div>
       )}
+      {forecaster?.id === me.id && <ForecastDialog cards={forecastCards} clear={clearForecast} send={send} />}
       {renderEventDialog()}
 
       {/* ── Actions ── */}
@@ -522,7 +528,7 @@ export default function ActionPanel({ state, userId, lobbyId, send, mapMode, set
         </div>
       )}
 
-      {playing && state.phase === "epidemic_pause" && (
+      {playing && !forecaster && state.phase === "epidemic_pause" && (
         <div className="ap-section ap-dialog">
           <div className="ap-warning">{t("Two epidemics in a row!")}</div>
           <div className="ap-muted">{t("The first one is resolved. Anyone can play event cards now.")}</div>

@@ -55,3 +55,41 @@ test("an event card holder is told they can play it on someone else's turn", () 
   const current = state.players[state.current_player];
   expect(panel(current.id).container.querySelector(".ap-event-prompt")).toBeNull();
 });
+
+const panelProps = { lobbyId: "L", mapMode: { type: "move" }, setMapMode: () => {}, setMove: () => {},
+                     move: { moveType: "", pawnId: "", card: "" }, undo: null, clearForecast: () => {} };
+
+test("Forecast: no cancelling, its player arranges the cards, the others wait", () => {
+  const state = { ...JSON.parse(JSON.stringify(base)), status: "playing", phase: "actions", pending_forecast: p0.id };
+  const sent = [];
+  const panel = (userId) => render(
+    <MemoryRouter>
+      <ActionPanel {...panelProps} state={state} userId={userId} send={(...a) => sent.push(a)}
+                   forecastCards={["Paris", "Lima", "Tokyo"].map((name) => ({ name }))} />
+    </MemoryRouter>);
+  const mine = panel(p0.id);
+  expect(sent).toEqual([["forecast_peek"]]);
+  expect(mine.queryByRole("button", { name: "Cancel" })).toBeNull();
+  fireEvent.click(mine.getByRole("button", { name: "Move Tokyo up" }));
+  fireEvent.click(mine.getByRole("button", { name: "Confirm" }));
+  expect(sent.at(-1)).toEqual(["arrange_forecast", { order: ["Paris", "Tokyo", "Lima"] }]);
+  mine.unmount();
+  const other = panel(p1.id);
+  expect(other.getByText(`${p0.name} is arranging the Forecast cards`)).toBeInTheDocument();
+  expect(other.queryByText(/Tokyo/, { selector: ".ap-forecast *" })).toBeNull();
+  expect(other.queryByRole("button", { name: "End actions" })).toBeNull();
+});
+
+test("undo: one's own move, or anyone's in a room with unlimited undo", () => {
+  const button = (undo) => {
+    const { getByRole, unmount } = render(
+      <MemoryRouter><ActionPanel {...panelProps} state={base} userId={p0.id} undo={undo} forecastCards={null} send={() => {}} /></MemoryRouter>);
+    const { disabled } = getByRole("button", { name: "↶ Undo" });
+    unmount();
+    return !disabled;
+  };
+  expect(button({ player_id: p0.id, label: "x" })).toBe(true);
+  expect(button({ player_id: p1.id, label: "x", anyone: false })).toBe(false);
+  expect(button({ player_id: p1.id, label: "x", anyone: true })).toBe(true);
+  expect(button(null)).toBe(false);
+});

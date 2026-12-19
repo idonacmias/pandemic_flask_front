@@ -16,11 +16,12 @@ export async function player(browser, name) {
 }
 
 // Create a room from the lobbies page; returns its id (the creator is in it).
-export async function createRoom(page, name, { private: isPrivate = false, tutorial = false } = {}) {
+export async function createRoom(page, name, { private: isPrivate = false, tutorial = false, unlimitedUndo = false } = {}) {
   await page.getByRole("button", { name: "+ New Room" }).click();
   await page.getByPlaceholder("Room name…").fill(name);
   if (isPrivate) await page.getByLabel("private (invite link only)").check();
   if (tutorial) await page.getByLabel("tutorial (tips while you play)").check();
+  if (unlimitedUndo) await page.getByLabel("unlimited undo").check();
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page).toHaveURL(/\/room\/[\w-]+$/);
   await expect(page.getByRole("heading", { name: /^Members/ })).toBeVisible();

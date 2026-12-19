@@ -19,6 +19,7 @@ export default function Lobbies() {
   const [maxPlayer, setMaxPlayer] = useState("4");
   const [multiRole, setMultiRole] = useState(false);
   const [tutorial, setTutorial] = useState(false);
+  const [unlimitedUndo, setUnlimitedUndo] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
   const notice = location.state?.notice;     // e.g. "The host removed you from ..."
   const [creating, setCreating] = useState(false);
@@ -72,6 +73,7 @@ export default function Lobbies() {
         multi_role: multiRole,
         private: isPrivate,
         tutorial,
+        unlimited_undo: unlimitedUndo,
       });
   };
 
@@ -187,6 +189,10 @@ export default function Lobbies() {
               {t("tutorial (tips while you play)")}
               <input type="checkbox" checked={tutorial} onChange={(e) => setTutorial(e.target.checked)} />
             </label>
+            <label title={t("Any player can take back any move, step by step: also other players' turns and drawn cards")}>
+              {t("unlimited undo")}
+              <input type="checkbox" checked={unlimitedUndo} onChange={(e) => setUnlimitedUndo(e.target.checked)} />
+            </label>
             <label title={t("Not in the list: people join with the room's invite link")}>
               {t("private (invite link only)")}
               <input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
@@ -207,6 +213,7 @@ export default function Lobbies() {
                   <span className="lobby-name">
                     {lob.name}{lob.private && <span className="room-private-inline"> {t("· private")}</span>}
                     {lob.tutorial && <span className="room-tutorial-inline"> {t("· tutorial")}</span>}
+                    {lob.unlimited_undo && <span className="room-tutorial-inline"> {t("· unlimited undo")}</span>}
                   </span>
                   <span className="lobby-meta">
                     {t("by")} <strong>{lob.creator_name}</strong>

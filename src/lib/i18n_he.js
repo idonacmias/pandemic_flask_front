@@ -145,7 +145,7 @@ export const HE_ERROR_TEXT = {
   "you are not a player in this game": "את/ה לא שחקן/ית במשחק הזה",
   "You are not in this game": "את/ה לא במשחק הזה",
   "you don't have all of those cards": "אין לך את כל הקלפים האלה",
-  "you don't have the Forecast card": "אין לך את קלף התחזית",
+  "play the Forecast card first": "קודם משחקים את קלף התחזית",
   "you don't need to discard": "אין צורך להשליך",
   "you must be at a research station to discover a cure": "כדי למצוא תרופה צריך להיות בתחנת מחקר",
   // rooms, lobbies, chat, pages
@@ -226,6 +226,7 @@ export const HE_ERRORS = [
   [/^Password: at least (\d+) characters$/, ([n]) => `סיסמה: לפחות ${n} תווים`],
   [/^Messages: at most (\d+) characters$/, ([n]) => `הודעות: עד ${n} תווים`],
   [/^Not everyone is ready: (.+)$/, ([names]) => `לא כולם מוכנים: ${names}`],
+  [/^waiting for (.+) to arrange the Forecast cards$/, ([name]) => `מחכים ש-${name} יסדר/תסדר את קלפי התחזית`],
   [/^Waiting for someone to come back: (.+)$/, ([names]) => `מחכים שיחזרו: ${names}`],
   [/^This game's history is damaged: (.+)$/, ([e]) => `היסטוריית המשחק פגומה: ${e}`],
 ];
@@ -376,6 +377,15 @@ export const HE = {
   "The game explains itself as you play: tips for new players": "המשחק מסביר את עצמו תוך כדי: טיפים לשחקנים חדשים",
   "tutorial (tips while you play)": "הדרכה (טיפים תוך כדי משחק)",
   "· tutorial": "· הדרכה",
+  "unlimited undo": "ביטול ללא הגבלה",
+  "· unlimited undo": "· ביטול ללא הגבלה",
+  "Any player can take back any move, step by step: also other players' turns and drawn cards":
+    "כל שחקן יכול לבטל כל מהלך, צעד אחר צעד: גם תורות של אחרים וקלפים שנשלפו",
+  "Nothing to undo": "אין מה לבטל",
+  "{name} is arranging the Forecast cards": "{name} מסדר/ת את קלפי התחזית",
+  "Arrange the Forecast cards": "סידור קלפי התחזית",
+  "Move {city} up": "להעלות את {city}",
+  "Move {city} down": "להוריד את {city}",
   "tutorial": "הדרכה",
   "Tutorial": "הדרכה",
   "All the rules ↗": "כל החוקים ↗",

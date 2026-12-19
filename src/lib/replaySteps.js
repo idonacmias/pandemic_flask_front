@@ -15,6 +15,7 @@ export const EVENT_NAMES = {
   infect_cities: "Infect cities",
   discard_card: "Discard",
   play_event: "Event card",
+  arrange_forecast: "Arrange the Forecast cards",
   undo: "Undo",
 };
 

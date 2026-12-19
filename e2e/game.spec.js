@@ -48,6 +48,26 @@ test("two players: invite, ready check, start, move, the other sees it, undo", a
   await expect(mover.locator(".ap-log li", { hasText: "ends their actions" })).toHaveCount(1);
 });
 
+test("unlimited undo: the other player takes back the drawn cards", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const id = await createRoom(ann, "Take it back", { unlimitedUndo: true });
+  await startGame(ann, [bob], id);
+  const mover = await whoseTurn([ann, bob]);
+  const other = mover === ann ? bob : ann;
+  const deck = await other.getByText(/^Deck \d+$/).textContent();
+
+  await mover.getByRole("button", { name: "End actions" }).click();
+  await mover.getByRole("button", { name: "Do it anyway" }).click();
+  await expect(other.getByText(deck, { exact: true })).toHaveCount(0);       // cards were drawn
+  await other.getByRole("button", { name: "↶ Undo" }).click();
+  for (const page of [ann, bob]) {
+    await expect(page.getByText(deck, { exact: true })).toBeVisible();
+    await expect(page.getByText("4 actions left")).toBeVisible();
+  }
+  await expect(other.getByRole("button", { name: "↶ Undo" })).toBeDisabled();       // back at the start
+});
+
 test("private room: hidden from the list, joined by link; the host removes a guest", async ({ browser }) => {
   const ann = await player(browser, "Ann");
   const cid = await player(browser, "Cid");

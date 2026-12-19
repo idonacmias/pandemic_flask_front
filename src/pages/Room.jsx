@@ -161,6 +161,7 @@ export default function Room() {
           <span>{room.name}</span>
           {room.private && <span className="room-private" title={t("Not in the public list: join by link only")}>{t("private")}</span>}
           {room.tutorial && <span className="room-private room-tutorial" title={t("The game explains itself as you play: tips for new players")}>{t("tutorial")}</span>}
+          {room.unlimited_undo && <span className="room-private room-tutorial" title={t("Any player can take back any move, step by step: also other players' turns and drawn cards")}>{t("unlimited undo")}</span>}
           {error && <span className="err" role="alert">{tError(error)}</span>}
         </div>
         <div className="user-pill">

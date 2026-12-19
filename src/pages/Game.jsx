@@ -226,6 +226,7 @@ function GameBoard() {
           move={move}
           setMove={setMove}
           undo={game?.undo}
+          unlimitedUndo={!!game?.unlimited_undo}
           forecastCards={forecastCards}
           clearForecast={() => setForecastCards(null)}
           online={presence?.online ?? null}

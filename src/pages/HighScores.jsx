@@ -23,23 +23,25 @@ export function Team({ team }) {
   );
 }
 
-// Every setting has its own lists; "all" of every one is the list of all scores.
-// [name in the query, label, [[value, text], ...]]
+// The brackets never mix, each has its own ranking (the server's BRACKETS).
+const BRACKETS = [
+  ["classic", "Classic", "Normal undo, and every player has a different role."],
+  ["multi_role", "Same role twice", "Normal undo, and players may have the same role."],
+  ["unlimited_undo", "Unlimited undo", "Any move can be taken back, as often as you like: these games only compete with each other."],
+];
+// Inside a bracket: [name in the query, label, [[value, text], ...]]
 const FILTERS = [
   ["difficulty", "Difficulty", [4, 5, 6].map((d) => [d, DIFFICULTY[d]])],
   ["players", "Players", [2, 3, 4].map((n) => [n, String(n)])],
-  ["multi_role", "Same role twice", [[0, "not allowed"], [1, "allowed"]]],
-  ["unlimited_undo", "Undo", [[0, "normal"], [1, "unlimited"]]],
-  ["tutorial", "Tutorial", [[0, "without"], [1, "with"]]],
 ];
-const BADGES = [["multi_role", "same role twice"], ["unlimited_undo", "unlimited undo"], ["tutorial", "tutorial"]];
+const BADGES = [["multi_role", "same role twice"], ["tutorial", "tutorial"]];
 
-// The best won games (the server's /highscores): all, or those of some settings.
 export default function HighScores() {
-  const [chosen, setChosen] = useState({});            // setting -> value, only the chosen ones
+  const [bracket, setBracket] = useState("classic");
+  const [chosen, setChosen] = useState({});            // filter -> value, only the chosen ones
   const choose = (name, value) => setChosen(({ [name]: _, ...rest }) => (value === "" ? rest : { ...rest, [name]: value }));
-  const all = Object.keys(chosen).length === 0;
-  const query = new URLSearchParams({ limit: 50, ...chosen });
+  const filtered = Object.keys(chosen).length > 0;
+  const query = new URLSearchParams({ limit: 50, bracket, ...chosen });
   const { data, error } = useServerJson(`/highscores?${query}`);
 
   return (
@@ -47,8 +49,13 @@ export default function HighScores() {
       <div className="scores">
         <Link className="rules-back" to="/lobbies">{t("← Back")}</Link>
         <h1>{t("High scores")}</h1>
+        <div className="scores-brackets" role="tablist" aria-label={t("High scores")}>
+          {BRACKETS.map(([name, label]) => (
+            <button key={name} role="tab" aria-selected={bracket === name} onClick={() => setBracket(name)}>{t(label)}</button>
+          ))}
+        </div>
+        <p className="scores-muted">{t(BRACKETS.find(([name]) => name === bracket)[2])}</p>
         <div className="scores-filters">
-          <button className="scores-all" aria-pressed={all} onClick={() => setChosen({})}>{t("All scores")}</button>
           {FILTERS.map(([name, label, values]) => (
             <label key={name} className={name in chosen ? "chosen" : ""}>{t(label)}
               <select value={chosen[name] ?? ""} onChange={(e) => choose(name, e.target.value)}>
@@ -61,13 +68,13 @@ export default function HighScores() {
 
         {error && <p className="err">{tError(error)}</p>}
         {!data && !error && <p className="scores-muted">{t("Loading…")}</p>}
-        {data && data.games.length === 0 && <p className="scores-muted">{all ? t("No won games yet. Be the first!") : t("No won games with these settings yet. Be the first!")}</p>}
+        {data && data.games.length === 0 && <p className="scores-muted">{filtered ? t("No won games with these settings yet. Be the first!") : t("No won games yet. Be the first!")}</p>}
         {data && data.games.length > 0 && (
           <table className="scores-table">
             <thead>
               <tr>
                 <th>#</th><th>{t("Score")}</th><th>{t("Team")}</th><th>{t("Room")}</th>
-                <th>{t("Difficulty")}</th><th>{t("Turns")}</th><th>{t("Outbreaks")}</th>
+                <th>{t("Players")}</th><th>{t("Difficulty")}</th><th>{t("Turns")}</th><th>{t("Outbreaks")}</th>
                 <th>{t("Time")}</th><th>{t("Date")}</th><th />
               </tr>
             </thead>
@@ -79,8 +86,9 @@ export default function HighScores() {
                   <td><Team team={g.team} /></td>
                   <td>
                     {g.name ?? <span className="scores-muted">{t("private room")}</span>}
-                    {BADGES.filter(([name]) => g[name]).map(([name, text]) => <span key={name} className="scores-badge">{t(text)}</span>)}
+                    {BADGES.filter(([name]) => g[name] && name !== bracket).map(([name, text]) => <span key={name} className="scores-badge">{t(text)}</span>)}
                   </td>
+                  <td>{g.player_count}</td>
                   <td>{difficultyName(g.difficulty)}</td>
                   <td>{g.turns}</td>
                   <td>{g.outbreaks}</td>

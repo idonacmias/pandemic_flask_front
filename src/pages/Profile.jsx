@@ -248,7 +248,8 @@ export default function Profile() {
                       <td className="scores-score">{g.score ?? "—"}</td>
                       <td>{g.role ? tn(g.role) : "—"}</td>
                       <td><Team team={g.team} /></td>
-                      <td>{g.name ?? <span className="scores-muted">{t("private room")}</span>}</td>
+                      <td>{g.name ?? <span className="scores-muted">{t("private room")}</span>}
+                        {g.unlimited_undo && <span className="scores-badge">{t("unlimited undo")}</span>}</td>
                       <td>{difficultyName(g.difficulty)}</td>
                       <td>{g.turns}</td>
                       <td>{formatDuration(g.duration_seconds)}</td>

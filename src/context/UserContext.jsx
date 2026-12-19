@@ -65,9 +65,9 @@ export function UserProvider({ children }) {
 
   const logout = async () => {
     await fetch(`${SERVER_URL}/logout`, { method: "POST", credentials: "include" }).catch(() => {});
-    setUser(null);
-    setWelcome(null);
-    reconnectSocket();
+    // A fresh start on the login page: nothing of this player is left behind,
+    // and whoever logs in next isn't sent back to this page (a game, say).
+    window.location.assign("/");
   };
 
   // Wait for /me before rendering, so pages don't bounce to the login screen.

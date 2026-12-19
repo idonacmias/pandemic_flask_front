@@ -3,6 +3,7 @@ import { loginPath } from "../lib/loginRedirect.js";
 import { Link, useNavigate, useLocation } from "react-router";
 import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
+import LogOut from "./LogOut.jsx";
 import "../styles/Lobbies.css";
 import { t, tn, tLog } from "../lib/i18n.js";
 
@@ -10,7 +11,7 @@ export const DIFFICULTY = { 4: "Introductory", 5: "Standard", 6: "Heroic" };
 
 export default function Lobbies() {
   const socket = useSocket();
-  const { user, refresh, logout } = useUser();
+  const { user, refresh } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const [lobbies, setLobbies] = useState([]);
@@ -101,7 +102,7 @@ export default function Lobbies() {
           <Link className="btn ghost" to="/profile">{t("Profile")}</Link>
           <Link className="btn ghost" to="/highscores">{t("High scores")}</Link>
           <Link className="btn ghost" to="/how-to-play">{t("How to play")}</Link>
-          <button className="btn ghost logout-btn" onClick={logout}>{t("Log out")}</button>
+          <LogOut className="btn ghost logout-btn" />
         </div>
       </header>
 

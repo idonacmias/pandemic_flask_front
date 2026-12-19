@@ -14,6 +14,7 @@ import PanelToggle from "./PanelToggle.jsx";
 import useGameSync from "./useGameSync.js";
 import ActionPanel from "./ActionPanel.jsx";
 import Confirm from "./Confirm.jsx";
+import LogOut from "./LogOut.jsx";
 import { cureCost, moveCard } from "../lib/hints.js";
 import TableSection from "./TableSection.jsx";
 import usePresence from "./usePresence.js";
@@ -232,6 +233,11 @@ function GameBoard() {
           online={presence?.online ?? null}
           askFirst={askFirst}
         >
+          {/* Leaving keeps the seat: the game is under "Your games in progress" */}
+          <nav className="ap-leave" aria-label={t("Leave the game page")}>
+            <button className="ap-btn" onClick={() => navigate("/lobbies")}>{t("← Lobbies")}</button>
+            <LogOut className="ap-btn" inGame />
+          </nav>
           <TableSection state={state} presence={presence} userId={user?.id}
                         coverFor={coverFor} setCoverFor={setCoverFor} send={send} />
         </ActionPanel>

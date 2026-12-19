@@ -25,6 +25,8 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+.ap-leave { display: flex; gap: 8px; }
+.ap-leave .ap-btn { flex: 1; }
 .ap-dialog { border-color: var(--accent2); }
 .ap-title {
   display: flex; justify-content: space-between; align-items: center;

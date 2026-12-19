@@ -305,6 +305,31 @@ test("accounts: a guest keeps their games as an account, logs in on another devi
   await laptop.goto("/profile");
   await expect(laptop.getByText("1 game in progress", { exact: false })).toBeVisible();
 
+  // from the game to the lobbies and back: she keeps her seat, Bob sees she is away
+  await bob.goto(`/game/${id}`);
+  await rina.close();
+  await laptop.goto(`/game/${id}`);
+  await expect(bob.locator(".ap-away", { hasText: "Rina" })).toHaveCount(0);
+  await laptop.getByRole("button", { name: "← Lobbies" }).click();
+  await expect(laptop).toHaveURL(/\/lobbies$/);
+  await expect(bob.locator(".ap-away", { hasText: "Rina" })).toBeVisible();
+  await laptop.getByRole("button", { name: "Resume →" }).click();
+  await expect(laptop.locator(".ap-hand")).toBeVisible();
+  await expect(bob.locator(".ap-away", { hasText: "Rina" })).toHaveCount(0);
+  // logging out in the game: asked first, then the plain login page (not back to the game)
+  await laptop.getByRole("button", { name: "Log out" }).click();
+  const ask = laptop.getByRole("alertdialog");
+  await expect(ask).toContainText("Your games stay saved");
+  await ask.getByRole("button", { name: "Log out" }).click();
+  await expect(laptop.getByRole("tab", { name: "Play as guest" })).toBeVisible();
+  expect(new URL(laptop.url()).pathname + new URL(laptop.url()).search).toBe("/");
+  await expect(bob.locator(".ap-away", { hasText: "Rina" })).toBeVisible();
+  // a guest would lose everything: told so, and led to making an account
+  await bob.getByRole("button", { name: "Log out" }).click();
+  await expect(bob.getByRole("alertdialog")).toContainText("lose this player and their games for good");
+  await bob.getByRole("button", { name: "Create an account" }).click();
+  await expect(bob).toHaveURL(/\/profile$/);
+
   // a guest can't take her name
   const copycat = await (await browser.newContext()).newPage();
   await copycat.goto("/");

@@ -329,6 +329,7 @@ test("email: confirm an address, forget the password, reset it from the link", a
   await phone.getByLabel("Password").fill("hila-first");
   await phone.getByRole("button", { name: "Log in →" }).click();
   await expect(phone.getByRole("alert")).toHaveText("Wrong name or password");
+  await phone.getByLabel("Name or email").fill("hila@example.com");        // by email this time
   await phone.getByLabel("Password").fill("hila-second");
   await phone.getByRole("button", { name: "Log in →" }).click();
   await expect(phone).toHaveURL(/\/lobbies$/);

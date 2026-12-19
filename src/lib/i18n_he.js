@@ -164,6 +164,8 @@ export const HE_ERROR_TEXT = {
   "This game has no recorded events": "למשחק הזה אין מהלכים שמורים", "This link doesn't work (any more)": "הקישור הזה לא עובד (יותר)",
   "This room no longer exists": "החדר הזה כבר לא קיים",
   // accounts
+  "Wrong email or password. An email works only after you confirm it: until then, use your name":
+    "אימייל או סיסמה שגויים. אפשר להיכנס עם אימייל רק אחרי שאישרתם אותו: עד אז, השתמשו בשם",
   "Wrong name or password": "שם או סיסמה שגויים", "Wrong password": "סיסמה שגויה",
   "That name is taken": "השם הזה תפוס", "The server is not answering: try again in a minute": "השרת לא עונה: נסו שוב בעוד דקה", "Login failed": "הכניסה נכשלה", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
   "That name belongs to an account: log in, or choose another name": "השם הזה שייך לחשבון: היכנסו אליו, או בחרו שם אחר",
@@ -276,7 +278,7 @@ export const HE = {
   "Please enter a password.": "נא להזין סיסמה.",
   "Password: at least {n} characters": "סיסמה: לפחות {n} תווים",
   "The passwords are not the same.": "הסיסמאות לא זהות.",
-  "Log in with your name and password.": "היכנסו עם השם והסיסמה שלכם.",
+  "Log in with your name or email, and your password.": "היכנסו עם השם או האימייל, והסיסמה שלכם.",
   "Your name is yours alone, and your games follow you to any device.": "השם שלכם שייך רק לכם, והמשחקים שלכם עוברים איתכם לכל מכשיר.",
   "Just a name: no password. You can create an account later and keep your games.": "רק שם, בלי סיסמה. אפשר ליצור חשבון אחר כך ולשמור את המשחקים.",
   "Log in →": "כניסה ←",

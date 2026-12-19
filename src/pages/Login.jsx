@@ -45,11 +45,12 @@ export default function Login() {
     if (user && !googleError) navigate(next);
   }, [user, navigate, next, googleError]);
 
+  const byEmail = mode === "login" || mode === "forgot";      // the first field takes an email too
   const switchTo = (m) => { setMode(m); setError(""); setPassword(""); setRepeat(""); setSent(false); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return setError(t(mode === "forgot" ? "Please enter your name or email." : "Please enter a name."));
+    if (!name.trim()) return setError(t(byEmail ? "Please enter your name or email." : "Please enter a name."));
     if (mode === "forgot") {
       setLoading(true);
       try { await forgotPassword(name.trim()); setSent(true); } catch (err) { setError(err.message); }
@@ -75,7 +76,7 @@ export default function Login() {
   };
 
   const subtitle = {
-    login: "Log in with your name and password.",
+    login: "Log in with your name or email, and your password.",
     register: "Your name is yours alone, and your games follow you to any device.",
     guest: "Just a name: no password. You can create an account later and keep your games.",
     forgot: "Forgot your password? Give your name or email: if your account has a confirmed email, we send it a link to choose a new password.",
@@ -102,11 +103,11 @@ export default function Login() {
         <form onSubmit={handleSubmit}>
           <input
             className="input"
-            placeholder={t(mode === "forgot" ? "Your name or email…" : "Your name…")}
-            aria-label={t(mode === "forgot" ? "Name or email" : "Name")}
+            placeholder={t(byEmail ? "Your name or email…" : "Your name…")}
+            aria-label={t(byEmail ? "Name or email" : "Name")}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            maxLength={32}
+            maxLength={byEmail ? 254 : 32}
             autoComplete={mode === "guest" ? "nickname" : "username"}
             autoFocus
           />

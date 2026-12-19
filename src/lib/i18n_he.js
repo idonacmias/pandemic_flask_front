@@ -226,6 +226,7 @@ export const HE_ERRORS = [
   [/^Password: at least (\d+) characters$/, ([n]) => `סיסמה: לפחות ${n} תווים`],
   [/^Messages: at most (\d+) characters$/, ([n]) => `הודעות: עד ${n} תווים`],
   [/^Not everyone is ready: (.+)$/, ([names]) => `לא כולם מוכנים: ${names}`],
+  [/^Waiting for someone to come back: (.+)$/, ([names]) => `מחכים שיחזרו: ${names}`],
   [/^This game's history is damaged: (.+)$/, ([e]) => `היסטוריית המשחק פגומה: ${e}`],
 ];
 

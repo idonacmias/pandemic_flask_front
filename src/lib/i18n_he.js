@@ -577,6 +577,7 @@ export const HE = {
   "Turns off glows that pulse and other animations.": "מכבה הבהובים ואנימציות אחרות.",
   "World map": "מפת העולם",
   "Log out": "התנתקות",
+  "Too many emails: try again in an hour": "יותר מדי מיילים: נסו שוב בעוד שעה",
   "That is too much text": "זה יותר מדי טקסט",
   "I'm here": "אני כאן",
   "We are full and someone is waiting. Your place goes to them in {n} seconds.": "אנחנו מלאים ומישהו מחכה. המקום שלכם עובר אליו בעוד {n} שניות.",

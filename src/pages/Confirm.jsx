@@ -3,7 +3,7 @@ import { t } from "../lib/i18n.js";
 import "../styles/Confirm.css";
 
 // "Are you sure?" before a costly move (lib/hints.js says when).
-// ask = { text, yes, onYes }; onClose() closes it; onStopAsking() turns the
+// ask = { text, yes, onYes, always: can't be turned off }; onClose() closes it; onStopAsking() turns the
 // warnings off (Settings).
 export default function Confirm({ ask, onClose, onStopAsking }) {
   const yesRef = useRef(null);
@@ -26,9 +26,9 @@ export default function Confirm({ ask, onClose, onStopAsking }) {
             {ask.yes ?? t("Do it anyway")}
           </button>
         </div>
-        <button className="confirm-stop" onClick={() => { onStopAsking(); onClose(); ask.onYes(); }}>
+        {ask.always ? null : <button className="confirm-stop" onClick={() => { onStopAsking(); onClose(); ask.onYes(); }}>
           {t("Do it, and don't warn me again")}
-        </button>
+        </button>}
       </div>
     </div>
   );

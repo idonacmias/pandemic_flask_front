@@ -230,9 +230,9 @@ export default function Lobbies() {
                   </span>
                 </div>
                 <button className="btn join" onClick={() => joinLobby(lob)}
-                        disabled={!lob.started && lob.members.length >= lob.max_num_players}>
+                        disabled={lob.started ? lob.can_enter === false : lob.members.length >= lob.max_num_players}>
                   {lob.started
-                    ? (lob.members.includes(user?.id) ? t("Rejoin game →") : t("Watch →"))
+                    ? (lob.members.includes(user?.id) ? t("Rejoin game →") : lob.can_enter === false ? t("🔒 No watchers") : t("Watch →"))
                     : lob.members.length >= lob.max_num_players ? t("Full") : t("Join →")}
                 </button>
               </li>

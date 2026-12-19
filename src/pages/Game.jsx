@@ -77,13 +77,18 @@ function GameBoard() {
     const onError = ({ msg }) => setError(msg);
     const onForecast = ({ cards }) => setForecastCards(cards);
     const onRematch = ({ lobby_id, room }) => { if (lobby_id === id) navigate(`/room/${room}`); };
+    const onClosed = ({ lobby_id, msg }) => {       // (private, or the players removed us)
+      if (lobby_id === id) navigate("/lobbies", { state: { notice: tError(msg) } });
+    };
     socket.on("game_error", onError);
+    socket.on("game_closed", onClosed);
     socket.on("forecast_cards", onForecast);
     socket.on("rematch_room", onRematch);
     return () => {
       socket.off("rematch_room", onRematch);
       socket.off("forecast_cards", onForecast);
       socket.off("game_error", onError);
+      socket.off("game_closed", onClosed);
     };
   }, [socket, id, navigate]);
 
@@ -239,7 +244,8 @@ function GameBoard() {
             <LogOut className="ap-btn" inGame />
           </nav>
           <TableSection state={state} presence={presence} userId={user?.id}
-                        coverFor={coverFor} setCoverFor={setCoverFor} send={send} />
+                        coverFor={coverFor} setCoverFor={setCoverFor} send={send}
+                        confirm={(ask) => setAsk({ ...ask, always: true })} />
         </ActionPanel>
       )}
       <Board state={state} onCityClick={isPlayer ? onCityClick : undefined} reachable={reachable}

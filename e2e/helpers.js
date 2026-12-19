@@ -62,6 +62,7 @@ export const BACKEND = process.env.E2E_PROD ? `${ORIGIN}/api` : ORIGIN;
 export async function playToTheEnd(pages, id, backend = BACKEND) {
   const { io } = await import("socket.io-client");
   const sockets = {};
+  let cookies = "";                     // (a running game is only shown to someone logged in)
   const path = `${new URL(backend).pathname.replace(/\/$/, "")}/socket.io`;
   for (const page of pages) {
     const cookie = (await page.context().cookies(backend)).map((c) => `${c.name}=${c.value}`).join("; ");
@@ -69,8 +70,9 @@ export async function playToTheEnd(pages, id, backend = BACKEND) {
     const socket = io(new URL(backend).origin, { path, transports: ["websocket"], extraHeaders: { cookie } });
     await new Promise((resolve) => socket.on("connect", resolve));
     sockets[me.id] = socket;
+    cookies = cookie;
   }
-  const state = async () => (await (await fetch(`${backend}/get_game/${id}`)).json()).game_state;
+  const state = async () => (await (await fetch(`${backend}/get_game/${id}`, { headers: { cookie: cookies } })).json()).game_state;
   const send = (pid, event, data = {}) => new Promise((resolve) => {
     sockets[pid].emit(event, { lobby_id: id, ...data });
     setTimeout(resolve, 40);

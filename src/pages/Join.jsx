@@ -22,6 +22,7 @@ export default function Join() {
       .then(({ ok, data }) => {
         if (!ok) return setProblem(tError(data.error ?? "This room no longer exists"));
         if (data.banned) return setProblem(t("The host removed you from this room."));
+        if (data.closed) return setProblem(tError("Only the players can see this game"));
         navigate(data.started ? `/game/${id}` : `/room/${id}`, { replace: true });
       })
       .catch(() => setProblem(t("Could not reach the server")));

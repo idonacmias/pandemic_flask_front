@@ -93,3 +93,27 @@ test("undo: one's own move, or anyone's in a room with unlimited undo", () => {
   expect(button({ player_id: p1.id, label: "x", anyone: true })).toBe(true);
   expect(button(null)).toBe(false);
 });
+
+test("a player throws a watcher out, and closes the door (both ask first)", () => {
+  const sent = [], asked = [];
+  const { getByRole } = render(
+    <TableSection state={base} presence={presence({ online: everyone, spectators: ["Dan"], watchers: [{ id: "d", name: "Dan" }], closed: false })}
+                  userId={p0.id} coverFor={null} setCoverFor={() => {}} send={(...a) => sent.push(a)} confirm={(ask) => asked.push(ask)} />);
+  fireEvent.click(getByRole("button", { name: "Remove Dan" }));
+  fireEvent.click(getByRole("button", { name: "No watchers" }));
+  expect(sent).toEqual([]);
+  asked.forEach((ask) => ask.onYes());
+  expect(sent).toEqual([["remove_watcher", { player_id: "d" }], ["set_door", { closed: true }]]);
+});
+
+test("a closed game can be opened; a watcher has no such buttons", () => {
+  const sent = [];
+  const table = (userId, closed) => render(
+    <TableSection state={base} presence={presence({ online: everyone, spectators: ["Dan"], watchers: [{ id: "d", name: "Dan" }], closed })}
+                  userId={userId} coverFor={null} setCoverFor={() => {}} send={(...a) => sent.push(a)} />);
+  const player = table(p0.id, true);
+  fireEvent.click(player.getByRole("button", { name: "Let people watch" }));
+  expect(sent).toEqual([["set_door", { closed: false }]]);
+  player.unmount();
+  expect(table("d", false).queryAllByRole("button")).toEqual([]);
+});

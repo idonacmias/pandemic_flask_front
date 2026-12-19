@@ -241,8 +241,8 @@ export default function Profile() {
                   </tr>
                 </thead>
                 <tbody>
-                  {p.games.map((g) => (
-                    <tr key={g.lobby_id}>
+                  {p.games.map((g, i) => (
+                    <tr key={g.lobby_id ?? i}>
                       <td>{formatDate(g.finished_at)}</td>
                       <td className={g.status === "won" ? "scores-won" : "scores-lost"}>{t(g.status === "won" ? "won" : "lost")}</td>
                       <td className="scores-score">{g.score ?? "—"}</td>

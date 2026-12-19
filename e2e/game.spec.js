@@ -90,6 +90,35 @@ test("private room: hidden from the list, joined by link; the host removes a gue
   await expect(cid.getByText("The host removed you from this room.")).toBeVisible();
 });
 
+test("a private game: closed to watchers; the players let someone in and throw them out", async ({ browser }) => {
+  const ann = await player(browser, "Ann");
+  const bob = await player(browser, "Bob");
+  const eve = await player(browser, "Eve");
+  const id = await createRoom(ann, "Family game", { private: true });
+  await startGame(ann, [bob], id);
+
+  await eve.goto(`/game/${id}`);                       // she has the address
+  await expect(eve).toHaveURL(/\/lobbies$/);
+  await expect(eve.getByText("Only the players can see this game")).toBeVisible();
+  await eve.goto(`/join/${id}`);
+  await expect(eve.getByText("Only the players can see this game")).toBeVisible();
+
+  await bob.getByRole("button", { name: "Let people watch" }).click();
+  await expect(ann.getByText("Anyone can watch this game")).toBeVisible();
+  await eve.goto(`/game/${id}`);
+  await expect(eve.getByText("you are watching")).toBeVisible();
+
+  await ann.getByRole("button", { name: "Remove Eve" }).click();
+  await ann.getByRole("alertdialog").getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(eve).toHaveURL(/\/lobbies$/);
+  await expect(eve.getByText("The players removed you from this game")).toBeVisible();
+  await eve.goto(`/game/${id}`);
+  await expect(eve).toHaveURL(/\/lobbies$/);
+
+  await bob.reload();                                  // the players themselves come and go
+  await expect(bob.locator(".city-node").first()).toBeVisible();
+});
+
 test("a spectator watches, switches to Hebrew (right to left), and the replay steps", async ({ browser }) => {
   const ann = await player(browser, "Ann");
   const bob = await player(browser, "Bob");
@@ -99,7 +128,7 @@ test("a spectator watches, switches to Hebrew (right to left), and the replay st
 
   await dan.goto(`/game/${id}`);
   await expect(dan.getByText("· you are watching")).toBeVisible();
-  await expect(ann.getByText("Watching: Dan")).toBeVisible();
+  await expect(ann.getByText("Dan is watching")).toBeVisible();
 
   const side = async (selector) => {        // which half of the screen a button is on
     const box = await dan.locator(selector).boundingBox();

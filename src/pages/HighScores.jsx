@@ -79,7 +79,7 @@ export default function HighScores() {
             </thead>
             <tbody>
               {data.games.map((g) => (
-                <tr key={g.lobby_id}>
+                <tr key={g.rank}>
                   <td className="scores-rank">{g.rank}</td>
                   <td className="scores-score">{g.score}</td>
                   <td><Team team={g.team} /></td>

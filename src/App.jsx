@@ -9,6 +9,7 @@ import HighScores from "./pages/HighScores.jsx";
 import Profile from "./pages/Profile.jsx";
 import { ConfirmEmail, ResetPassword } from "./pages/EmailLink.jsx";
 import ConnectionStatus from "./pages/ConnectionStatus";
+import StillHere from "./pages/StillHere";
 import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Lobbies from "./pages/Lobbies";
@@ -55,7 +56,7 @@ export default function App() {
             </Routes>
             </InLanguage>
           </BrowserRouter>
-          <InLanguage><ConnectionStatus /><Welcome /></InLanguage>
+          <InLanguage><ConnectionStatus /><StillHere /><Welcome /></InLanguage>
         </UserProvider>
       </SocketProvider>
       <Settings />

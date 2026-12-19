@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const { socket, user } = vi.hoisted(() => {
+const { socket, user, connectSocket } = vi.hoisted(() => {
   const on = {};
-  return { user: { current: { id: "1" } }, socket: {
+  return { connectSocket: vi.fn(), user: { current: { id: "1" } }, socket: {
     connected: false, on: (e, f) => { on[e] = f; }, off: (e) => { delete on[e]; }, fire: (e) => on[e]?.() } };
 });
-vi.mock("../context/SocketContext", () => ({ SERVER_URL: "", useSocket: () => socket }));
+vi.mock("../context/SocketContext", () => ({ SERVER_URL: "", connectSocket, useSocket: () => socket }));
 vi.mock("../context/UserContext", () => ({ useUser: () => ({ user: user.current, refresh: () => {} }) }));
 import ConnectionStatus from "./ConnectionStatus.jsx";
 
-const answer = (error) => vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ error, max_players: 30 }) })));
+const answer = (error) => vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ error, max_players: 30, per_address: 5 }) })));
 const wait = () => act(() => vi.advanceTimersByTimeAsync(1300));
 beforeEach(() => { vi.useFakeTimers(); user.current = { id: "1" }; });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -41,4 +41,22 @@ test("nothing for a visitor who is not logged in", async () => {
   render(<ConnectionStatus />);
   await wait();
   expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("too many players from one address", async () => {
+  answer("Too many players from your internet connection");
+  render(<ConnectionStatus />);
+  await wait();
+  expect(screen.getByRole("alertdialog").textContent).toContain("At most 5 players");
+});
+
+test("the place was given away: a button comes back", async () => {
+  answer(null);
+  render(<ConnectionStatus />);
+  act(() => { socket.fire("place_given"); socket.fire("disconnect"); });
+  await wait();
+  expect(screen.getByRole("alertdialog").textContent).toContain("You were away");
+  fireEvent.click(screen.getByRole("button", { name: "Come back" }));
+  expect(connectSocket).toHaveBeenCalled();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });

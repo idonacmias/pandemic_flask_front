@@ -30,7 +30,11 @@ export function UserProvider({ children }) {
     });
     // (not JSON: a proxy's error page, e.g. while the server wakes up)
     const data = await r.json().catch(() => ({ error: "The server is not answering: try again in a minute" }));
-    if (!r.ok || data.error) throw new Error(data.error ?? "Login failed");
+    if (!r.ok || data.error) {
+      const error = new Error(data.error ?? "Login failed");
+      error.suggestion = data.suggestion;      // a taken name: a free one like it (Bob2)
+      throw error;
+    }
     return data;
   };
 

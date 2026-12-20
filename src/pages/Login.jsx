@@ -37,6 +37,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);          // forgot: the reset link is on its way
   const [error, setError] = useState(googleError ?? "");
+  const [suggestion, setSuggestion] = useState(null);   // the name was taken: a free one like it
   const [loading, setLoading] = useState(false);
 
   // A returning player (valid session cookie) goes straight in (unless
@@ -46,10 +47,13 @@ export default function Login() {
   }, [user, navigate, next, googleError]);
 
   const byEmail = mode === "login" || mode === "forgot";      // the first field takes an email too
-  const switchTo = (m) => { setMode(m); setError(""); setPassword(""); setRepeat(""); setSent(false); };
+  const switchTo = (m) => { setMode(m); setError(""); setSuggestion(null); setPassword(""); setRepeat(""); setSent(false); };
 
-  const handleSubmit = async (e) => {
+  // chosen: the name to use (the suggestion's button sends it before the field shows it)
+  const handleSubmit = async (e, chosen = name) => {
     e.preventDefault();
+    setSuggestion(null);
+    const name = chosen;
     if (!name.trim()) return setError(t(byEmail ? "Please enter your name or email." : "Please enter a name."));
     if (mode === "forgot") {
       setLoading(true);
@@ -71,6 +75,7 @@ export default function Login() {
       navigate(next);
     } catch (err) {
       setError(err.message);
+      setSuggestion(err.suggestion ?? null);
       setLoading(false);
     }
   };
@@ -146,6 +151,12 @@ export default function Login() {
             />
           )}
           {error && <p className="err" role="alert">{tError(error)}</p>}
+          {suggestion && (
+            <button type="button" className="login-link" disabled={loading}
+                    onClick={(e) => { setName(suggestion); handleSubmit(e, suggestion); }}>
+              {t("Use {name}", { name: suggestion })}
+            </button>
+          )}
           {sent && (
             <p className="login-ok" role="status">
               {t("If an account has this name or email, a link is on its way. Check your inbox (and the spam folder): the link works for an hour.")}

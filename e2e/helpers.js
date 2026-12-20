@@ -4,6 +4,8 @@ import fs from "fs";
 import path from "path";
 
 // A player in their own browser (own cookies), logged in as a guest, on the lobbies page.
+// Names are unique and the tests share one server: a name another test's
+// guest holds gets the suggested one (Ann2...).
 export async function player(browser, name) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -11,8 +13,27 @@ export async function player(browser, name) {
   await page.getByRole("tab", { name: "Play as guest" }).click();
   await page.getByPlaceholder("Your name…").fill(name);
   await page.getByRole("button", { name: "Enter →" }).click();
+  const suggested = page.getByRole("button", { name: /^Use / });
+  await expect(async () => expect(page.url().endsWith("/lobbies") || await suggested.isVisible()).toBe(true)).toPass();
+  if (!page.url().endsWith("/lobbies")) await suggested.click();
   await expect(page).toHaveURL(/\/lobbies$/);
   return page;
+}
+
+// The player of this name was last seen `minutes` ago (straight in the database).
+export function seenMinutesAgo(name, minutes) {
+  const url = process.env.E2E_DATABASE_URL || `sqlite:///${process.env.E2E_DB}`;
+  execFileSync("uv", ["run", "python", "-c", `
+import sys
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import MetaData, Table, create_engine
+from db import database_url
+engine = create_engine(database_url(sys.argv[1]))
+players = Table("players", MetaData(), autoload_with=engine)
+with engine.begin() as db:
+    db.execute(players.update().where(players.c.name == sys.argv[2], players.c.password_hash.is_(None))
+               .values(last_seen=datetime.now(timezone.utc) - timedelta(minutes=int(sys.argv[3]))))
+`, url, name, String(minutes)], { cwd: path.resolve(process.env.BACKEND_DIR ?? "../back") });
 }
 
 // Create a room from the lobbies page; returns its id (the creator is in it).

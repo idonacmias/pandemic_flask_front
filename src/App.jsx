@@ -10,7 +10,6 @@ import Profile from "./pages/Profile.jsx";
 import { ConfirmEmail, ResetPassword } from "./pages/EmailLink.jsx";
 import ConnectionStatus from "./pages/ConnectionStatus";
 import StillHere from "./pages/StillHere";
-import NameTaken from "./pages/NameTaken";
 import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Lobbies from "./pages/Lobbies";
@@ -57,7 +56,7 @@ export default function App() {
             </Routes>
             </InLanguage>
           </BrowserRouter>
-          <InLanguage><ConnectionStatus /><StillHere /><NameTaken /><Welcome /></InLanguage>
+          <InLanguage><ConnectionStatus /><StillHere /><Welcome /></InLanguage>
         </UserProvider>
       </SocketProvider>
       <Settings />

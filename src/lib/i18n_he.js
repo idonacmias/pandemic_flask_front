@@ -168,8 +168,6 @@ export const HE_ERROR_TEXT = {
     "אימייל או סיסמה שגויים. אפשר להיכנס עם אימייל רק אחרי שאישרתם אותו: עד אז, השתמשו בשם",
   "Wrong name or password": "שם או סיסמה שגויים", "Wrong password": "סיסמה שגויה",
   "That name is taken": "השם הזה תפוס", "The server is not answering: try again in a minute": "השרת לא עונה: נסו שוב בעוד דקה", "Login failed": "הכניסה נכשלה", "Too many tries: wait a few minutes": "יותר מדי ניסיונות: חכו כמה דקות",
-  "Your name was taken while you were away: choose a new one. Your games and statistics are saved":
-    "השם שלכם נתפס בזמן שלא הייתם כאן: בחרו שם חדש. המשחקים והסטטיסטיקה שלכם שמורים",
   "That name belongs to an account: log in, or choose another name": "השם הזה שייך לחשבון: היכנסו אליו, או בחרו שם אחר",
   "Guests have no password: create an account": "לאורחים אין סיסמה: צרו חשבון",
   // Log in with Google
@@ -288,7 +286,7 @@ export const HE = {
   "Log in →": "כניסה ←",
   "Create account →": "יצירת חשבון ←",
   "Name": "שם",
-  "Use {name}": "להשתמש בשם {name}", "Choose a new name": "בחירת שם חדש", "Use this name": "להשתמש בשם הזה",
+  "Use {name}": "להשתמש בשם {name}",
   "Password": "סיסמה",
   "Password…": "סיסמה…",
   "Password again": "שוב את הסיסמה",

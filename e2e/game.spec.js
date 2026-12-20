@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { player, seenMinutesAgo, createRoom, startGame, whoseTurn, playToTheEnd, markWon, mailLink } from "./helpers.js";
+import { player, createRoom, startGame, whoseTurn, playToTheEnd, markWon, mailLink } from "./helpers.js";
 
 test("two players: invite, ready check, start, move, the other sees it, undo", async ({ browser }) => {
   const ann = await player(browser, "Ann");
@@ -427,35 +427,4 @@ test("email: confirm an address, forget the password, reset it from the link", a
   await phone.getByLabel("Password").fill("hila-second");
   await phone.getByRole("button", { name: "Log in →" }).click();
   await expect(phone).toHaveURL(/\/lobbies$/);
-});
-
-test("a guest away for a while whose name an account took chooses a new one, and keeps their game", async ({ browser }) => {
-  const noga = await player(browser, "Noga");
-  const bob = await player(browser, "Bob");
-  const id = await createRoom(noga, "Noga's table");
-  await startGame(noga, [bob], id);
-  const cookies = noga.context();
-  await noga.close();                                          // she leaves
-
-  const other = await (await browser.newContext()).newPage();    // someone makes an account "Noga"
-  await other.goto("/");
-  await other.getByRole("tab", { name: "Create account" }).click();
-  await other.getByPlaceholder("Your name…").fill("Noga");
-  await other.getByLabel("Password", { exact: true }).fill("noga-secret");
-  await other.getByLabel("Password again").fill("noga-secret");
-  await other.getByRole("button", { name: "Create account →" }).click();
-  await expect(other).toHaveURL(/\/lobbies$/);
-
-  seenMinutesAgo("Noga", 70);                                  // over the hour a started game gives
-  const back = await cookies.newPage();
-  await back.goto(`/game/${id}`);
-  const box = back.getByRole("alertdialog");
-  await expect(box).toContainText("Your games and statistics are saved");
-  await expect(box.getByLabel("Name")).toHaveValue("Noga2");
-  await box.getByRole("button", { name: "Use this name" }).click();
-  await expect(box).toHaveCount(0);
-  await expect(back.locator(".ap-hand")).toBeVisible();          // her seat and cards, not watching
-  await back.goto("/profile");
-  await expect(back.getByText("1 game in progress", { exact: false })).toBeVisible();
-  await expect(back.getByText("Noga2").first()).toBeVisible();
 });

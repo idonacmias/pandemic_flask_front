@@ -20,22 +20,6 @@ export async function player(browser, name) {
   return page;
 }
 
-// The player of this name was last seen `minutes` ago (straight in the database).
-export function seenMinutesAgo(name, minutes) {
-  const url = process.env.E2E_DATABASE_URL || `sqlite:///${process.env.E2E_DB}`;
-  execFileSync("uv", ["run", "python", "-c", `
-import sys
-from datetime import datetime, timedelta, timezone
-from sqlalchemy import MetaData, Table, create_engine
-from db import database_url
-engine = create_engine(database_url(sys.argv[1]))
-players = Table("players", MetaData(), autoload_with=engine)
-with engine.begin() as db:
-    db.execute(players.update().where(players.c.name == sys.argv[2], players.c.password_hash.is_(None))
-               .values(last_seen=datetime.now(timezone.utc) - timedelta(minutes=int(sys.argv[3]))))
-`, url, name, String(minutes)], { cwd: path.resolve(process.env.BACKEND_DIR ?? "../back") });
-}
-
 // Create a room from the lobbies page; returns its id (the creator is in it).
 export async function createRoom(page, name, { private: isPrivate = false, tutorial = false, unlimitedUndo = false } = {}) {
   await page.getByRole("button", { name: "+ New Room" }).click();

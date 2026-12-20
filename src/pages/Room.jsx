@@ -24,6 +24,7 @@ export default function Room() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const bottomRef = useRef(null);
+  const entered = useRef(false);       // the server sent this room: we are in it
 
   useEffect(() => {
     if (!user) { navigate(loginPath(location.pathname)); return; }
@@ -35,12 +36,13 @@ export default function Room() {
     // join the room now, and again after every reconnect (a new connection
     // is in no room: without this the page would stop hearing the others)
     const join = () => socket.emit("join_lobby", { lobby_id: id });
+    entered.current = false;
     join();
 
     const onRoomState = (data) => {
       if (data.id !== id) return;
       if (data.started) navigate(`/game/${id}`);
-      else setRoom(data);
+      else { entered.current = true; setRoom(data); }
     };
     const onMessage = (msg) => {
       if (msg.lobby_id && msg.lobby_id !== id) return;
@@ -48,8 +50,10 @@ export default function Room() {
     };
     const onHistory = (d) => { if (d.lobby_id === id) setMessages(d.messages); };
     const onLobbiesUpdated = (list) => {
-      // our room disappeared (everyone left)
-      if (!list.find((lob) => lob.lobby_id === id)) navigate("/lobbies");
+      // our room disappeared (everyone left). Not before we are in it: a
+      // private room is listed only for its members, and a list sent for
+      // someone else's move may come between our "join" and the answer.
+      if (entered.current && !list.find((lob) => lob.lobby_id === id)) navigate("/lobbies");
     };
     const onSwitchPage = ({ lobby_id }) => navigate(`/game/${lobby_id}`);
     const onKicked = ({ lobby_id, name }) => {

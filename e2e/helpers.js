@@ -15,7 +15,11 @@ export async function player(browser, name) {
   await page.getByRole("button", { name: "Enter →" }).click();
   const suggested = page.getByRole("button", { name: /^Use / });
   await expect(async () => expect(page.url().endsWith("/lobbies") || await suggested.isVisible()).toBe(true)).toPass();
-  if (!page.url().endsWith("/lobbies")) await suggested.click();
+  // (another test may take the offered name first: then the next one is offered)
+  for (let i = 0; i < 5 && !page.url().endsWith("/lobbies"); i++) {
+    await suggested.click();
+    await expect(async () => expect(page.url().endsWith("/lobbies") || await suggested.isVisible()).toBe(true)).toPass();
+  }
   await expect(page).toHaveURL(/\/lobbies$/);
   return page;
 }

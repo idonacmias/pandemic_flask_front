@@ -24,6 +24,7 @@ const backendEnv = {
   MAIL_MODE: "test",                  // emails go to the log, whatever back/.env says
   PLAYERS_PER_ADDRESS: "30",          // all the test's players are on this computer
   PYTHONUNBUFFERED: "1",              // its log is read by the tests (the emails' links)
+  ...(process.env.E2E_SIM ? { GUEST_GRACE: "3" } : {}),   // e2e/names-sim.spec.js: gone for good after 3 s
 };
 const backend = {
   command: `uv run python -c "from app import app, socketio; socketio.run(app, host='127.0.0.1', port=${BACK_PORT}, allow_unsafe_werkzeug=True)" > "${backendLog}" 2>&1`,

@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { loginPath } from "../lib/loginRedirect.js";
+import { Link, useNavigate, useParams } from "react-router";
 import { useServerJson } from "../lib/useServerJson.js";
 import { useUser } from "../context/UserContext";
 import { GoogleMark } from "./Login.jsx";
@@ -44,7 +45,7 @@ function Account({ me }) {
     try {
       if (me.account) {
         await changePassword(old, password);
-        setNote({ text: t(adding ? "Password added: you can log in with your name too." : "Password changed."), error: false });
+        setNote({ text: t(adding ? "Password added: you can log in with your name too." : "Password changed. Your other devices were logged out."), error: false });
         if (adding) await refresh();
       } else {
         await register(name.trim(), password);
@@ -174,6 +175,10 @@ export default function Profile() {
   const { user } = useUser();
   const { data: p, error } = useServerJson(`/player/${id}`);
   const mine = p && user && p.id === user.id;
+  const navigate = useNavigate();
+  useEffect(() => {              // (also when the login ends while the page is open)
+    if (id === "me" && !user) navigate(loginPath("/profile"));
+  }, [id, user, navigate]);
 
   return (
     <div className="page scores-page">

@@ -314,7 +314,8 @@ test("accounts: a guest keeps their games as an account, logs in on another devi
   await startGame(rina, [bob], id);
 
   // she makes her guest profile an account, on her profile page
-  await rina.goto("/profile");
+  const answer = await rina.goto("/profile");
+  if (process.env.E2E_PROD) expect(answer.headers()["x-frame-options"]).toBe("DENY");     // (back/lib/headers.py)
   await expect(rina.getByText("You are playing as a guest.", { exact: false })).toBeVisible();
   await rina.getByLabel("Password", { exact: true }).fill("rina-secret");
   await rina.getByLabel("Password again").fill("rina-secret");
@@ -342,6 +343,20 @@ test("accounts: a guest keeps their games as an account, logs in on another devi
   await expect(laptop.getByText("· you are watching")).toHaveCount(0);
   await laptop.goto("/profile");
   await expect(laptop.getByText("1 game in progress", { exact: false })).toBeVisible();
+
+  // a new password: the other device is out at once (its page was open), this one stays in
+  await rina.getByLabel("Current password", { exact: true }).fill("rina-secret");
+  await rina.getByLabel("New password").fill("rina-secret-2");
+  await rina.getByLabel("Password again").fill("rina-secret-2");
+  await rina.getByRole("button", { name: "Change password" }).click();
+  await expect(rina.getByText("Password changed.", { exact: false })).toBeVisible();
+  await expect(laptop.getByRole("tab", { name: "Play as guest" })).toBeVisible();
+  await expect(rina.locator(".connection-status")).toHaveCount(0);        // (connected again by itself)
+  await expect(rina.getByRole("button", { name: "Change password" })).toBeVisible();
+  await laptop.getByLabel("Name").fill("rina");
+  await laptop.getByLabel("Password").fill("rina-secret-2");
+  await laptop.getByRole("button", { name: "Log in →" }).click();
+  await expect(laptop.getByRole("tab", { name: "Play as guest" })).toHaveCount(0);
 
   // from the game to the lobbies and back: she keeps her seat, Bob sees she is away
   await bob.goto(`/game/${id}`);

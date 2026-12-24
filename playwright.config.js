@@ -23,6 +23,7 @@ const backendEnv = {
   DATABASE_URL: process.env.E2E_DATABASE_URL || `sqlite:///${db}`,
   MAIL_MODE: "test",                  // emails go to the log, whatever back/.env says
   PLAYERS_PER_ADDRESS: "30",          // all the test's players are on this computer
+  NEW_PLAYERS_PER_HOUR: "1000", ROOMS_PER_HOUR: "1000",
   PYTHONUNBUFFERED: "1",              // its log is read by the tests (the emails' links)
   ...(process.env.E2E_SIM ? { GUEST_GRACE: "3" } : {}),   // e2e/names-sim.spec.js: gone for good after 3 s
 };

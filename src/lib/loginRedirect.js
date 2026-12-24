@@ -4,7 +4,13 @@
 
 export const loginPath = (pathname) => `/?next=${encodeURIComponent(pathname)}`;
 
-// Only paths of this site (not "//other.site" or "https://...").
+// Only paths of this site (not "//other.site" or "https://..."), as the browser
+// reads them: "/\other.site" is another site too.
 export function safeNext(next) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/lobbies";
+  try {
+    const here = window.location.origin;
+    return next.startsWith("/") && new URL(next, here).origin === here ? next : "/lobbies";
+  } catch {                      // (nothing, or not an address at all)
+    return "/lobbies";
+  }
 }

@@ -5,7 +5,7 @@ import { useSocket, SERVER_URL } from "../context/SocketContext";
 import { useUser } from "../context/UserContext";
 import LogOut from "./LogOut.jsx";
 import "../styles/Lobbies.css";
-import { t, tn, tLog } from "../lib/i18n.js";
+import { t, tn, tLog, tError } from "../lib/i18n.js";
 
 export const DIFFICULTY = { 4: "Introductory", 5: "Standard", 6: "Heroic" };
 
@@ -25,6 +25,7 @@ export default function Lobbies() {
   const notice = location.state?.notice;     // e.g. "The host removed you from ..."
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState("");         // why the server refused a new room
 
   useEffect(() => {
     if (!user) { navigate(loginPath(location.pathname)); return; }
@@ -48,10 +49,13 @@ export default function Lobbies() {
 
     const onUpdate = (data) => setLobbies(data);
     const onCreated = ({ id }) => { navigate(`/room/${id}`); };
+    const onError = ({ msg }) => { setError(msg); setCreating(false); };
 
+    socket.on("error", onError);
     socket.on("lobbies_updated", onUpdate);
     socket.on("lobby_created", onCreated);
     return () => {
+      socket.off("error", onError);
       socket.off("lobbies_updated", onUpdate);
       socket.off("lobby_created", onCreated);
     };
@@ -65,6 +69,7 @@ export default function Lobbies() {
     if (![4,5,6].includes(diff)) return;
     if (![2,3,4].includes(max)) return;
 
+    setError("");
     setCreating(true);
 
     socket.emit("create_lobby", 
@@ -154,6 +159,7 @@ export default function Lobbies() {
           </button>
         </div>
 
+        {error && <p className="err" role="alert">{tError(error)}</p>}
         {showForm && (
           <form className="create-form" onSubmit={createLobby}>
             <input
